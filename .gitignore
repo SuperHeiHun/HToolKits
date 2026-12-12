@@ -1,0 +1,14 @@
+.gradle/
+build/
+/output/
+/MEMORY.md
+/publish.ps1
+__pycache__/
+run/
+run-server/
+logs/
+.idea/
+*.iml
+.classpath
+.project
+.settings/

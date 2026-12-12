@@ -1,0 +1,92 @@
+package com.heihun.toolkits.legacy;
+
+import com.heihun.toolkits.compat.xaero.XaeroMapClicks;
+import com.heihun.toolkits.legacy.tabtps.LegacyTabTpsClient;
+import com.heihun.toolkits.legacy.tabtps.LegacyTpsClientCommand;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraftforge.client.ClientCommandHandler;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.common.MinecraftForge;
+import org.lwjgl.input.Keyboard;
+
+public final class LegacyClientEvents {
+    private static final KeyBinding TOGGLE_GAMMA = new KeyBinding(
+            "key.gamma.toggle_gamma", Keyboard.KEY_G, "key.categories.gamma");
+    private static final KeyBinding TOGGLE_NIGHT_VISION = new KeyBinding(
+            "key.gamma.toggle_nightvision", Keyboard.KEY_N, "key.categories.gamma");
+    private static final LegacyToggleKeyLatch GAMMA_KEY = new LegacyToggleKeyLatch();
+    private static final LegacyToggleKeyLatch NIGHT_VISION_KEY = new LegacyToggleKeyLatch();
+
+    private LegacyClientEvents() {}
+
+    public static void register() {
+        XaeroMapClicks.configure(LegacyState::isMapSafeMode,
+                () -> Minecraft.getMinecraft().playerController == null || Minecraft.getMinecraft().playerController.shouldDrawHUD(),
+                LegacyClientEvents::teleportUnavailable);
+        ClientRegistry.registerKeyBinding(TOGGLE_GAMMA);
+        ClientRegistry.registerKeyBinding(TOGGLE_NIGHT_VISION);
+        com.heihun.toolkits.legacy.freelook.LegacyFreeLook.register();
+        ClientCommandHandler.instance.registerCommand(new LegacyCommand("gamma"));
+        ClientCommandHandler.instance.registerCommand(new LegacyCommand("nightvision"));
+        ClientCommandHandler.instance.registerCommand(new HtkLegacyCommand());
+        LegacyTabTpsClient.init();
+        ClientCommandHandler.instance.registerCommand(new LegacyTpsClientCommand("tabtps"));
+        MinecraftForge.EVENT_BUS.register(new LegacyClientEvents());
+    }
+
+    private static void teleportUnavailable() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft.player != null && minecraft.world != null) {
+            minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.BLOCK_NOTE_BASS, 1.0F));
+        }
+    }
+
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void clientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getMinecraft();
+        XaeroMapClicks.screenChanged(minecraft.currentScreen);
+        boolean gammaClicked = consumePresses(TOGGLE_GAMMA);
+        boolean nightVisionClicked = consumePresses(TOGGLE_NIGHT_VISION);
+        boolean allowed = canToggle(minecraft);
+
+        if (GAMMA_KEY.update(TOGGLE_GAMMA.isKeyDown(), gammaClicked, allowed)) {
+            LegacyState.toggleGamma();
+            status(minecraft, "message.gamma.status", enabled(LegacyState.isGammaEnabled()), LegacyState.getGammaValue());
+        }
+        if (NIGHT_VISION_KEY.update(TOGGLE_NIGHT_VISION.isKeyDown(), nightVisionClicked, allowed)) {
+            LegacyState.toggleNightVision();
+            status(minecraft, "message.gamma.nightvision.status", enabled(LegacyState.isNightVisionEnabled()));
+        }
+        LegacyTabTpsClient.tick();
+        com.heihun.toolkits.legacy.freelook.LegacyFreeLook.tick();
+    }
+
+    private static boolean consumePresses(KeyBinding key) {
+        boolean clicked = false;
+        while (key.isPressed()) {
+            clicked = true;
+        }
+        return clicked;
+    }
+
+    private static boolean canToggle(Minecraft minecraft) {
+        return minecraft.player != null && minecraft.world != null
+                && minecraft.currentScreen == null && minecraft.inGameHasFocus;
+    }
+
+    private static void status(Minecraft minecraft, String key, Object... args) {
+        minecraft.player.sendStatusMessage(new TextComponentTranslation(key, args), true);
+    }
+
+    private static TextComponentTranslation enabled(boolean enabled) {
+        return new TextComponentTranslation(enabled ? "message.gamma.enabled" : "message.gamma.disabled");
+    }
+}

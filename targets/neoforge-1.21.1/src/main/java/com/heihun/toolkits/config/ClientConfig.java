@@ -1,0 +1,44 @@
+package com.heihun.toolkits.config;
+
+import com.heihun.toolkits.client.GammaValues;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class ClientConfig {
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue GAMMA_ENABLED;
+    public static final ModConfigSpec.DoubleValue GAMMA_VALUE;
+    public static final ModConfigSpec.BooleanValue ENHANCED_GAMMA_ENABLED;
+    public static final ModConfigSpec.BooleanValue GAMMA_LOCK_ENABLED;
+    public static final ModConfigSpec.BooleanValue ORIGINAL_GAMMA_CAPTURED;
+    public static final ModConfigSpec.DoubleValue ORIGINAL_GAMMA_VALUE;
+    public static final ModConfigSpec.BooleanValue NIGHT_VISION_ENABLED;
+    public static final ModConfigSpec.BooleanValue MAP_SAFE_MODE;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.comment("Local visual settings. Configuration modification mode can change the local gamma option; real potion effects are never changed.")
+                .push("visuals");
+        GAMMA_ENABLED = builder.comment("Whether to override gamma in the lightmap.")
+                .define("gammaEnabled", false);
+        GAMMA_VALUE = builder.comment("Custom gamma: a finite value from -500 to 500. Vanilla slider range is 0 to 1.")
+                .defineInRange("gammaValue", 10.0D, GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA);
+        ENHANCED_GAMMA_ENABLED = builder.comment("Configuration modification mode: write gamma directly to the game's option at runtime instead of only changing the lightmap. Does not actively save options.txt.")
+                .define("enhancedGammaEnabled", false);
+        GAMMA_LOCK_ENABLED = builder.comment("When configuration modification mode is active, reapply gamma once per second if another mod changes it.")
+                .define("gammaLockEnabled", false);
+        ORIGINAL_GAMMA_CAPTURED = builder.comment("Internal: whether the original game gamma value has been saved for restoration.")
+                .define("originalGammaCaptured", false);
+        ORIGINAL_GAMMA_VALUE = builder.comment("Internal: original game gamma value saved before configuration modification mode was applied.")
+                .defineInRange("originalGammaValue", 0.5D, 0.0D, 1.0D);
+        NIGHT_VISION_ENABLED = builder.comment("Render permanent night vision without adding a potion effect.")
+                .define("nightVisionEnabled", false);
+        builder.pop();
+        builder.comment("Optional Xaero World Map double-click teleport settings.").push("map");
+        MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")
+                .define("safemode", true);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private ClientConfig() {}
+}

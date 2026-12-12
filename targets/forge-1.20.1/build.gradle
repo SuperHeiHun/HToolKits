@@ -1,0 +1,133 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7.38'
+    }
+}
+
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+apply plugin: 'org.spongepowered.mixin'
+
+group = 'com.heihun.toolkits'
+version = mod_version
+base.archivesName = "HToolKits-forge-${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Optional development-only smoke mod. Never included in the release jar.
+sourceSets {
+    test { java.srcDir '../shared/src/test/java' }
+    main {
+        java.srcDir '../shared/src/main/java'
+        resources.srcDir '../shared/src/main/resources'
+    }
+    smoke {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                htoolkits { source sourceSets.main }
+            }
+        }
+        client {
+            if (project.hasProperty('smokeClient')) {
+                mods {
+                    htoolkitssmoke { source sourceSets.smoke }
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            args '--nogui'
+            if (project.hasProperty('smokeServer')) {
+                args '--initSettings'
+            }
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'htoolkits.refmap.json'
+    config 'htoolkits.mixins.json'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // Optional configuration UI: compile against YACL, never bundle it or require it at runtime.
+    compileOnly(fg.deobf("maven.modrinth:yacl:${yacl_version}")) { transitive = false }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.ow2.asm:asm-tree:9.7.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/mods.toml') {
+        expand mod_version: mod_version
+    }
+}
+
+tasks.named('jar', Jar) {
+    from('../../LICENSE')
+    from('../../licenses') { into 'licenses' }
+    from('../../THIRD_PARTY_NOTICES.md')
+    manifest {
+        attributes 'Specification-Title': 'HToolKits',
+                'Specification-Version': '1',
+                'Implementation-Title': 'HToolKits Forge 1.20.1',
+                'Implementation-Version': project.version,
+                'MixinConfigs': 'htoolkits.mixins.json'
+    }
+    finalizedBy 'reobfJar'
+}
+
+// Wait for Forge remapping before copying the installable JAR; never collect smoke/dev outputs.
+tasks.register('copyReleaseJar', Copy) {
+    dependsOn 'reobfJar'
+    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    into layout.projectDirectory.dir('../../output')
+}
+tasks.named('assemble') { dependsOn 'copyReleaseJar' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.register('auditXaeroWaypoints', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.heihun.toolkits.compat.xaero.XaeroWaypointNativeAudit'
+    doFirst {
+        if (!project.hasProperty('xaeroJars')) throw new GradleException('Pass -PxaeroJars=<Xaero World Map JAR paths, comma-separated>; archive-only audit')
+        args project.property('xaeroJars').split(',').toList()
+    }
+}

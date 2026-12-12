@@ -1,0 +1,95 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+group = 'com.heihun.toolkits'
+version = mod_version
+base.archivesName = 'HToolKits-neoforge-1.21.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // Optional configuration UI: compile against YACL, never bundle it or require it at runtime.
+    compileOnly("maven.modrinth:yacl:${yacl_version}") { transitive = false }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.ow2.asm:asm-tree:9.7.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-server')
+        }
+    }
+    mods {
+        htoolkits { sourceSet(sourceSets.main) }
+    }
+}
+
+// Compile the same loader-independent sources and assets as Forge 1.20.1.
+sourceSets {
+    main {
+        java.srcDir '../shared/src/main/java'
+        resources.srcDir '../shared/src/main/resources'
+    }
+    test {
+        java.srcDir '../shared/src/test/java'
+        java.srcDir '../forge-1.20.1/src/test/java'
+        java.include 'com/heihun/toolkits/freelook/**'
+        java.include 'com/heihun/toolkits/particles/**'
+        java.include 'com/heihun/toolkits/compat/xaero/XaeroWaypoint*'
+        java.include 'com/heihun/toolkits/antiboom/AntiBoomContracts.java'
+        java.include 'com/heihun/toolkits/antiboom/AntiBoomTest.java'
+        java.include 'com/heihun/toolkits/antiboom/NeoAntiBoomWiringTest.java'
+        java.include 'xaero/map/mods/**'
+    }
+}
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    dependsOn 'createMinecraftArtifacts'
+    systemProperty 'htoolkits.freelook.nativeJar', layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}.jar").get().asFile.absolutePath
+    systemProperty 'htoolkits.particles.nativeJar', layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}.jar").get().asFile.absolutePath
+}
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand mod_version: mod_version
+    }
+}
+
+tasks.named('jar', Jar) {
+    from('../../LICENSE')
+    from('../../licenses') { into 'licenses' }
+    from('../../THIRD_PARTY_NOTICES.md')
+    manifest {
+        attributes 'Specification-Title': 'HToolKits',
+                'Specification-Version': '1',
+                'Implementation-Title': 'HToolKits NeoForge 1.21.1',
+                'Implementation-Version': project.version
+    }
+}
+
+tasks.register('copyReleaseJar', Copy) {
+    dependsOn tasks.named('jar')
+    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    into layout.projectDirectory.dir('../../output')
+}
+tasks.named('assemble') { dependsOn 'copyReleaseJar' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

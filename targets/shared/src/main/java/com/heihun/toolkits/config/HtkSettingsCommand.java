@@ -1,0 +1,90 @@
+package com.heihun.toolkits.config;
+
+import com.heihun.toolkits.particles.EffectParticleSettings;
+import java.util.Locale;
+
+/** Loader-independent parser for the public /htk configuration command. */
+public final class HtkSettingsCommand {
+    private HtkSettingsCommand() {}
+
+    public interface Backend {
+        void setBoolean(String category, String key, boolean value);
+        void setNumber(String category, String key, double value);
+        default boolean isEffectRegistered(String id) { return false; }
+        default void setEffectHidden(String id, boolean hidden) { throw new IllegalArgumentException("Effect particles unavailable"); }
+    }
+
+    public static final class Result {
+        public final boolean success;
+        public final String message;
+        private Result(boolean success, String message) { this.success = success; this.message = message; }
+        public static Result success(String message) { return new Result(true, message); }
+        public static Result failure(String message) { return new Result(false, message); }
+    }
+
+    public static boolean usesBooleanValue(String category, String key) {
+        if (category == null || key == null) return false;
+        String normalizedCategory = category.toLowerCase(Locale.ROOT);
+        String normalizedKey = key.toLowerCase(Locale.ROOT);
+        if ("particles".equals(normalizedCategory)) return "enabled".equals(normalizedKey) || normalizedKey.contains(":");
+        if ("tabtps".equals(normalizedCategory)) {
+            return "tab".equals(normalizedKey) || "bossbar".equals(normalizedKey)
+                    || "actionbar".equals(normalizedKey) || "source".equals(normalizedKey);
+        }
+        if ("gamma".equals(normalizedCategory)) {
+            return "enabled".equals(normalizedKey) || "enhanced".equals(normalizedKey) || "lock".equals(normalizedKey);
+        }
+        return ("nightvision".equals(normalizedCategory) && "enabled".equals(normalizedKey))
+                || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
+                || ("freelook".equals(normalizedCategory) && "enabled".equals(normalizedKey));
+    }
+
+    public static Result apply(String category, String key, String value, Backend backend) {
+        if (category == null || key == null || value == null || backend == null) return failure();
+        String normalizedCategory = category.toLowerCase(Locale.ROOT);
+        String normalizedKey = key.toLowerCase(Locale.ROOT);
+        if (usesBooleanValue(normalizedCategory, normalizedKey)) {
+            if (!"on".equalsIgnoreCase(value) && !"off".equalsIgnoreCase(value)) return failure();
+            try {
+                boolean enabled = "on".equalsIgnoreCase(value);
+                if ("particles".equals(normalizedCategory) && !"enabled".equals(normalizedKey)) {
+                    String id = EffectParticleSettings.normalizeId(normalizedKey);
+                    if (!backend.isEffectRegistered(id)) return Result.failure("Unknown effect registry ID: " + id);
+                    backend.setEffectHidden(id, enabled);
+                    return Result.success("HTK particles " + id + " = " + (enabled ? "HIDDEN" : "VISIBLE"));
+                }
+                backend.setBoolean(normalizedCategory, normalizedKey, enabled);
+                return Result.success("HTK " + normalizedCategory + "." + normalizedKey + " = " + (enabled ? "ON" : "OFF"));
+            } catch (RuntimeException error) {
+                return Result.failure(error.getMessage());
+            }
+        }
+        if (isNumber(normalizedCategory, normalizedKey)) {
+            final double number;
+            try {
+                number = Double.parseDouble(value);
+            } catch (NumberFormatException error) {
+                return failure();
+            }
+            if (!Double.isFinite(number)) return failure();
+            try {
+                backend.setNumber(normalizedCategory, normalizedKey, number);
+                return Result.success("HTK " + normalizedCategory + "." + normalizedKey + " = " + value);
+            } catch (RuntimeException error) {
+                return Result.failure(error.getMessage());
+            }
+        }
+        return failure();
+    }
+
+    public static String usage() {
+        return "/htk <gamma|nightvision|map|freelook|tabtps|particles> <配置项|效果ID> <数值|on/off>; /htk particles list";
+    }
+
+    private static boolean isNumber(String category, String key) {
+        return ("gamma".equals(category) && "value".equals(key))
+                || ("freelook".equals(category) && ("distance".equals(key) || "sensitivity".equals(key)));
+    }
+
+    private static Result failure() { return Result.failure("Invalid setting. Use " + usage()); }
+}

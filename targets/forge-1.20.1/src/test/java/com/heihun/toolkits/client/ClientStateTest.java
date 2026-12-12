@@ -1,0 +1,150 @@
+package com.heihun.toolkits.client;
+
+import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.heihun.toolkits.config.ClientConfig;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ClientStateTest {
+    @TempDir
+    Path directory;
+    private CommentedFileConfig config;
+
+    @BeforeEach
+    void loadFreshConfig() {
+        config = CommentedFileConfig.builder(directory.resolve("gamma-client.toml")).sync().build();
+        config.load();
+        ClientConfig.SPEC.setConfig(config);
+        ClientState.loadConfig();
+    }
+
+    @AfterEach
+    void closeConfig() {
+        config.close();
+    }
+
+    @Test
+    void newInstallStartsDisabledWithGammaTen() {
+        assertFalse(ClientState.isGammaEnabled());
+        assertFalse(ClientState.isEnhancedGammaEnabled());
+        assertFalse(ClientState.isGammaLockEnabled());
+        assertFalse(ClientState.isNightVisionEnabled());
+        assertTrue(ClientState.isMapSafeMode());
+        assertEquals(10.0D, ClientState.getGammaValue());
+        assertFalse(ClientState.hasOriginalGammaCaptured());
+    }
+
+    @Test
+    void settingGammaEnablesItAndOffRemembersValue() {
+        ClientState.setGamma(0.5D);
+        assertTrue(ClientState.isGammaEnabled());
+        ClientState.setGammaEnabled(false);
+        assertFalse(ClientState.isGammaEnabled());
+        assertEquals(0.5D, ClientState.getGammaValue());
+        ClientState.toggleGamma();
+        assertTrue(ClientState.isGammaEnabled());
+        assertEquals(0.5D, ClientState.getGammaValue());
+    }
+
+    @Test
+    void gammaAndNightVisionSwitchIndependently() {
+        ClientState.setGamma(-250.0D);
+        ClientState.toggleNightVision();
+        assertTrue(ClientState.isGammaEnabled());
+        assertTrue(ClientState.isNightVisionEnabled());
+        ClientState.toggleGamma();
+        assertFalse(ClientState.isGammaEnabled());
+        assertTrue(ClientState.isNightVisionEnabled());
+        ClientState.toggleNightVision();
+        assertFalse(ClientState.isNightVisionEnabled());
+        assertEquals(-250.0D, ClientState.getGammaValue());
+    }
+
+    @Test
+    void enhancedModeLockAndOriginalGammaAreStoredIndependently() {
+        ClientState.setEnhancedGammaEnabled(true);
+        ClientState.setGammaLockEnabled(true);
+        ClientState.captureOriginalGamma(0.65D);
+
+        assertTrue(ClientState.isEnhancedGammaEnabled());
+        assertTrue(ClientState.isGammaLockEnabled());
+        assertTrue(ClientState.hasOriginalGammaCaptured());
+        assertEquals(0.65D, ClientState.getOriginalGammaValue());
+
+        ClientState.clearOriginalGamma();
+        assertFalse(ClientState.hasOriginalGammaCaptured());
+        assertTrue(ClientState.isEnhancedGammaEnabled());
+        assertTrue(ClientState.isGammaLockEnabled());
+    }
+
+    @Test
+    void settingsSurviveReloadFromDisk() {
+        ClientState.setGamma(42.25D);
+        ClientState.setGammaEnabled(false);
+        ClientState.setEnhancedGammaEnabled(true);
+        ClientState.setGammaLockEnabled(true);
+        ClientState.captureOriginalGamma(0.75D);
+        ClientState.setNightVisionEnabled(true);
+        try (CommentedFileConfig reloaded = CommentedFileConfig.of(directory.resolve("gamma-client.toml"))) {
+            reloaded.load();
+            assertEquals(42.25D, (double) reloaded.get("visuals.gammaValue"));
+            assertEquals(false, reloaded.get("visuals.gammaEnabled"));
+            assertEquals(true, reloaded.get("visuals.enhancedGammaEnabled"));
+            assertEquals(true, reloaded.get("visuals.gammaLockEnabled"));
+            assertEquals(true, reloaded.get("visuals.originalGammaCaptured"));
+            assertEquals(0.75D, (double) reloaded.get("visuals.originalGammaValue"));
+            assertEquals(true, reloaded.get("visuals.nightVisionEnabled"));
+        }
+    }
+
+    @Test
+    void invalidGammaDoesNotChangeState() {
+        for (double value : new double[] {-500.01D, 500.01D, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class, () -> ClientState.setGamma(value));
+        }
+        assertFalse(ClientState.isGammaEnabled());
+        assertEquals(10.0D, ClientState.getGammaValue());
+    }
+
+    @Test
+    void mapSafeModeDefaultsOnAndYaclApplyPersistsItWithoutChangingGammaOrOriginalValue() {
+        ClientState.captureOriginalGamma(0.75D);
+        ClientState.applySettings(false, -250, false, false, false, false);
+        assertFalse(ClientState.isMapSafeMode());
+        assertFalse(ClientState.isGammaEnabled());
+        assertEquals(0.75D, ClientState.getOriginalGammaValue());
+        assertTrue(ClientState.hasOriginalGammaCaptured());
+        try (CommentedFileConfig reloaded = CommentedFileConfig.of(directory.resolve("gamma-client.toml"))) {
+            reloaded.load();
+            assertEquals(false, reloaded.get("map.safemode"));
+        }
+        ClientState.loadConfig();
+        assertFalse(ClientState.isMapSafeMode());
+    }
+
+    @Test
+    void invalidSettingsCannotChangeMapSafeModeBeforeGammaValidation() {
+        assertThrows(IllegalArgumentException.class, () -> ClientState.applySettings(false, Double.NaN, false, false, false, false));
+        assertTrue(ClientState.isMapSafeMode());
+    }
+
+    @Test
+    void existingVisualSettingsWithoutAMapCategoryGainSafeModeWithoutResettingValues() {
+        ClientState.setGamma(-125);
+        ClientState.setNightVisionEnabled(true);
+        config.remove("map");
+        config.save();
+        ClientConfig.SPEC.setConfig(config);
+        ClientState.loadConfig();
+        assertTrue(ClientState.isMapSafeMode());
+        assertTrue(ClientState.isGammaEnabled());
+        assertTrue(ClientState.isNightVisionEnabled());
+        assertEquals(-125, ClientState.getGammaValue());
+    }
+}

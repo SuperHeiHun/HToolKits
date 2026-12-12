@@ -1,0 +1,149 @@
+package com.heihun.toolkits.legacy;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraftforge.common.config.Configuration;
+
+import java.io.File;
+import java.nio.file.Path;
+
+public final class LegacyState {
+    private static final double MIN_GAMMA = -500.0D;
+    private static final double MAX_GAMMA = 500.0D;
+    private static final String CATEGORY = "visuals";
+    private static Configuration config;
+    private static boolean gammaEnabled;
+    private static double gammaValue = 10.0D;
+    private static boolean nightVisionEnabled;
+    private static boolean mapSafeMode = true;
+
+    private LegacyState() {}
+
+    public static void load(Path suggestedFile) {
+        File file = suggestedFile.toFile();
+        config = new Configuration(file);
+        config.load();
+        gammaEnabled = config.getBoolean("gammaEnabled", CATEGORY, false,
+                "Whether to override gamma in the client lightmap.");
+        gammaValue = config.get(CATEGORY, "gammaValue", 10.0D,
+                "Custom gamma. A finite value from -500 to 500 is accepted.", MIN_GAMMA, MAX_GAMMA).getDouble();
+        nightVisionEnabled = config.getBoolean("nightVisionEnabled", CATEGORY, false,
+                "Render permanent night vision without adding a potion effect.");
+        mapSafeMode = config.getBoolean("safemode", "map", true,
+                "Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.");
+        if (!Double.isFinite(gammaValue) || gammaValue < MIN_GAMMA || gammaValue > MAX_GAMMA) {
+            gammaValue = 10.0D;
+        }
+        config.save();
+    }
+
+    public static boolean isGammaEnabled() {
+        return gammaEnabled;
+    }
+
+    public static double getGammaValue() {
+        return gammaValue;
+    }
+
+    public static boolean isNightVisionEnabled() {
+        return nightVisionEnabled;
+    }
+
+    public static boolean isMapSafeMode() { return mapSafeMode; }
+
+    public static void setMapSafeMode(boolean enabled) {
+        mapSafeMode = enabled;
+        save();
+    }
+
+    public static void setGamma(double value) {
+        requireValidGamma(value);
+        gammaValue = value;
+        gammaEnabled = true;
+        save();
+    }
+
+    public static void setGammaEnabled(boolean enabled) {
+        gammaEnabled = enabled;
+        save();
+    }
+
+    public static void toggleGamma() {
+        setGammaEnabled(!gammaEnabled);
+    }
+
+    public static void setNightVisionEnabled(boolean enabled) {
+        nightVisionEnabled = enabled;
+        save();
+    }
+
+    public static void toggleNightVision() {
+        setNightVisionEnabled(!nightVisionEnabled);
+    }
+
+    public static float renderGamma(float vanillaGamma) {
+        double result = vanillaGamma;
+        if (gammaEnabled) {
+            result = gammaValue;
+        }
+        return Double.isFinite(result) ? (float) Math.min(result, Float.MAX_VALUE) : 10.0F;
+    }
+
+    /** Receives the GameSettings object left on the stack when the field read is replaced. */
+    public static float renderGamma(Object settings) {
+        return settings instanceof GameSettings
+                ? renderGamma(((GameSettings) settings).gammaSetting) : 0.0F;
+    }
+
+    public static boolean shouldFakeNightVision(Object entity, Object potion) {
+        if (!(entity instanceof net.minecraft.entity.EntityLivingBase)
+                || !(potion instanceof net.minecraft.potion.Potion)) {
+            return false;
+        }
+        Minecraft minecraft = Minecraft.getMinecraft();
+        net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entity;
+        if (nightVisionEnabled && minecraft.player == living
+                && potion == net.minecraft.init.MobEffects.NIGHT_VISION) {
+            return true;
+        }
+        return living.isPotionActive((net.minecraft.potion.Potion) potion);
+    }
+
+    /** The original call is an instance call, so the transformed renderer receiver is passed first. */
+    public static float nightVisionBrightness(Object renderer, Object entity, float partialTicks) {
+        if (!(entity instanceof net.minecraft.entity.EntityLivingBase)) {
+            return 0.0F;
+        }
+        net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entity;
+        if (nightVisionEnabled && living == Minecraft.getMinecraft().player) {
+            return 1.0F;
+        }
+        net.minecraft.potion.PotionEffect effect = living.getActivePotionEffect(net.minecraft.init.MobEffects.NIGHT_VISION);
+        if (effect == null) {
+            return 0.0F;
+        }
+        int duration = effect.getDuration();
+        if (duration > 200) {
+            return 1.0F;
+        }
+        return 0.7F + net.minecraft.util.math.MathHelper.sin(
+                (duration - partialTicks) * (float) Math.PI * 0.2F) * 0.3F;
+    }
+
+    private static void requireValidGamma(double value) {
+        if (!Double.isFinite(value) || value < MIN_GAMMA || value > MAX_GAMMA) {
+            throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
+        }
+    }
+
+    private static void save() {
+        if (config == null) {
+            return;
+        }
+        config.get(CATEGORY, "gammaEnabled", false).set(gammaEnabled);
+        config.get(CATEGORY, "gammaValue", gammaValue).set(gammaValue);
+        config.get(CATEGORY, "nightVisionEnabled", false).set(nightVisionEnabled);
+        config.get("map", "safemode", true).set(mapSafeMode);
+        config.save();
+    }
+}

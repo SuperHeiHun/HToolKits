@@ -1,0 +1,121 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+
+version = mod_version
+group = 'com.heihun.toolkits'
+archivesBaseName = 'HToolKits-forge-1.12.2'
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+sourceSets.main.java {
+    srcDir '../shared/src/main/java'
+    include 'com/heihun/toolkits/legacy/**'
+    include 'com/heihun/toolkits/config/HtkSettingsCommand.java'
+    include 'com/heihun/toolkits/tabtps/**'
+    include 'com/heihun/toolkits/compat/xaero/**'
+    include 'com/heihun/toolkits/freelook/**'
+    include 'com/heihun/toolkits/antiboom/**'
+    include 'com/heihun/toolkits/particles/**'
+}
+sourceSets.test.java.srcDir '../shared/src/test/java'
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+        }
+        server {
+            workingDirectory project.file('run-server')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') {
+        expand version: project.version
+    }
+}
+
+jar {
+    from('../../LICENSE')
+    from('../../licenses') { into 'licenses' }
+    from('../../THIRD_PARTY_NOTICES.md')
+    manifest {
+        attributes([
+                'FMLCorePlugin': 'com.heihun.toolkits.legacy.core.LegacyLoadingPlugin',
+                'FMLCorePluginContainsFMLMod': 'true',
+                'ForceLoadAsMod': 'true',
+                'Specification-Title': 'HToolKits',
+                'Specification-Version': '1',
+                'Implementation-Title': 'HToolKits Forge 1.12.2',
+                'Implementation-Version': project.version
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+// Keep the target-local artifact and collect only the remapped production JAR.
+task copyReleaseJar(type: Copy) {
+    dependsOn 'reobfJar'
+    from { jar.archivePath }
+    into file('../../output')
+}
+assemble.dependsOn copyReleaseJar
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+task auditFreeLook(type: JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'com.heihun.toolkits.legacy.core.FreeLookNativeAudit'
+    doFirst {
+        if (!project.hasProperty('nativeJar')) throw new GradleException('Pass -PnativeJar=<Forge-1.12.2-SRG.jar>; this task only reads class bytes')
+        args project.property('nativeJar')
+    }
+}
+
+task auditAntiBoom(type: JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'com.heihun.toolkits.antiboom.AntiBoomNativeAudit'
+    doFirst {
+        if (!project.hasProperty('nativeJar')) throw new GradleException('Pass -PnativeJar=<Forge-1.12.2-SRG.jar>; this task only reads class bytes')
+        args project.property('nativeJar')
+    }
+}
+
+task auditEffectParticles(type: JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'com.heihun.toolkits.particles.EffectParticleNativeAudit'
+    doFirst {
+        if (!project.hasProperty('nativeJar')) throw new GradleException('Pass -PnativeJar=<Forge-1.12.2-SRG.jar>; archive-only audit')
+        args project.property('nativeJar')
+    }
+}

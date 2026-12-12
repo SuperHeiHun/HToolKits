@@ -1,0 +1,110 @@
+package com.heihun.toolkits.legacy;
+
+import com.heihun.toolkits.config.HtkSettingsCommand;
+import com.heihun.toolkits.freelook.FreeLookSettings;
+import com.heihun.toolkits.particles.EffectParticleSettings;
+import com.heihun.toolkits.legacy.particles.LegacyEffectParticles;
+import com.heihun.toolkits.legacy.freelook.LegacyFreeLook;
+import com.heihun.toolkits.legacy.tabtps.LegacyTabTpsClient;
+import com.heihun.toolkits.tabtps.TpsSettings;
+import net.minecraft.command.CommandBase;
+import net.minecraft.command.ICommand;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraftforge.client.IClientCommand;
+
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+public final class HtkLegacyCommand extends CommandBase implements IClientCommand {
+    @Override public String getName() { return "htk"; }
+    @Override public String getUsage(ICommandSender sender) { return HtkSettingsCommand.usage(); }
+    @Override public boolean checkPermission(MinecraftServer server, ICommandSender sender) { return true; }
+    @Override public boolean allowUsageWithoutPrefix(ICommandSender sender, String message) { return false; }
+
+    @Override public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
+        if (args.length == 2 && "particles".equalsIgnoreCase(args[0]) && "list".equalsIgnoreCase(args[1])) {
+            reply(sender, String.join(", ", LegacyEffectParticles.ids()));
+            return;
+        }
+        if (args.length != 3) { reply(sender, HtkSettingsCommand.usage()); return; }
+        HtkSettingsCommand.Result result = HtkSettingsCommand.apply(args[0], args[1], args[2], new Backend());
+        reply(sender, result.message);
+    }
+
+    @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
+                                                     @Nullable BlockPos target) {
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "map", "freelook", "tabtps", "particles");
+        if (args.length == 2) {
+            String category = args[0].toLowerCase(Locale.ROOT);
+            if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
+            if ("nightvision".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
+            if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode");
+            if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity");
+            if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
+            if ("particles".equals(category)) {
+                List<String> entries = new java.util.ArrayList<>(LegacyEffectParticles.ids());
+                entries.add("enabled"); entries.add("list");
+                return getListOfStringsMatchingLastWord(args, entries.toArray(new String[0]));
+            }
+        }
+        if (args.length == 3 && HtkSettingsCommand.usesBooleanValue(args[0], args[1]))
+            return getListOfStringsMatchingLastWord(args, "on", "off");
+        return Collections.emptyList();
+    }
+
+    @Override public int compareTo(ICommand command) { return getName().compareTo(command.getName()); }
+
+    private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
+
+    private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setBoolean(String category, String key, boolean value) {
+            if ("tabtps".equals(category)) {
+                if ("source".equals(key)) LegacyTabTpsClient.settings().setSourceEnabled(value);
+                else LegacyTabTpsClient.settings().setEnabled(display(key), value);
+            } else if ("gamma".equals(category)) {
+                if ("enabled".equals(key)) LegacyState.setGammaEnabled(value);
+                else throw new IllegalArgumentException("Only gamma.enabled is available on Forge 1.12.2");
+            } else if ("nightvision".equals(category) && "enabled".equals(key)) {
+                LegacyState.setNightVisionEnabled(value);
+            } else if ("map".equals(category) && "safemode".equals(key)) {
+                LegacyState.setMapSafeMode(value);
+            } else if ("freelook".equals(category) && "enabled".equals(key)) {
+                FreeLookSettings.Values current = LegacyFreeLook.settings().values();
+                configure(new FreeLookSettings.Values(value, current.distance, current.sensitivity));
+            } else if ("particles".equals(category) && "enabled".equals(key)) {
+                EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(LegacyEffectParticles.settings().values());
+                draft.enabled = value;
+                LegacyEffectParticles.configure(draft.validated());
+            } else throw new IllegalArgumentException("Unknown setting");
+        }
+
+        @Override public void setNumber(String category, String key, double value) {
+            if ("gamma".equals(category) && "value".equals(key)) {
+                LegacyState.setGamma(value);
+            } else if ("freelook".equals(category)) {
+                FreeLookSettings.Values current = LegacyFreeLook.settings().values();
+                if ("distance".equals(key)) configure(new FreeLookSettings.Values(current.enabled, value, current.sensitivity));
+                else if ("sensitivity".equals(key)) configure(new FreeLookSettings.Values(current.enabled, current.distance, value));
+                else throw new IllegalArgumentException("Unknown FreeLook setting");
+            } else throw new IllegalArgumentException("Unknown numeric setting");
+        }
+
+        private static void configure(FreeLookSettings.Values values) {
+            try { LegacyFreeLook.configure(values); }
+            catch (IOException error) { throw new IllegalArgumentException("Could not save FreeLook settings", error); }
+        }
+        private static TpsSettings.Display display(String key) { return TpsSettings.Display.valueOf(key.toUpperCase(Locale.ROOT)); }
+        @Override public boolean isEffectRegistered(String id) { return LegacyEffectParticles.contains(id); }
+        @Override public void setEffectHidden(String id, boolean hidden) {
+            EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(LegacyEffectParticles.settings().values());
+            draft.setHidden(id, hidden);
+            LegacyEffectParticles.configure(draft.validated());
+        }
+    }
+}

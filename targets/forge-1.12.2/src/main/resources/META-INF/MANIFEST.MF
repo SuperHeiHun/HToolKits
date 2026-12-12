@@ -1,0 +1,3 @@
+FMLCorePlugin: com.heihun.toolkits.legacy.core.LegacyLoadingPlugin
+FMLCorePluginContainsFMLMod: true
+ForceLoadAsMod: true

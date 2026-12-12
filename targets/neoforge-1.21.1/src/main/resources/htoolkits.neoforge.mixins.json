@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.heihun.toolkits.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EffectParticlesMixin",
+    "IrisNightVisionMixin",
+    "XaeroMapMixin",
+    "TabTpsTimeMixin",
+    "TabTpsFooterMixin",
+    "OptionInstanceAccessor",
+    "FreeLookCameraMixin",
+    "FreeLookMouseMixin",
+    "FreeLookPerspectiveMixin",
+    "LightTextureMixin",
+    "FogRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

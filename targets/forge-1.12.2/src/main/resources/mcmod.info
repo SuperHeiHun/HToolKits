@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "htoolkits",
+    "name": "HToolKits",
+    "description": "Client gamma/night vision and FreeLook, Chinese automatic Unicode font fix, plus an adapted TabTPS monitor with optional server telemetry and client-only TPS estimation.",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "authorList": ["Gamma contributors"],
+    "dependencies": []
+  }
+]

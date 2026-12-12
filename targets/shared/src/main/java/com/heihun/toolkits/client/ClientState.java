@@ -1,0 +1,150 @@
+package com.heihun.toolkits.client;
+
+import com.heihun.toolkits.config.ClientConfig;
+
+public final class ClientState {
+    private static volatile boolean gammaEnabled;
+    private static volatile double gammaValue = GammaValues.DEFAULT_GAMMA;
+    private static volatile boolean enhancedGammaEnabled;
+    private static volatile boolean gammaLockEnabled;
+    private static volatile boolean originalGammaCaptured;
+    private static volatile double originalGammaValue = 0.5D;
+    private static volatile boolean nightVisionEnabled;
+    private static volatile boolean mapSafeMode = true;
+
+    private ClientState() {}
+
+    public static void loadConfig() {
+        gammaEnabled = ClientConfig.GAMMA_ENABLED.get();
+        double configuredGamma = ClientConfig.GAMMA_VALUE.get();
+        gammaValue = GammaValues.isValid(configuredGamma) ? configuredGamma : GammaValues.DEFAULT_GAMMA;
+        enhancedGammaEnabled = ClientConfig.ENHANCED_GAMMA_ENABLED.get();
+        gammaLockEnabled = ClientConfig.GAMMA_LOCK_ENABLED.get();
+        double configuredOriginalGamma = ClientConfig.ORIGINAL_GAMMA_VALUE.get();
+        originalGammaValue = GammaValues.isVanillaGamma(configuredOriginalGamma) ? configuredOriginalGamma : 0.5D;
+        originalGammaCaptured = ClientConfig.ORIGINAL_GAMMA_CAPTURED.get()
+                && GammaValues.isVanillaGamma(configuredOriginalGamma);
+        nightVisionEnabled = ClientConfig.NIGHT_VISION_ENABLED.get();
+        mapSafeMode = ClientConfig.MAP_SAFE_MODE.get();
+    }
+
+    public static boolean isGammaEnabled() {
+        return gammaEnabled;
+    }
+
+    public static double getGammaValue() {
+        return gammaValue;
+    }
+
+    public static boolean isEnhancedGammaEnabled() {
+        return enhancedGammaEnabled;
+    }
+
+    public static boolean isGammaLockEnabled() {
+        return gammaLockEnabled;
+    }
+
+    public static boolean hasOriginalGammaCaptured() {
+        return originalGammaCaptured;
+    }
+
+    public static double getOriginalGammaValue() {
+        return originalGammaValue;
+    }
+
+    public static boolean isNightVisionEnabled() {
+        return nightVisionEnabled;
+    }
+
+    public static boolean isMapSafeMode() { return mapSafeMode; }
+
+    public static void setMapSafeMode(boolean enabled) {
+        mapSafeMode = enabled;
+        save();
+    }
+
+    public static void setGamma(double value) {
+        if (!GammaValues.isValid(value)) {
+            throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
+        }
+        gammaValue = value;
+        gammaEnabled = true;
+        save();
+    }
+
+    /** Apply a configuration-screen draft once; editing the value must not implicitly enable gamma. */
+    public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision, boolean safeMode) {
+        if (!GammaValues.isValid(value)) {
+            throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
+        }
+        gammaEnabled = enabled;
+        gammaValue = value;
+        enhancedGammaEnabled = enhanced;
+        gammaLockEnabled = lock;
+        nightVisionEnabled = nightVision;
+        mapSafeMode = safeMode;
+        save();
+    }
+
+    public static void setGammaEnabled(boolean enabled) {
+        gammaEnabled = enabled;
+        save();
+    }
+
+    public static void toggleGamma() {
+        setGammaEnabled(!gammaEnabled);
+    }
+
+    public static void setEnhancedGammaEnabled(boolean enabled) {
+        enhancedGammaEnabled = enabled;
+        save();
+    }
+
+    public static void toggleEnhancedGamma() {
+        setEnhancedGammaEnabled(!enhancedGammaEnabled);
+    }
+
+    public static void setGammaLockEnabled(boolean enabled) {
+        gammaLockEnabled = enabled;
+        save();
+    }
+
+    public static void toggleGammaLock() {
+        setGammaLockEnabled(!gammaLockEnabled);
+    }
+
+    public static void captureOriginalGamma(double value) {
+        if (!GammaValues.isVanillaGamma(value)) {
+            throw new IllegalArgumentException("Original gamma must be finite and between 0 and 1.");
+        }
+        originalGammaValue = value;
+        originalGammaCaptured = true;
+        save();
+    }
+
+    public static void clearOriginalGamma() {
+        originalGammaCaptured = false;
+        save();
+    }
+
+    public static void setNightVisionEnabled(boolean enabled) {
+        nightVisionEnabled = enabled;
+        save();
+    }
+
+    public static void toggleNightVision() {
+        setNightVisionEnabled(!nightVisionEnabled);
+    }
+
+    private static void save() {
+        ClientConfig.GAMMA_ENABLED.set(gammaEnabled);
+        ClientConfig.GAMMA_VALUE.set(gammaValue);
+        ClientConfig.ENHANCED_GAMMA_ENABLED.set(enhancedGammaEnabled);
+        ClientConfig.GAMMA_LOCK_ENABLED.set(gammaLockEnabled);
+        ClientConfig.ORIGINAL_GAMMA_CAPTURED.set(originalGammaCaptured);
+        ClientConfig.ORIGINAL_GAMMA_VALUE.set(originalGammaValue);
+        ClientConfig.NIGHT_VISION_ENABLED.set(nightVisionEnabled);
+        ClientConfig.MAP_SAFE_MODE.set(mapSafeMode);
+        ClientConfig.SPEC.save();
+    }
+}
