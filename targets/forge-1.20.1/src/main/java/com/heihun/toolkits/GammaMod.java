@@ -17,6 +17,7 @@ public final class GammaMod {
         ForgeTelemetry.register();
         CommonModuleBootstrap.initialize();
         FMLJavaModLoadingContext.get().getModEventBus().addListener(com.heihun.toolkits.extension.ExtensionBootstrap::onCommonSetup);
+        com.heihun.toolkits.extension.ExtensionBootstrap.registerShutdownHook();
         // The server can safely discover the mod without loading any client classes.
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // Preserve existing settings across the mod ID rename.

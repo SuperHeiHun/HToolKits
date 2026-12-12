@@ -9,5 +9,9 @@ public class ExtensionManagerLegacyTest {
     @Test public void cycles() { ExtensionManagerContracts.cyclesAreRejectedWithoutStoppingIndependentRoots(); }
     @Test public void failureAndCleanup() { ExtensionManagerContracts.initializationFailureIsolatedAndResourcesClosed(); }
     @Test public void dependencyFailure() { ExtensionManagerContracts.failedDependencyPreventsConsumerInitialization(); }
+    @Test public void contributionRegistrationAndCleanup() { ExtensionManagerContracts.contributionRegistrationAndLifecycleCleanup(); }
+    @Test public void shutdownFailureContinuesCleanup() { ExtensionManagerContracts.shutdownFailureStillContinuesAndClosesAllResources(); }
+    @Test public void partialModuleStartIsCleaned() { ExtensionManagerContracts.partiallyInitializedModuleGetsShutdownAndContextCannotRegisterAfterClose(); }
+    @Test public void duplicateConstructorRegistrationIsIsolated() { ExtensionManagerContracts.extensionFailureDoesNotEscapeNormalModConstructorRegistration(); }
     @Test public void pendingDiscovery() { ExtensionManagerContracts.runtimeDiscoveryUsesPendingRegistrations(); }
 }

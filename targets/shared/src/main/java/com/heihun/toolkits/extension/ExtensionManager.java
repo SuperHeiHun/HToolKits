@@ -13,6 +13,7 @@ public final class ExtensionManager {
     private final String hostVersion;
     private final ExtensionSide runtimeSide;
     private final Logger logger;
+    private final ExtensionRegistrar registrar;
     private final Map<String, HtkExtension> extensions;
     private final Map<String, ExtensionStatus> statuses = new LinkedHashMap<String, ExtensionStatus>();
     private List<String> order = Collections.emptyList();
@@ -20,12 +21,19 @@ public final class ExtensionManager {
     private boolean stopped;
 
     public ExtensionManager(ExtensionRegistry registry, String hostVersion, ExtensionSide runtimeSide, Logger logger) {
+        this(registry, hostVersion, runtimeSide, logger, new ExtensionRegistrationRegistry());
+    }
+
+    public ExtensionManager(ExtensionRegistry registry, String hostVersion, ExtensionSide runtimeSide, Logger logger,
+                           ExtensionRegistrar registrar) {
         if (registry == null || hostVersion == null || runtimeSide == null || logger == null)
             throw new IllegalArgumentException("Extension registry, host version, side and logger are required");
+        if (registrar == null) throw new IllegalArgumentException("Extension registrar is required");
         com.heihun.toolkits.module.ModuleVersion.parse(hostVersion);
         this.hostVersion = hostVersion;
         this.runtimeSide = runtimeSide;
         this.logger = logger;
+        this.registrar = registrar;
         this.extensions = registry.freezeAndSnapshot();
         for (HtkExtension extension : extensions.values()) statuses.put(extension.descriptor().id(), new ExtensionStatus(extension.descriptor()));
     }
@@ -71,10 +79,18 @@ public final class ExtensionManager {
                 return;
             }
         }
-        ExtensionContext context = new ExtensionContext(status.descriptor, hostVersion, runtimeSide, logger);
+        ExtensionContext context = new ExtensionContext(status.descriptor, hostVersion, runtimeSide, logger, registrar);
         status.context = context;
         try {
             extensions.get(id).initialize(context);
+            context.sealRegistrations();
+            for (ExtensionRegistrar.Registration<?> registration : context.registrations()) {
+                if (registration.value() instanceof ExtensionModule) {
+                    ExtensionModule module = (ExtensionModule) registration.value();
+                    status.startedModules.add(module);
+                    module.initialize(context);
+                }
+            }
             status.state = ExtensionState.ENABLED;
             status.message = "Initialized";
         } catch (Exception error) {
@@ -88,6 +104,7 @@ public final class ExtensionManager {
         status.state = ExtensionState.FAILED;
         status.message = message;
         status.failure = error;
+        stopModules(status);
         cleanup(status);
         logger.log(Level.WARNING, "Extension failed: " + status.descriptor.id(), error);
     }
@@ -97,7 +114,19 @@ public final class ExtensionManager {
         for (String id : order) {
             ExtensionStatus status = statuses.get(id);
             if (status.state != ExtensionState.ENABLED) continue;
-            try { extensions.get(id).reload(status.context); }
+            for (ExtensionDependency dependency : status.descriptor.dependencies()) {
+                ExtensionStatus required = statuses.get(dependency.extensionId());
+                if (required.state != ExtensionState.ENABLED) {
+                    fail(status, "Required dependency failed: " + dependency.extensionId(),
+                            new IllegalStateException("Required extension is not enabled", required.failure));
+                    break;
+                }
+            }
+            if (status.state != ExtensionState.ENABLED) continue;
+            try {
+                extensions.get(id).reload(status.context);
+                for (ExtensionModule module : status.startedModules) module.reload(status.context);
+            }
             catch (Exception error) { fail(status, "Reload failed", error); }
             catch (LinkageError error) { fail(status, "Optional extension linkage failed during reload", error); }
         }
@@ -113,16 +142,39 @@ public final class ExtensionManager {
     }
 
     private void stopOne(ExtensionStatus status) {
+        stopModules(status);
         try { if (status.context != null) extensions.get(status.descriptor.id()).shutdown(status.context); }
-        catch (Exception error) { status.failure = error; logger.log(Level.WARNING, "Extension shutdown failed", error); }
+        catch (Exception | LinkageError error) {
+            recordFailure(status, error);
+            logger.log(Level.WARNING, "Extension shutdown failed", error);
+        }
         finally { cleanup(status); status.state = ExtensionState.STOPPED; status.message = "Stopped"; }
+    }
+
+    private void stopModules(ExtensionStatus status) {
+        for (int index = status.startedModules.size() - 1; index >= 0; index--) {
+            try { if (status.context != null) status.startedModules.get(index).shutdown(status.context); }
+            catch (Exception | LinkageError error) {
+                recordFailure(status, error);
+                logger.log(Level.WARNING, "Extension module shutdown failed: " + status.descriptor.id(), error);
+            }
+        }
+        status.startedModules.clear();
     }
 
     private void cleanup(ExtensionStatus status) {
         if (status.context == null) return;
         try { status.context.closeResources(); }
-        catch (Exception error) { status.failure = error; logger.log(Level.WARNING, "Extension resource cleanup failed", error); }
+        catch (Exception | LinkageError error) {
+            recordFailure(status, error);
+            logger.log(Level.WARNING, "Extension resource cleanup failed", error);
+        }
         status.context = null;
+    }
+
+    private static void recordFailure(ExtensionStatus status, Throwable error) {
+        if (status.failure == null) status.failure = error;
+        else if (status.failure != error) status.failure.addSuppressed(error);
     }
 
     public synchronized ExtensionStatus status(String id) {
@@ -146,6 +198,7 @@ public final class ExtensionManager {
         private String message = "Discovered";
         private Throwable failure;
         private ExtensionContext context;
+        private final java.util.List<ExtensionModule> startedModules = new java.util.ArrayList<ExtensionModule>();
         private ExtensionStatus(ExtensionDescriptor descriptor) { this.descriptor = descriptor; }
         private ExtensionStatus copy() {
             ExtensionStatus copy = new ExtensionStatus(descriptor);
