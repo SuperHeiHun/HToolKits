@@ -25,6 +25,7 @@ sourceSets.main.java {
     include 'com/heihun/toolkits/freelook/**'
     include 'com/heihun/toolkits/antiboom/**'
     include 'com/heihun/toolkits/particles/**'
+    include 'com/heihun/toolkits/module/**'
 }
 sourceSets.test.java.srcDir '../shared/src/test/java'
 

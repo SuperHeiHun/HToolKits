@@ -17,7 +17,7 @@
 | 阶段 | 范围 | 完成门槛 | 主要回滚策略 |
 | --- | --- | --- | --- |
 | 0. Baseline Audit | 已完成：源码/配置/命令/键/协议/Mixin/CI/测试/JAR 基线；本目录三份文档 | 本报告确认并等待批准 | Phase 0 仅新增报告；若审计文字有误，单独修正文档，不碰生产文件 |
-| 1. Module Core | 新增最小 `ModuleDescriptor`、注册表、状态机/管理器、依赖解析与上下文；只注册一个纯逻辑试验模块，不迁移用户功能 | 纯 Java 单测覆盖重复/非法 ID、缺依赖、循环、版本、side、状态迁移、初始化异常、停止/清理、重启标记；三 Target 构建与 JAR 审计通过 | 一个本地提交回滚即可；试验模块不触及游戏事件、Mixin 或配置 |
+| 1. Module Core | **已完成**。新增 loader-free `ModuleDescriptor`、`ModuleRegistry`、`ModuleManager`、版本/依赖、side/lifecycle/failure policy、窄 `ModuleContext` 和 resource cleanup；当前尚无生产功能注册，故意不迁移/启动任何游戏模块 | 三 Target 共用同一纯 Java 契约，JUnit 为 96/201/72，均 0 失败/错误/跳过；三个完整 `build` 成功；`verify_artifacts.py` 及测试类排除审计通过 | Phase 1 可单独回退，不触及生产功能 adapter、配置和游戏注册 |
 | 2. Configuration Core | 在旧 Store 上方增加 Config Key/Schema/Validator/Registry 与薄 adapter；先适配 Gamma、TabTPS、FreeLook | 旧路径/格式/键/默认值、未知属性、坏文件行为、draft 取消/保存、重载和跨 Target 合约测试通过 | 删除新 facade、保留原 Store；不迁移文件，旧文件可直接继续使用 |
 | 3. Optional YACL Adapter | 将现有 `ClientConfigDraft`、FreeLook/Particle/AntiBoom draft 与 `YaclConfigScreen` 接到统一 config view；YACL 始终 compileOnly/optional | 有/无 YACL 的 class-link 静态检查，现代两 Target UI 数据绑定、保存/取消/校验测试；旧版不增加 YACL | 回退 YACL adapter 接线；Config Core/命令/文件设置仍可用 |
 | 4. Built-in Module Migration | Gamma → Night Vision → Particle Control → FreeLook → TabTPS → Xaero → AntiBoom → No Unicode；每轮只迁移一个主要边界 | 每项 descriptor、既有配置/命令/事件注册、目标 Mixin/coremod、异常策略与回归测试对应；每项三 Target 能构建 | 每个模块一提交；恢复到旧入口/adapter，不同时动其他功能；AntiBoom 必须先通过 fail-safe 用例 |

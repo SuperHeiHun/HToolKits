@@ -1,6 +1,6 @@
 # HToolKits 渐进式目标架构建议
 
-> 本文件是基于当前源码的 Phase 0 设计建议，不是当前实现状态，也不批准执行 Phase 1。所有未实现能力均标为 proposed。
+> 本文件是渐进式目标架构建议。Phase 1 已新增下述最小 Module Core；生产功能注册、Config Core、Integration Manager 和 Extension SPI 仍是后续建议，不应误认为已实现。
 
 ## 1. 设计目标与不变量
 
@@ -53,6 +53,12 @@ targets/<target>/src/main/java/com/heihun/toolkits/
 初期可以暂不新建 `adapter/` 目录：现有 `legacy/`、现代 `client/`、`tabtps/`、`antiboom/` 文件已经清楚体现 Loader 边界；仅在新增接口无法自然放入时再增量创建。
 
 ## 3. Module Core（建议）
+
+### Phase 1 已实现的 Core 子集
+
+`targets/shared/src/main/java/com/heihun/toolkits/module/` 现包含纯 Java descriptor/registry/manager/runtime-side/lifecycle/failure-policy/version/dependency/context/resource contracts。管理器支持稳定顺序解析、必需依赖版本/缺失/循环检测及失败传播、side 筛选、独立故障隔离、保护关键初始化失败时 fail-fast、runtime start/stop/reload、反向清理句柄和 startup-only restart 提示。跨三个 Target 的纯 Java 契约测试覆盖这些接口。
+
+当前没有内建生产模块注册到该 manager，也没有 Loader bootstrap 接线、YACL 页面、通用配置 facade、Integration registry 或扩展发现。Module Core 是可测试的基础设施，不能据此声称现有 Gamma/AntiBoom 等已改由模块管理；既有功能仍按各 Target 原生命周期运行。
 
 ### 3.1 Descriptor 与状态
 

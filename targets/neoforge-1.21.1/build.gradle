@@ -54,6 +54,8 @@ sourceSets {
         java.include 'com/heihun/toolkits/antiboom/AntiBoomContracts.java'
         java.include 'com/heihun/toolkits/antiboom/AntiBoomTest.java'
         java.include 'com/heihun/toolkits/antiboom/NeoAntiBoomWiringTest.java'
+        java.include 'com/heihun/toolkits/module/ModuleManagerContracts.java'
+        java.include 'com/heihun/toolkits/neoforge/module/**'
         java.include 'xaero/map/mods/**'
     }
 }
