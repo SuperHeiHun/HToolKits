@@ -71,11 +71,29 @@ public final class TpsSettings {
 
     /** Apply a saved editor draft without dropping unrelated/custom properties. */
     public void apply(Properties values) {
-        properties.putAll(values);
-        for (Display display : Display.values()) {
-            enabled.put(display, Boolean.parseBoolean(properties.getProperty(display.name().toLowerCase(Locale.ROOT) + ".enabled", "false")));
+        try {
+            applyChecked(values);
+        } catch (IOException error) {
+            warn(error);
         }
-        save();
+    }
+
+    /** Apply a detached snapshot and surface persistence failures to a transaction coordinator. */
+    public void applyChecked(Properties values) throws IOException {
+        Properties candidate = new Properties();
+        candidate.putAll(properties);
+        candidate.putAll(values);
+        EnumMap<Display, Boolean> candidateEnabled = new EnumMap<>(Display.class);
+        for (Display display : Display.values()) {
+            candidateEnabled.put(display, Boolean.parseBoolean(candidate.getProperty(display.name().toLowerCase(Locale.ROOT) + ".enabled", "false")));
+        }
+        // Persist the candidate before changing the live snapshot. A failed move/write
+        // therefore cannot leave the HUD in a state different from its file.
+        saveChecked(candidate);
+        properties.clear();
+        properties.putAll(candidate);
+        enabled.clear();
+        enabled.putAll(candidateEnabled);
     }
 
     public void setEnabled(Display display, boolean value) {
@@ -112,22 +130,32 @@ public final class TpsSettings {
         return (float) (mode.startsWith("REVERSE_") ? 1 - value : value);
     }
 
-    private void save() {
+    private void saveChecked() throws IOException {
+        saveChecked(properties);
+    }
+
+    private void saveChecked(Properties values) throws IOException {
         Path temporary = null;
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());
             temporary = Files.createTempFile(file.toAbsolutePath().getParent(), "tabtps-", ".tmp");
             try (OutputStream out = Files.newOutputStream(temporary)) {
-                properties.store(out, "HToolKits TabTPS client. Modules: tps,mspt,ping,memory,cpu,players. Updates once per second."
+                values.store(out, "HToolKits TabTPS client. Modules: tps,mspt,ping,memory,cpu,players. Updates once per second."
                         + "\nsource.enabled: show source labels [S] (server measured) / [C] (client estimated). Default: true.");
             }
             Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException error) {
-            warn(error);
         } finally {
             if (temporary != null) {
-                try { Files.deleteIfExists(temporary); } catch (IOException error) { warn(error); }
+                Files.deleteIfExists(temporary);
             }
+        }
+    }
+
+    private void save() {
+        try {
+            saveChecked();
+        } catch (IOException error) {
+            warn(error);
         }
     }
 

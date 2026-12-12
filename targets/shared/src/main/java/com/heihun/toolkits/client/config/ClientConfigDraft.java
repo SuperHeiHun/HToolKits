@@ -1,9 +1,15 @@
 package com.heihun.toolkits.client.config;
 
-import com.heihun.toolkits.client.GammaValues;
+import com.heihun.toolkits.config.core.ConfigBackend;
+import com.heihun.toolkits.config.core.ConfigDraft;
+import com.heihun.toolkits.config.core.ConfigKeys;
+import com.heihun.toolkits.config.core.ConfigManager;
+import com.heihun.toolkits.config.core.ConfigSnapshot;
 import com.heihun.toolkits.tabtps.TpsSettings;
 
 import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Properties;
 import java.util.function.Consumer;
 
@@ -16,8 +22,10 @@ public final class ClientConfigDraft {
     public boolean nightVision;
     public boolean mapSafeMode;
     private final Properties tabTps;
+    private final VisualSettings originalVisuals;
 
     public ClientConfigDraft(VisualSettings visuals, TpsSettings settings) {
+        originalVisuals = visuals;
         gammaEnabled = visuals.gammaEnabled();
         gammaValue = visuals.gammaValue();
         enhancedGamma = visuals.enhancedGamma();
@@ -57,9 +65,73 @@ public final class ClientConfigDraft {
     public void setBossFill(BossFill value) { setText("bossbar.fill", value.name()); }
 
     public void apply(Consumer<VisualSettings> saveVisuals, TpsSettings settings) {
-        if (!GammaValues.isValid(gammaValue)) throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
-        saveVisuals.accept(new VisualSettings(gammaEnabled, gammaValue, enhancedGamma, gammaLock, nightVision, mapSafeMode));
-        settings.apply(tabTps);
+        if (saveVisuals == null || settings == null) throw new IllegalArgumentException("Config save handlers are required");
+        ConfigBackend backend = new ConfigBackend() {
+            @Override public Map<String, ?> read() {
+                Map<String, Object> values = new LinkedHashMap<String, Object>();
+                values.put(ConfigKeys.GAMMA_ENABLED.id(), gammaEnabled);
+                values.put(ConfigKeys.GAMMA_VALUE.id(), gammaValue);
+                values.put(ConfigKeys.GAMMA_ENHANCED.id(), enhancedGamma);
+                values.put(ConfigKeys.GAMMA_LOCK.id(), gammaLock);
+                values.put(ConfigKeys.NIGHT_VISION.id(), nightVision);
+                values.put(ConfigKeys.MAP_SAFE_MODE.id(), mapSafeMode);
+                values.put(ConfigKeys.TAB_TPS_TAB.id(), enabled("tab.enabled"));
+                values.put(ConfigKeys.TAB_TPS_BOSSBAR.id(), enabled("bossbar.enabled"));
+                values.put(ConfigKeys.TAB_TPS_ACTIONBAR.id(), enabled("actionbar.enabled"));
+                values.put(ConfigKeys.TAB_TPS_SOURCE.id(), enabled("source.enabled"));
+                return values;
+            }
+
+            @Override public void write(ConfigSnapshot snapshot) throws java.io.IOException {
+                VisualSettings nextVisuals = new VisualSettings(snapshot.get(ConfigKeys.GAMMA_ENABLED),
+                        snapshot.get(ConfigKeys.GAMMA_VALUE), snapshot.get(ConfigKeys.GAMMA_ENHANCED),
+                        snapshot.get(ConfigKeys.GAMMA_LOCK), snapshot.get(ConfigKeys.NIGHT_VISION),
+                        snapshot.get(ConfigKeys.MAP_SAFE_MODE));
+                Properties savedTabTps = new Properties();
+                savedTabTps.putAll(tabTps);
+                savedTabTps.setProperty("tab.enabled", Boolean.toString(snapshot.get(ConfigKeys.TAB_TPS_TAB)));
+                savedTabTps.setProperty("bossbar.enabled", Boolean.toString(snapshot.get(ConfigKeys.TAB_TPS_BOSSBAR)));
+                savedTabTps.setProperty("actionbar.enabled", Boolean.toString(snapshot.get(ConfigKeys.TAB_TPS_ACTIONBAR)));
+                savedTabTps.setProperty("source.enabled", Boolean.toString(snapshot.get(ConfigKeys.TAB_TPS_SOURCE)));
+                try {
+                    // Apply the first backend, then persist the second. If the second
+                    // backend fails, restore the first backend before surfacing the error.
+                    saveVisuals.accept(nextVisuals);
+                    settings.applyChecked(savedTabTps);
+                } catch (RuntimeException error) {
+                    rollbackVisuals(saveVisuals, error);
+                    throw error;
+                } catch (java.io.IOException error) {
+                    rollbackVisuals(saveVisuals, error);
+                    throw error;
+                }
+            }
+
+            private void rollbackVisuals(Consumer<VisualSettings> save, Throwable original) {
+                try { save.accept(originalVisuals); }
+                catch (RuntimeException rollback) { original.addSuppressed(rollback); }
+            }
+        };
+        try {
+            ConfigManager manager = new ConfigManager(ConfigKeys.editorSchema(), backend);
+            manager.load();
+            ConfigDraft transaction = manager.draft();
+            transaction.set(ConfigKeys.GAMMA_ENABLED, gammaEnabled);
+            transaction.set(ConfigKeys.GAMMA_VALUE, gammaValue);
+            transaction.set(ConfigKeys.GAMMA_ENHANCED, enhancedGamma);
+            transaction.set(ConfigKeys.GAMMA_LOCK, gammaLock);
+            transaction.set(ConfigKeys.NIGHT_VISION, nightVision);
+            transaction.set(ConfigKeys.MAP_SAFE_MODE, mapSafeMode);
+            transaction.set(ConfigKeys.TAB_TPS_TAB, enabled("tab.enabled"));
+            transaction.set(ConfigKeys.TAB_TPS_BOSSBAR, enabled("bossbar.enabled"));
+            transaction.set(ConfigKeys.TAB_TPS_ACTIONBAR, enabled("actionbar.enabled"));
+            transaction.set(ConfigKeys.TAB_TPS_SOURCE, enabled("source.enabled"));
+            manager.commit(transaction);
+        } catch (RuntimeException error) {
+            throw error;
+        } catch (Exception error) {
+            throw new IllegalStateException("Could not commit client configuration", error);
+        }
     }
 
     public record VisualSettings(boolean gammaEnabled, double gammaValue, boolean enhancedGamma, boolean gammaLock,

@@ -20,6 +20,7 @@ sourceSets.main.java {
     srcDir '../shared/src/main/java'
     include 'com/heihun/toolkits/legacy/**'
     include 'com/heihun/toolkits/config/HtkSettingsCommand.java'
+    include 'com/heihun/toolkits/config/core/**'
     include 'com/heihun/toolkits/tabtps/**'
     include 'com/heihun/toolkits/compat/xaero/**'
     include 'com/heihun/toolkits/freelook/**'

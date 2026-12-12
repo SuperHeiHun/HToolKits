@@ -105,6 +105,20 @@ class ClientConfigDraftTest {
     }
 
     @Test
+    void failedTabTpsSaveRollsBackVisualBackend() throws Exception {
+        Path blocked = directory.resolve("blocked.properties");
+        Files.createDirectory(blocked);
+        Files.write(blocked.resolve("block-replacement"), new byte[]{1});
+        TpsSettings settings = new TpsSettings(blocked);
+        ClientConfigDraft draft = new ClientConfigDraft(VISUALS, settings);
+        draft.gammaEnabled = true;
+        AtomicReference<ClientConfigDraft.VisualSettings> live = new AtomicReference<>(VISUALS);
+        assertThrows(IllegalStateException.class, () -> draft.apply(live::set, settings));
+        assertEquals(VISUALS, live.get());
+        assertFalse(settings.enabled(TpsSettings.Display.TAB));
+    }
+
+    @Test
     void textColorAndFillEditsStayCompatibleWithTheExistingPropertiesFormat() {
         TpsSettings settings = new TpsSettings(directory.resolve("client.properties"));
         ClientConfigDraft draft = new ClientConfigDraft(VISUALS, settings);

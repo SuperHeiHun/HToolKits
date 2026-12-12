@@ -1,6 +1,6 @@
 # HToolKits 渐进式架构升级迁移计划
 
-> 本计划基于 [`BASELINE_AUDIT.md`](BASELINE_AUDIT.md) 的源码实况。每阶段独立提交、测试和复核；不自动 Push/Release。**当前只完成 Phase 0，本计划不代表 Phase 1 已获批准。**
+> 本计划基于 [`BASELINE_AUDIT.md`](BASELINE_AUDIT.md) 的源码实况。用户已批准继续 Phase 1–7；每阶段独立提交、测试和复核，不自动 Push/Release。实际门槛记录见 [`VALIDATION.md`](VALIDATION.md)。
 
 ## 基本迁移原则
 
@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | 0. Baseline Audit | 已完成：源码/配置/命令/键/协议/Mixin/CI/测试/JAR 基线；本目录三份文档 | 本报告确认并等待批准 | Phase 0 仅新增报告；若审计文字有误，单独修正文档，不碰生产文件 |
 | 1. Module Core | **已完成**。新增 loader-free `ModuleDescriptor`、`ModuleRegistry`、`ModuleManager`、版本/依赖、side/lifecycle/failure policy、窄 `ModuleContext` 和 resource cleanup；当前尚无生产功能注册，故意不迁移/启动任何游戏模块 | 三 Target 共用同一纯 Java 契约，JUnit 为 96/201/72，均 0 失败/错误/跳过；三个完整 `build` 成功；`verify_artifacts.py` 及测试类排除审计通过 | Phase 1 可单独回退，不触及生产功能 adapter、配置和游戏注册 |
-| 2. Configuration Core | 在旧 Store 上方增加 Config Key/Schema/Validator/Registry 与薄 adapter；先适配 Gamma、TabTPS、FreeLook | 旧路径/格式/键/默认值、未知属性、坏文件行为、draft 取消/保存、重载和跨 Target 合约测试通过 | 删除新 facade、保留原 Store；不迁移文件，旧文件可直接继续使用 |
+| 2. Configuration Core | **已完成**：共享 ConfigKey/Schema/Validator/Snapshot/Draft/Backend/Manager；现代 Gamma+TabTPS 编辑和 FreeLook apply 接入统一校验，保留原存储 | 完整 build 成功；JUnit 103/209/79，均 0 失败/错误/跳过；保存失败不交换 TabTPS snapshot，视觉尽力回滚；verify_artifacts 通过 | 无路径/格式迁移。多文件写入非原子事务，回滚异常附于原异常；旧命令 setter 的写盘语义未全量更改 |
 | 3. Optional YACL Adapter | 将现有 `ClientConfigDraft`、FreeLook/Particle/AntiBoom draft 与 `YaclConfigScreen` 接到统一 config view；YACL 始终 compileOnly/optional | 有/无 YACL 的 class-link 静态检查，现代两 Target UI 数据绑定、保存/取消/校验测试；旧版不增加 YACL | 回退 YACL adapter 接线；Config Core/命令/文件设置仍可用 |
 | 4. Built-in Module Migration | Gamma → Night Vision → Particle Control → FreeLook → TabTPS → Xaero → AntiBoom → No Unicode；每轮只迁移一个主要边界 | 每项 descriptor、既有配置/命令/事件注册、目标 Mixin/coremod、异常策略与回归测试对应；每项三 Target 能构建 | 每个模块一提交；恢复到旧入口/adapter，不同时动其他功能；AntiBoom 必须先通过 fail-safe 用例 |
 | 5. Integration Manager | 归纳 YACL、Xaero、Iris、Oculus 的存在/版本/side/初始化状态；不重写已验证 hook | 缺依赖/不兼容版本/缺少目标类/初始化抛错不影响主功能的静态和单测；无第三方实现入包 | 每个集成单独启用 adapter；回退统一状态面板而保留原 gate/Mixin |

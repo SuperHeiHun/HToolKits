@@ -3,12 +3,24 @@ package com.heihun.toolkits.freelook;
 import java.io.*;
 import java.nio.file.*;
 import java.util.Properties;
+import com.heihun.toolkits.config.core.ConfigBackend;
+import com.heihun.toolkits.config.core.ConfigDraft;
+import com.heihun.toolkits.config.core.ConfigKey;
+import com.heihun.toolkits.config.core.ConfigKeys;
+import com.heihun.toolkits.config.core.ConfigManager;
+import com.heihun.toolkits.config.core.ConfigSchema;
+import com.heihun.toolkits.config.core.ConfigSnapshot;
 
 /** Loader/YACL-independent settings. Bad files and unknown keys are preserved, edits use detached drafts. */
 public final class FreeLookSettings {
-    public static final double MIN_DISTANCE = 0.5D, MAX_DISTANCE = 16D;
-    public static final double MIN_SENSITIVITY = 0.05D, MAX_SENSITIVITY = 5D;
-    public static final Values DEFAULTS = new Values(true, 4D, 1D);
+    public static final double MIN_DISTANCE = ConfigKeys.MIN_FREELOOK_DISTANCE, MAX_DISTANCE = ConfigKeys.MAX_FREELOOK_DISTANCE;
+    public static final double MIN_SENSITIVITY = ConfigKeys.MIN_FREELOOK_SENSITIVITY, MAX_SENSITIVITY = ConfigKeys.MAX_FREELOOK_SENSITIVITY;
+    public static final Values DEFAULTS = new Values(true, ConfigKeys.DEFAULT_FREELOOK_DISTANCE, ConfigKeys.DEFAULT_FREELOOK_SENSITIVITY);
+    private static final ConfigKey<Boolean> CONFIG_ENABLED = ConfigKeys.FREELOOK_ENABLED;
+    private static final ConfigKey<Double> CONFIG_DISTANCE = ConfigKeys.FREELOOK_DISTANCE;
+    private static final ConfigKey<Double> CONFIG_SENSITIVITY = ConfigKeys.FREELOOK_SENSITIVITY;
+    private static final ConfigSchema CONFIG_SCHEMA = ConfigSchema.builder().add(CONFIG_ENABLED)
+            .add(CONFIG_DISTANCE).add(CONFIG_SENSITIVITY).build();
     private final Path file;
     private Properties properties = new Properties();
     private Values values = DEFAULTS;
@@ -32,6 +44,36 @@ public final class FreeLookSettings {
 
     public void apply(Values next) throws IOException {
         if (next == null) throw new IllegalArgumentException("FreeLook settings required");
+        ConfigManager manager = new ConfigManager(CONFIG_SCHEMA, new ConfigBackend() {
+            @Override public java.util.Map<String, ?> read() {
+                java.util.Map<String, Object> values = new java.util.LinkedHashMap<String, Object>();
+                values.put(CONFIG_ENABLED.id(), FreeLookSettings.this.values.enabled);
+                values.put(CONFIG_DISTANCE.id(), FreeLookSettings.this.values.distance);
+                values.put(CONFIG_SENSITIVITY.id(), FreeLookSettings.this.values.sensitivity);
+                return values;
+            }
+
+            @Override public void write(ConfigSnapshot snapshot) throws IOException {
+                applyStored(new Values(snapshot.get(CONFIG_ENABLED), snapshot.get(CONFIG_DISTANCE), snapshot.get(CONFIG_SENSITIVITY)));
+            }
+        });
+        try {
+            manager.load();
+            ConfigDraft draft = manager.draft();
+            draft.set(CONFIG_ENABLED, next.enabled);
+            draft.set(CONFIG_DISTANCE, next.distance);
+            draft.set(CONFIG_SENSITIVITY, next.sensitivity);
+            manager.commit(draft);
+        } catch (IOException error) {
+            throw error;
+        } catch (RuntimeException error) {
+            throw error;
+        } catch (Exception error) {
+            throw new IOException("Could not commit FreeLook configuration", error);
+        }
+    }
+
+    private void applyStored(Values next) throws IOException {
         Properties saved = new Properties(); saved.putAll(properties);
         saved.setProperty("enabled", Boolean.toString(next.enabled));
         saved.setProperty("cameraDistance", Double.toString(next.distance));
