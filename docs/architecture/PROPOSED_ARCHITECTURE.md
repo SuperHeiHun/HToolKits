@@ -88,6 +88,8 @@ Xaero 使用 `CLIENT`/`STARTUP_ONLY`/`ISOLATABLE` descriptor。现代 Forge/NeoF
 
 AntiBoom 使用 `COMMON`/`STARTUP_ONLY`/`PROTECTION_CRITICAL` descriptor。现代 Forge/NeoForge 的 common bootstrap 和 Forge 1.12.2 的 common bootstrap 分别承接既有 `AntiBoomServer.init()` 与 `AntiBoomHook.init(configDirectory)`；原有事件订阅、命令、配置路径、双端 core transformer 与保护逻辑保持不变。模块初始化异常或可选保护类发生 LinkageError 时由 manager fail-fast，不把保护静默标记为 disabled；配置文件损坏仍沿既有 `AntiBoomStore` 默认保护/日志路径处理。AntiBoom 不提供热卸载，停用请求只返回 restart-required。
 
+No Unicode 不适用于现代 Target，因此不在 Forge 1.20.1/NeoForge 1.21.1 创建占位 descriptor。Forge 1.12.2 的 `htk:no_unicode` adapter 只记录已有 `LanguageManagerTransformer` 的 `CLIENT`/`STARTUP_ONLY` 生命周期所有权；原 `UnicodePolicy`、MCP/SRG 方法识别、幂等变换、core plugin 注册顺序和 Java 8 边界均保持不变。停止请求只返回 restart-required，不尝试撤销已加载的 core transformer。
+
 ### 3.1 Descriptor 与状态
 
 候选接口保持小而不可变：
