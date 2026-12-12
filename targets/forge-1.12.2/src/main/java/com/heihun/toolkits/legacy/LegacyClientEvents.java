@@ -24,10 +24,13 @@ public final class LegacyClientEvents {
 
     private LegacyClientEvents() {}
 
-    public static void register() {
+    public static void configureXaero() {
         XaeroMapClicks.configure(LegacyState::isMapSafeMode,
                 () -> Minecraft.getMinecraft().playerController == null || Minecraft.getMinecraft().playerController.shouldDrawHUD(),
                 LegacyClientEvents::teleportUnavailable);
+    }
+
+    public static void register() {
         ClientRegistry.registerKeyBinding(TOGGLE_GAMMA);
         ClientRegistry.registerKeyBinding(TOGGLE_NIGHT_VISION);
         com.heihun.toolkits.legacy.freelook.LegacyFreeLook.register();

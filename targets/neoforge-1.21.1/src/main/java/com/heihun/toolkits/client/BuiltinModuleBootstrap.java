@@ -18,7 +18,7 @@ public final class BuiltinModuleBootstrap {
 
     private BuiltinModuleBootstrap() { }
 
-    public static synchronized void initialize() {
+    public static synchronized void initialize(final Runnable xaeroInitialization) {
         if (manager != null) return;
         ModuleRegistry registry = new ModuleRegistry();
         registry.register(new GammaLifecycleModule());
@@ -26,6 +26,7 @@ public final class BuiltinModuleBootstrap {
         registry.register(new ParticleControlLifecycleModule());
         registry.register(new FreeLookLifecycleModule());
         registry.register(new TabTpsLifecycleModule());
+        registry.register(new XaeroLifecycleModule(xaeroInitialization));
         manager = new ModuleManager(registry, ModuleRuntimeSide.CLIENT, LOGGER, Collections.emptyMap());
         manager.initialize();
         BuiltinModuleRuntime.attach(manager);

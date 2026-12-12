@@ -58,7 +58,7 @@ targets/<target>/src/main/java/com/heihun/toolkits/
 
 `targets/shared/src/main/java/com/heihun/toolkits/module/` 现包含纯 Java descriptor/registry/manager/runtime-side/lifecycle/failure-policy/version/dependency/context/resource contracts。管理器支持稳定顺序解析、必需依赖版本/缺失/循环检测及失败传播、side 筛选、独立故障隔离、保护关键初始化失败时 fail-fast、runtime start/stop/reload、反向清理句柄和 startup-only restart 提示。跨三个 Target 的纯 Java 契约测试覆盖这些接口。
 
-Phase 4 的 Gamma/Night Vision 子集已接入 target bootstrap：现代 Forge/NeoForge client setup 与 Forge 1.12.2 client preInit 各自创建含这两个客户端模块的 `ModuleManager`，并由 `BuiltinModuleRuntime` 为已注入的渲染 hook 提供运行态 gate。Phase 3 的 YACL status view 仍只读状态；其余内建模块尚未迁移，既有功能继续按各 Target 原生命周期运行。
+Phase 4 的 Gamma/Night Vision/Particle Control/FreeLook/TabTPS/Xaero 子集已接入 target bootstrap：现代 Forge/NeoForge client setup 与 Forge 1.12.2 client preInit 各自创建对应模块的 `ModuleManager`；可运行模块由 `BuiltinModuleRuntime` 为已注入 hook 提供运行态 gate，Xaero 则由 startup-only adapter 拥有初始化回调。Phase 3 的 YACL status view 仍只读状态；AntiBoom 和 No Unicode 尚未迁移，既有功能继续按各 Target 原生命周期运行。
 
 ### Phase 2 已实现的 Configuration Core 子集
 
@@ -83,6 +83,8 @@ Particle Control 的三个 target descriptor 管理同一 runtime ID；现代和
 FreeLook 的三个 target descriptor 只拥有运行态 gate，不重新注册按键或替换相机实现。现代 `FreeLookClient.active()` 和旧版 `LegacyFreeLook.active()` 在进入相机、鼠标、视角、距离及射线 hook 前检查模块状态；停用时主动结束当前相机并恢复保存的 perspective，已注入 Mixin/core transformer 仍由 Loader 正常保留。
 
 TabTPS 的 target descriptor 同样使用 `RUNTIME`/`COMMON`，但本轮的 gate 只控制客户端显示和 telemetry consumer：footer、bossbar、actionbar、time sample、网络 sample 接收和客户端命令在停用时不再更新 HToolKits 状态，原设置文件、TabTPS 协议/通道、服务端 telemetry 采样和权限逻辑保持不变。
+
+Xaero 使用 `CLIENT`/`STARTUP_ONLY`/`ISOLATABLE` descriptor。现代 Forge/NeoForge 在 client setup 的主线程工作队列中初始化模块，并将已有 `XaeroMapClient::init` 作为模块回调；Forge 1.12.2 将原 `LegacyClientEvents.configureXaero()` 作为同一个模块回调，移除重复配置入口。反射桥、`@Pseudo`/字符串 Mixin、旧版 transformer、原生权限/安全判断和本地失败音效均保持原范围。Xaero 缺席或反射失败只隔离该模块；配置 reload 不重复执行 callback，停用报告 restart-required，不伪装撤销已注册的 Mixin/core transformer。
 
 ### 3.1 Descriptor 与状态
 

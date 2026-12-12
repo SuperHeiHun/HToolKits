@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import com.heihun.toolkits.module.XaeroBootstrapAudit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,20 +63,7 @@ class XaeroWiringTest {
 
     @Test
     void clientSetupInstallsTheCallbacksWithoutLinkingXaeroClasses() throws Exception {
-        ClassNode events = readClass("client/ClientModEvents");
-        boolean init = false;
-        for (MethodNode method : events.methods) {
-            if (!method.name.equals("clientSetup")) continue;
-            for (var instruction : method.instructions) {
-                if (instruction instanceof InvokeDynamicInsnNode dynamic) {
-                    for (Object argument : dynamic.bsmArgs) {
-                        if (argument instanceof Handle handle && handle.getOwner().equals("com/heihun/toolkits/client/XaeroMapClient")
-                                && handle.getName().equals("init")) init = true;
-                    }
-                }
-            }
-        }
-        assertTrue(init);
+        XaeroBootstrapAudit.modern(XaeroWiringTest.class.getClassLoader());
         ClassNode client = readClass("client/XaeroMapClient");
         assertTrue(client.methods.stream().anyMatch(method -> {
             for (var instruction : method.instructions) {

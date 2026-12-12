@@ -24,6 +24,7 @@ public final class BuiltinModuleBootstrap {
         registry.register(new ParticleControlLifecycleModule());
         registry.register(new FreeLookLifecycleModule());
         registry.register(new TabTpsLifecycleModule());
+        registry.register(new XaeroLifecycleModule(LegacyClientEvents::configureXaero));
         manager = new ModuleManager(registry, ModuleRuntimeSide.CLIENT, LOGGER, Collections.emptyMap());
         manager.initialize();
         BuiltinModuleRuntime.attach(manager);
