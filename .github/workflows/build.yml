@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -24,16 +25,19 @@ jobs:
         include:
           - target: forge-1.12.2
             java: '8'
-            wrapper: targets/forge-1.12.2/gradlew
+            gradle-version: '4.9'
+            gradle-launcher: gradle
           - target: forge-1.20.1
             java: '17'
-            wrapper: gradlew
+            gradle-version: ''
+            gradle-launcher: root-wrapper
           - target: neoforge-1.21.1
             java: '21'
-            wrapper: gradlew
+            gradle-version: ''
+            gradle-launcher: root-wrapper
     env:
       TARGET: ${{ matrix.target }}
-      WRAPPER: ${{ matrix.wrapper }}
+      GRADLE_LAUNCHER: ${{ matrix.gradle-launcher }}
       PYTHONDONTWRITEBYTECODE: '1'
       # The checked-in proxy is for local development, not GitHub-hosted runners.
       # Also clear it for NeoForm/ForgeGradle child JVMs, without changing local scripts.
@@ -59,12 +63,27 @@ jobs:
       - name: Test artifact verification
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
+      - name: Remove local proxy properties from this runner checkout
+        run: python3 .github/scripts/prepare_ci.py --target "$TARGET"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ matrix.gradle-version }}
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
       - name: Build and run unit tests (no game or server)
         shell: bash
         run: |
-          bash "$WRAPPER" -p "targets/$TARGET" \
-            -Dhttp.proxyHost= -Dhttps.proxyHost= \
-            --no-daemon --console=plain --stacktrace --max-workers=2 build
+          if [[ "$GRADLE_LAUNCHER" == 'gradle' ]]; then
+            gradle -p "targets/$TARGET" \
+              -Dhttp.proxyHost= -Dhttps.proxyHost= \
+              --no-daemon --console=plain --stacktrace --max-workers=2 build
+          else
+            bash gradlew -p "targets/$TARGET" \
+              -Dhttp.proxyHost= -Dhttps.proxyHost= \
+              --no-daemon --console=plain --stacktrace --max-workers=2 build
+          fi
 
       - name: Verify production JAR and write SHA-256
         run: python3 .github/scripts/verify_artifacts.py --target "$TARGET"

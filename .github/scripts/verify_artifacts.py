@@ -37,13 +37,8 @@ def read_version(root):
     return version
 
 
-def verify_target(root, target, version):
+def verify_archive(root, target, version, released):
     maximum, metadata = TARGETS[target]
-    released = root / 'output' / f'HToolKits-{target}-{version}.jar'
-    built = root / 'targets' / target / 'build' / 'libs' / released.name
-    require(released.is_file() and built.is_file(), f'{target}: production JAR missing')
-    contents = released.read_bytes()
-    require(contents == built.read_bytes(), f'{target}: output/ differs from build/libs/')
     notices = [root / 'LICENSE', root / 'THIRD_PARTY_NOTICES.md']
     notices.extend(file for file in (root / 'licenses').rglob('*') if file.is_file())
     with ZipFile(released) as jar:
@@ -82,6 +77,16 @@ def verify_target(root, target, version):
                 require(major <= maximum, f'{target}: Java major {major} exceeds {maximum}: {name}')
                 classes += 1
         require(classes > 0, f'{target}: no compiled classes')
+    return classes
+
+
+def verify_target(root, target, version):
+    released = root / 'output' / f'HToolKits-{target}-{version}.jar'
+    built = root / 'targets' / target / 'build' / 'libs' / released.name
+    require(released.is_file() and built.is_file(), f'{target}: production JAR missing')
+    contents = released.read_bytes()
+    require(contents == built.read_bytes(), f'{target}: output/ differs from build/libs/')
+    classes = verify_archive(root, target, version, released)
     totals = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
     reports = list((root / 'targets' / target / 'build/test-results/test').glob('TEST-*.xml'))
     require(reports, f'{target}: JUnit reports missing (run build, not only assemble)')
