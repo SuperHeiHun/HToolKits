@@ -3,6 +3,7 @@ package com.heihun.toolkits.client;
 import com.heihun.toolkits.integration.IntegrationCatalog;
 import com.heihun.toolkits.integration.IntegrationDescriptor;
 import com.heihun.toolkits.integration.IntegrationManager;
+import com.heihun.toolkits.integration.IntegrationLoader;
 import com.heihun.toolkits.integration.IntegrationProbe;
 import com.heihun.toolkits.integration.IntegrationRuntime;
 import com.heihun.toolkits.integration.IntegrationSide;
@@ -21,9 +22,9 @@ public final class IntegrationBootstrap {
     public static synchronized void initialize() {
         if (manager != null) return;
         manager = new IntegrationManager(IntegrationSide.CLIENT, LOGGER);
-        for (IntegrationDescriptor descriptor : IntegrationCatalog.builtIns())
+        for (IntegrationDescriptor descriptor : IntegrationCatalog.forLoader(IntegrationLoader.FORGE_1_20_1))
             manager.register(descriptor, new ModListProbe());
-        manager.initializeAvailable();
+        manager.resolve();
         IntegrationRuntime.install(manager);
     }
 

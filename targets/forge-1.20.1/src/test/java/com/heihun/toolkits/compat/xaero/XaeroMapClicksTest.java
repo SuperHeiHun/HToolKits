@@ -28,6 +28,20 @@ class XaeroMapClicksTest {
     }
 
     @Test
+    void incompatibleIntegrationVersionShortCircuitsBeforeOptionalReflection() {
+        FakeMap map = new FakeMap();
+        AtomicInteger checks = new AtomicInteger();
+        XaeroMapClicks clicks = new XaeroMapClicks(() -> { checks.incrementAndGet(); return false; },
+                () -> true, () -> true, () -> { throw new AssertionError("No failure sound when integration is disabled"); });
+        assertFalse(clicks.click(map, 0, 100, 100, 0));
+        assertFalse(clicks.click(map, 0, 100, 100, 100_000_000));
+        assertEquals(2, checks.get());
+        assertEquals(0, map.menuBuilds);
+        assertEquals(0, map.actions);
+        assertOriginalContext(map);
+    }
+
+    @Test
     void safeModeRejectsXaerosUnknownHeightSentinelForEachGameGeneration() {
         for (int unknownY : new int[]{-1, 32767}) {
             FakeMap map = new FakeMap();

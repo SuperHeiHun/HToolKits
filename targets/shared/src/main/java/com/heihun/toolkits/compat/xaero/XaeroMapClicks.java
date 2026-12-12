@@ -10,6 +10,7 @@ public final class XaeroMapClicks {
     private static final XaeroMapClicks INSTANCE = new XaeroMapClicks();
     private static final Logger LOGGER = Logger.getLogger("HToolKits.Xaero");
     private final DoubleClickTracker clicks = new DoubleClickTracker();
+    private BooleanSupplier integrationAvailable;
     private BooleanSupplier safeMode;
     private BooleanSupplier nativeSafetyRequired;
     private Runnable failureSound;
@@ -22,9 +23,15 @@ public final class XaeroMapClicks {
         }
     };
 
-    XaeroMapClicks() { this(() -> true, () -> true, () -> { }); }
+    XaeroMapClicks() { this(() -> true, () -> true, () -> true, () -> { }); }
 
     XaeroMapClicks(BooleanSupplier safeMode, BooleanSupplier nativeSafetyRequired, Runnable failureSound) {
+        this(() -> true, safeMode, nativeSafetyRequired, failureSound);
+    }
+
+    XaeroMapClicks(BooleanSupplier integrationAvailable, BooleanSupplier safeMode,
+                   BooleanSupplier nativeSafetyRequired, Runnable failureSound) {
+        this.integrationAvailable = Objects.requireNonNull(integrationAvailable);
         this.safeMode = Objects.requireNonNull(safeMode);
         this.nativeSafetyRequired = Objects.requireNonNull(nativeSafetyRequired);
         this.failureSound = Objects.requireNonNull(failureSound);
@@ -32,6 +39,12 @@ public final class XaeroMapClicks {
 
     /** Installed only by the client. The shared Java 8 bridge never links game or sound classes. */
     public static void configure(BooleanSupplier safeMode, BooleanSupplier nativeSafetyRequired, Runnable failureSound) {
+        configure(() -> true, safeMode, nativeSafetyRequired, failureSound);
+    }
+
+    public static void configure(BooleanSupplier integrationAvailable, BooleanSupplier safeMode,
+                                 BooleanSupplier nativeSafetyRequired, Runnable failureSound) {
+        INSTANCE.integrationAvailable = Objects.requireNonNull(integrationAvailable);
         INSTANCE.safeMode = Objects.requireNonNull(safeMode);
         INSTANCE.nativeSafetyRequired = Objects.requireNonNull(nativeSafetyRequired);
         INSTANCE.failureSound = Objects.requireNonNull(failureSound);
@@ -45,6 +58,10 @@ public final class XaeroMapClicks {
     public static void screenChanged(Object screen) { INSTANCE.clicks.screenChanged(screen); }
 
     boolean click(Object screen, int button, int mouseX, int mouseY, long now) {
+        if (!integrationAvailable.getAsBoolean()) {
+            clicks.reset();
+            return false;
+        }
         if (screen == null || button != 0) {
             clicks.reset();
             return false;

@@ -1,5 +1,7 @@
 package com.heihun.toolkits.neoforge.config;
 
+import com.heihun.toolkits.integration.IntegrationBootstrapAudit;
+
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -19,6 +21,11 @@ class NeoYaclWiringTest {
                 "com/heihun/toolkits/client/config/ClientConfigDraft.class", "com/heihun/toolkits/client/ConfigScreenRegistration.class"}) {
             assertFalse(new String(resource(name), StandardCharsets.ISO_8859_1).contains("dev/isxander/yacl3/"), name);
         }
+    }
+
+    @Test
+    void screenRegistrationUsesCompatibleIntegrationStatusBeforeLoaderPresence() throws Exception {
+        IntegrationBootstrapAudit.yaclScreenGate(getClass().getClassLoader());
     }
 
     @Test

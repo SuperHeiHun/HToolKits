@@ -2,6 +2,7 @@ package com.heihun.toolkits.legacy;
 
 import com.heihun.toolkits.integration.IntegrationDescriptor;
 import com.heihun.toolkits.integration.IntegrationManager;
+import com.heihun.toolkits.integration.IntegrationLoader;
 import com.heihun.toolkits.integration.IntegrationProbe;
 import com.heihun.toolkits.integration.IntegrationRuntime;
 import com.heihun.toolkits.integration.IntegrationSide;
@@ -20,10 +21,10 @@ public final class IntegrationBootstrap {
     public static synchronized void initialize() {
         if (manager != null) return;
         manager = new IntegrationManager(IntegrationSide.CLIENT, LOGGER);
-        IntegrationDescriptor xaero = new IntegrationDescriptor("htk:xaero", "Xaero World Map", "xaeroworldmap",
-                IntegrationSide.CLIENT);
-        manager.register(xaero, new LoaderProbe());
-        manager.initializeAvailable();
+        for (IntegrationDescriptor descriptor : com.heihun.toolkits.integration.IntegrationCatalog
+                .forLoader(IntegrationLoader.FORGE_1_12_2))
+            manager.register(descriptor, new LoaderProbe());
+        manager.resolve();
         IntegrationRuntime.install(manager);
     }
 

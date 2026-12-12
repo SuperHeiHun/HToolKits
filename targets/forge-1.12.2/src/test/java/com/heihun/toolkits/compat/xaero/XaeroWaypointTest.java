@@ -18,4 +18,5 @@ public class XaeroWaypointTest {
     @Test public void excludedContexts() { XaeroWaypointContracts.menusAndInputAreStillExcludedBeforeWaypointSelection(); }
     @Test public void nativeFailure() { XaeroWaypointContracts.waypointExceptionPreservesContextAndDisablesOnlyTheOptionalBridge(); }
     @Test public void invalidatedDuringMenuBuild() { XaeroWaypointContracts.invalidationDuringNativeMenuBuildFailsWithoutTerrainFallback(); }
+    @Test public void incompatibleIntegration() { XaeroWaypointContracts.incompatibleOptionalIntegrationDoesNotInspectOrInvokeNativeMapApi(); }
 }

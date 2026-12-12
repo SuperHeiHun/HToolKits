@@ -42,6 +42,16 @@ public final class IntegrationManager {
                 registration.state = result.state();
                 registration.version = result.version();
                 registration.message = result.message();
+                if (registration.state == IntegrationState.AVAILABLE) {
+                    boolean compatible;
+                    try { compatible = registration.descriptor.versionRange().includes(registration.version); }
+                    catch (IllegalArgumentException unknownVersion) { compatible = false; }
+                    if (!compatible) {
+                        registration.state = IntegrationState.INCOMPATIBLE;
+                        registration.message = "Detected version is outside supported range "
+                                + registration.descriptor.versionRange().source();
+                    }
+                }
             } catch (Exception error) {
                 registration.state = IntegrationState.FAILED;
                 registration.message = "Probe failed";
@@ -60,8 +70,9 @@ public final class IntegrationManager {
     public synchronized void initializeAvailable() {
         resolve();
         for (Registration registration : registrations.values()) {
-            if (registration.state != IntegrationState.AVAILABLE) continue;
+            if (registration.state != IntegrationState.AVAILABLE || registration.initialized) continue;
             try {
+                registration.initialized = true;
                 registration.probe.initialize(registration.descriptor);
                 registration.message = "Initialized";
             } catch (Exception error) {
@@ -101,6 +112,7 @@ public final class IntegrationManager {
         private String version = "";
         private String message = "Discovered";
         private Throwable failure;
+        private boolean initialized;
 
         private Registration(IntegrationDescriptor descriptor, IntegrationProbe probe) {
             this.descriptor = descriptor;

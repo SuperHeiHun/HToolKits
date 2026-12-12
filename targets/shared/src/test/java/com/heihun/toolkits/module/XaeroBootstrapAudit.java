@@ -35,6 +35,8 @@ public final class XaeroBootstrapAudit {
         check(initialization.size() == 1 && initialization.get(0).getOwner().equals(client + "XaeroMapClient")
                 && initialization.get(0).getName().equals("init") && initialization.get(0).getDesc().equals("()V"),
                 "The actual Xaero init must run inside module initialization, not another queued callback");
+        check(calls(read(loader, client + "XaeroMapClient"), ROOT + "integration/IntegrationRuntime", "status", "(Ljava/lang/String;)Ljava/lang/String;") >= 1,
+                "Modern Xaero callbacks must be gated by the compatible Loader probe");
         moduleRegistration(loader, client, 0);
     }
 
@@ -42,10 +44,14 @@ public final class XaeroBootstrapAudit {
         String legacy = ROOT + "legacy/";
         ClassNode events = read(loader, legacy + "LegacyClientEvents");
         check(calls(method(events, "configureXaero"), ROOT + "compat/xaero/XaeroMapClicks", "configure",
-                "(Ljava/util/function/BooleanSupplier;Ljava/util/function/BooleanSupplier;Ljava/lang/Runnable;)V") == 1,
+                "(Ljava/util/function/BooleanSupplier;Ljava/util/function/BooleanSupplier;Ljava/util/function/BooleanSupplier;Ljava/lang/Runnable;)V") == 1,
                 "Legacy callback configures the existing bridge once");
         check(calls(method(events, "register"), ROOT + "compat/xaero/XaeroMapClicks", "configure", null) == 0,
                 "Legacy key/command registration must not configure Xaero again");
+        check(calls(events, ROOT + "integration/IntegrationRuntime", "status", "(Ljava/lang/String;)Ljava/lang/String;") >= 1,
+                "Legacy Xaero callbacks must be gated by the compatible Loader probe");
+        check(calls(method(events, "configureXaero"), ROOT + "legacy/IntegrationBootstrap", "initialize", "()V") == 1,
+                "Legacy integration status must be initialized before the callback gate is used");
         MethodNode bootstrap = method(read(loader, legacy + "BuiltinModuleBootstrap"), "initialize");
         int callbackCount = 0;
         for (Handle handle : lambdaTargets(bootstrap)) {
@@ -118,6 +124,12 @@ public final class XaeroBootstrapAudit {
             if ((owner == null || call.owner.equals(owner)) && call.name.equals(name)
                     && (descriptor == null || call.desc.equals(descriptor))) count++;
         }
+        return count;
+    }
+
+    private static int calls(ClassNode node, String owner, String name, String descriptor) {
+        int count = 0;
+        for (MethodNode method : node.methods) count += calls(method, owner, name, descriptor);
         return count;
     }
 

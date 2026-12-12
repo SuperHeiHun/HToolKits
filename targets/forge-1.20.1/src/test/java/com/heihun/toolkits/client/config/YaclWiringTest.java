@@ -2,6 +2,7 @@ package com.heihun.toolkits.client.config;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.heihun.toolkits.integration.IntegrationBootstrapAudit;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -43,6 +44,7 @@ class YaclWiringTest {
 
     @Test
     void configFactoryIsRegisteredOnlyAfterCheckingTheOptionalMod() throws Exception {
+        IntegrationBootstrapAudit.yaclScreenGate(getClass().getClassLoader());
         ClassNode registration = read("client/ConfigScreenRegistration");
         MethodNode register = registration.methods.stream().filter(method -> method.name.equals("register")).findFirst().orElseThrow();
         int index = 0, detection = -1, factoryRegistration = -1;

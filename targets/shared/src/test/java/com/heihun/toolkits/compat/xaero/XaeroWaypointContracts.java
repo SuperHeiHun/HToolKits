@@ -111,6 +111,20 @@ public final class XaeroWaypointContracts {
         untouched(map);
     }
 
+    public static void incompatibleOptionalIntegrationDoesNotInspectOrInvokeNativeMapApi() {
+        MapScreen map = waypointMap();
+        AtomicInteger availabilityChecks = new AtomicInteger();
+        XaeroMapClicks clicks = new XaeroMapClicks(() -> {
+            availabilityChecks.incrementAndGet();
+            return false;
+        }, () -> true, () -> true, () -> { throw new AssertionError("Unavailable Xaero must not play an interaction failure sound"); });
+        check(!clicks.click(map, 0, 100, 100, 0));
+        check(!clicks.click(map, 0, 100, 100, 100_000_000L));
+        check(availabilityChecks.get() == 2);
+        check(map.viewed.menus == 0 && map.groundMenus == 0 && map.waypointActions == 0);
+        untouched(map);
+    }
+
     private static final class MapScreen {
         private int mouseBlockPosX = 100, mouseBlockPosY = 64, mouseBlockPosZ = 100;
         private Object mouseBlockDim = "overworld";

@@ -25,7 +25,9 @@ public final class LegacyClientEvents {
     private LegacyClientEvents() {}
 
     public static void configureXaero() {
-        XaeroMapClicks.configure(LegacyState::isMapSafeMode,
+        IntegrationBootstrap.initialize();
+        XaeroMapClicks.configure(() -> "AVAILABLE".equals(com.heihun.toolkits.integration.IntegrationRuntime.status("htk:xaero")),
+                LegacyState::isMapSafeMode,
                 () -> Minecraft.getMinecraft().playerController == null || Minecraft.getMinecraft().playerController.shouldDrawHUD(),
                 LegacyClientEvents::teleportUnavailable);
     }
