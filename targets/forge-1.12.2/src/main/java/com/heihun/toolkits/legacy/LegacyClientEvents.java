@@ -31,6 +31,7 @@ public final class LegacyClientEvents {
     }
 
     public static void register() {
+        IntegrationBootstrap.initialize();
         ClientRegistry.registerKeyBinding(TOGGLE_GAMMA);
         ClientRegistry.registerKeyBinding(TOGGLE_NIGHT_VISION);
         com.heihun.toolkits.legacy.freelook.LegacyFreeLook.register();

@@ -29,6 +29,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> BuiltinModuleBootstrap.initialize(XaeroMapClient::init));
+        IntegrationBootstrap.initialize();
         ConfigScreenRegistration.register();
     }
 

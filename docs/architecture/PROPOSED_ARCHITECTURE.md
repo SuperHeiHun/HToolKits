@@ -70,7 +70,7 @@ Config Core 不引用任何功能实现或游戏 API。`TpsSettings.applyChecked
 
 现代 target 继续只在 `OptionalConfigScreens` 通过 ModList 检测后触碰 `YaclConfigScreen`；YACL 是 `compileOnly`/optional，旧版没有该依赖。现有 Visual、TabTPS、FreeLook、AntiBoom、Particle 草稿和保存回调保持不变，新增页面是只读状态行：内建模块、可选集成（YACL/Xaero/Iris/Oculus）和实验性 Extension SPI。状态行不改变开关、不执行 unload；启动期能力仍需重启。
 
-`integration/` 中的 descriptor/probe/manager 是 Loader-neutral 基础和测试替身。实际 Forge/NeoForge ModList probe、Xaero/Iris/Oculus hook 的统一接线留在 Phase 5；因此当前状态桥可能返回 `NOT_INITIALIZED`，不把静态页面显示误写成运行时集成已验证。
+`integration/` 中的 descriptor/probe/manager 仍是 Loader-neutral 基础；Phase 5 已由各 Target adapter 提供 ModList/Loader presence 和 version probe，并通过 `IntegrationRuntime` 暴露只读 state/version/message。Xaero/Iris/Oculus 的实际 hook 仍保持原有 `@Pseudo`、字符串目标和反射边界，probe 不加载第三方 API 类。缺失或 probe/init 失败只影响对应状态，不阻断其他集成或主 Mod。
 
 ### Phase 4 Gamma/Night Vision 子集
 

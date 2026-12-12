@@ -19,6 +19,22 @@ public final class IntegrationRuntime {
         catch (IllegalArgumentException ignored) { return "NOT_REGISTERED"; }
     }
 
+    /** Version reported by the target Loader probe, or an empty value when unavailable. */
+    public static String version(String id) {
+        IntegrationManager current = manager;
+        if (current == null) return "";
+        try { return current.status(id).version(); }
+        catch (IllegalArgumentException ignored) { return ""; }
+    }
+
+    /** Human-readable probe/initialization message; stack traces remain logger-only. */
+    public static String message(String id) {
+        IntegrationManager current = manager;
+        if (current == null) return "Integration manager is not initialized";
+        try { return current.status(id).message(); }
+        catch (IllegalArgumentException ignored) { return "Integration is not registered"; }
+    }
+
     public static Map<String, String> statusSnapshot() {
         IntegrationManager current = manager;
         if (current == null) return Collections.emptyMap();
