@@ -34,6 +34,9 @@ HToolKits/
 ├─ gradle/wrapper/                    # Gradle 8.8 Wrapper
 ├─ targets/
 │  ├─ shared/src/main/               # 新版共用逻辑、资源与 Java 兼容核心
+│  │  ├─ module/                     # 内建模块生命周期与运行态门控
+│  │  ├─ integration/                # Loader-neutral 可选集成状态模型
+│  │  └─ extension/                  # 实验性 Extension SPI（非稳定 SDK）
 │  ├─ forge-1.12.2/
 │  │  ├─ src/main/                   # 旧版 Forge 适配、No Unicode 与资源
 │  │  ├─ src/test/                   # Java 8 / JUnit 4 测试
@@ -57,6 +60,8 @@ HToolKits/
 ```
 
 三个 target 是相互独立的 Gradle 工程，避免旧版 Gradle 4.9 与现代版 Gradle 8.8、Java 8/17/21 之间的兼容性冲突。`targets/shared/` 只存放可跨加载器复用的逻辑和资源；加载器事件、Mixin、通信和游戏 API 适配留在对应 target。生产 JAR 会复制到被忽略的根目录 `output/`，本地 `MEMORY.md` 和推送/发布辅助脚本不会进入仓库或 JAR。
+
+内建功能由 Module Manager 以最小 adapter 逐步接管：Gamma、夜视、粒子、FreeLook 和 TabTPS 使用运行态 gate；Xaero、AntiBoom 与旧版 No Unicode 保留 `STARTUP_ONLY` 语义，不伪造热卸载，AntiBoom 初始化失败按保护关键策略 fail-fast。Phase 5 的 Integration Manager 只负责 Loader-owned 的可选 Mod presence/version/state/message，不加载第三方 API 类或改变既有 Mixin/反射边界。Phase 6 的 Extension SPI 仅允许普通 Forge/NeoForge Mod 通过 `ExtensionRuntime.register` 接入，禁止任意 JAR 加载，也不提供安全沙箱；接口仍是实验性、非稳定 SDK。详见 [`EXTENSION_SPI.md`](docs/architecture/EXTENSION_SPI.md)。
 
 ## 构建说明
 
@@ -93,6 +98,8 @@ Windows PowerShell：
 - CI 会先删除工作区中仅供本地使用的 Gradle 代理属性，再下载 Wrapper 和依赖；不会使用 `127.0.0.1:9090`，不会启动游戏、服务器或执行真实 Attach。
 - CI 执行 `build`、JUnit 测试和生产 JAR 审计，校验版本、Java 字节码级别、许可证原文、测试报告、`output/` 与 `build/libs/` 一致性，并拒绝测试类、第三方实现、嵌套 JAR 和本地私有文件混入。
 - 每个 target 上传正式 JAR、SHA-256 文件和测试报告到 Actions Artifacts；构建流程本身不会自动创建标签或 Release。
+
+独立示例扩展位于 `examples/htoolkits-example-extension/`，不属于根构建流程，也不会进入正式 JAR。其离线构建需要本机缓存 ForgeGradle 及其传递依赖；缺少缓存时应在联网环境单独构建，不要把示例依赖加入生产 target。
 
 ### Actions 发布 Release
 

@@ -59,6 +59,8 @@ sourceSets {
         java.include 'com/heihun/toolkits/neoforge/module/AntiBoomLifecycleNeoTest.java'
         java.include 'com/heihun/toolkits/integration/IntegrationBootstrapAudit.java'
         java.include 'com/heihun/toolkits/neoforge/integration/IntegrationBootstrapNeoTest.java'
+        java.include 'com/heihun/toolkits/extension/**'
+        java.include 'com/heihun/toolkits/neoforge/extension/**'
         java.include 'com/heihun/toolkits/antiboom/AntiBoomContracts.java'
         java.include 'com/heihun/toolkits/antiboom/AntiBoomTest.java'
         java.include 'com/heihun/toolkits/antiboom/NeoAntiBoomWiringTest.java'

@@ -15,6 +15,7 @@ public final class GammaMod {
 
     public GammaMod(IEventBus modBus, ModContainer container) {
         modBus.addListener(NeoTelemetry::register);
+        modBus.addListener(com.heihun.toolkits.extension.ExtensionBootstrap::onCommonSetup);
         CommonModuleBootstrap.initialize();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // Preserve existing settings across the mod ID rename.

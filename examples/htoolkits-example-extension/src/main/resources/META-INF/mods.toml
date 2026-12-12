@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="htkexample"
+version="${version}"
+displayName="HToolKits Example Extension"
+authors="HToolKits contributors"
+description='''Experimental extension SPI example; not part of HToolKits production JARs.'''
+
+[[dependencies.htkexample]]
+modId="forge"
+mandatory=true
+versionRange="[47.2.0,48)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.htkexample]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.htkexample]]
+modId="htoolkits"
+mandatory=true
+versionRange="[1.0.2,)"
+ordering="AFTER"
+side="BOTH"
