@@ -14,4 +14,4 @@
 
 ### 来源与许可
 
-JAR 内保留 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `licenses/` 原文。AntiBoom（包括默认配置文本）及 No Unicode 的许可依据仍待确认，FreeLook 的元数据作者信息仍需核实。公开源码、注明出处或本次发布不代表已取得这些第三方的再分发授权；详情见本次标签中的 `THIRD_PARTY_NOTICES.md`，不应把整个分发包一概视为 MIT 授权。
+JAR 内保留 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `licenses/` 原文。AntiBoom 作者已于 2026-12-12 对用户明确授权“随便用”；该直接授权不等于标准 MIT/Apache/GPL 许可证。No Unicode 的许可依据仍待确认，FreeLook 的元数据作者信息仍需核实。详情见本次标签中的 `THIRD_PARTY_NOTICES.md`，不应把整个分发包一概视为 MIT 授权。

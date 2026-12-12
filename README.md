@@ -106,7 +106,7 @@ HToolKits-forge-1.20.1-1.0.2.jar       + .sha256
 HToolKits-neoforge-1.21.1-1.0.2.jar    + .sha256
 ```
 
-Release 只会使用本次 Actions 运行产生并再次校验的资产，不读取本机 `output/`。发布前仍需确认 AntiBoom、No Unicode 和 FreeLook 的第三方权利事项；自动化构建通过不代表完成游戏内验收或取得第三方授权。
+Release 只会使用本次 Actions 运行产生并再次校验的资产，不读取本机 `output/`。AntiBoom 已取得作者直接授权；No Unicode 和 FreeLook 的第三方权利事项仍需确认。自动化构建通过不代表完成游戏内验收或取得所有第三方授权。
 
 ## 致谢
 
@@ -114,10 +114,10 @@ Release 只会使用本次 Actions 运行产生并再次校验的资产，不读
 
 - [TabTPS](https://github.com/jpenilla/TabTPS)：统计工具与相关功能适配，保留 MIT 许可证、Jason Penilla 及继承的 Paper 工具作者署名。
 - 本地 FreeLook 来源：用于三个普通 target 的自由视角实现；来源元数据声明 MIT、作者为 `com.example`，但未提供独立 LICENSE，实际作者信息仍待核实。
-- [AntiBoom](https://github.com/Minecraft-InCraftTime-Server/antiboom)：爆炸保护规则和默认配置文本的参考来源；当前许可依据待确认，不能仅因公开来源或注明出处就视为可自由再分发。
+- [AntiBoom](https://github.com/Minecraft-InCraftTime-Server/antiboom)：爆炸保护规则和默认配置文本的参考来源；参考仓库没有标准 LICENSE，但 2026-12-12 已取得作者对用户“随便用”的直接授权。保留来源和作者信息，不将该私信授权改写成 MIT 或其他标准开源许可证。
 - 本地 No Unicode 来源：仅用于 Forge 1.12.2 中文字体修复；未核实到明确开源许可证，未擅自套用 MIT。
 - [YetAnotherConfigLib](https://github.com/isXander/YetAnotherConfigLib)：现代版本的可选配置 API，参考版本为 LGPL-3.0-or-later，不内嵌实现。
 - [Iris](https://github.com/IrisShaders/Iris) / [Oculus](https://github.com/Asek3/Oculus)：可选夜视接口兼容，参考版本为 LGPL-3.0-only，不内嵌实现或光影资源。
 - [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map)：可选地图接口兼容；参考现代版本为 All Rights Reserved，不内嵌其实现。
 
-完整来源版本、许可证原文、版权信息和待确认事项见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`licenses/README.md`](licenses/README.md)。
+完整来源版本、许可证原文、作者授权记录和仍待确认事项见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`licenses/README.md`](licenses/README.md)。

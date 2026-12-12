@@ -2,12 +2,12 @@
 
 ## 范围与许可证清单
 
-核对日期：2026-12-11。以下区分**已移植的代码/文本**与**仅作可选兼容的外部项目**；不是把所有项目统一改成 MIT，也不是对外发布的授权证明。
+核对日期：2026-12-12。以下区分**已移植的代码/文本**与**仅作可选兼容的外部项目**；不是把所有项目统一改成 MIT，也不是对外发布的授权证明。
 
 - 根目录 `LICENSE` 是 HToolKits 自有代码的现有 MIT 许可证，保留 `Copyright (c) 2026 Gamma contributors`，不覆盖第三方权利或补足缺失的授权。
 - GitHub 仓库初始提交 `259f09b` 中的 MIT `LICENSE` 原文另存为 `licenses/HToolKits-GitHub-MIT.txt`，保留 `Copyright (c) 2026 SuperHeiHun`；不以导入代码为由覆盖任一原有署名。
 - 三个普通 Mod JAR 都包含 `LICENSE`、本文件及 `licenses/` 下的许可证/索引。具体原文位置见 [`licenses/README.md`](licenses/README.md)。
-- 许可不明的来源只记录事实，不擅自添加 MIT、年份或版权人。“公开可见”“用户要求移植”和“注明出处”本身不等于已获得开源许可。
+- 许可不明的来源只记录事实，不擅自添加 MIT、年份或版权人。AntiBoom 另有作者直接授权记录，但这不等于仓库具有标准开源许可证；“公开可见”“用户要求移植”和“注明出处”本身也不等于已获得开源许可。
 
 ### 已移植的代码与配置文本
 
@@ -15,7 +15,7 @@
 | --- | --- | --- | --- |
 | [TabTPS](https://github.com/jpenilla/TabTPS) | 三个普通版本的统计工具与功能适配，尤其 `RollingAverage` / `TickTimes` | 参考提交 `e0e55e98524643f85aeb0e80bad4411f1a5532a6` 的 `license.txt`：MIT；Copyright (c) 2020-2024 Jason Penilla | 原文为 `licenses/TabTPS-MIT.txt`，保留版权、许可和免责声明；保留继承的 Daniel Ennis/Aikar、William Blake Galbreath/BillyGalbreath 署名，不为其编造版权年份。 |
 | 本地 FreeLook（`E:\Test\mod\freelook`） | 三个普通版本的自由视角行为与实现适配 | `src/main/resources/fabric.mod.json` 声明 MIT、作者 `com.example`；未附独立 LICENSE / 版权年份 | `licenses/FreeLook-MIT.txt` 为按元数据声明整理的 MIT 文本与署名，不是上游 LICENSE 文件的逐字副本。保留现有归属；对外发布前宜确认实际权利人和占位作者信息。 |
-| [AntiBoom](https://github.com/Minecraft-InCraftTime-Server/antiboom) | 三个普通版本的防爆规则适配；默认配置文本被保留 | 参考提交 `4e9d6a0f5e3c1051897ae21d05c6b74dc2410afb` 无 LICENSE；`plugin.yml` 作者 MinesunshineOne | **未确认开源授权**。默认 `config.yml` 的文本也属于来源材料，不能以“未打包上游 Java 文件”推断可自由分发；对外发布前需明确其代码/文本的许可或其他权利依据。 |
+| [AntiBoom](https://github.com/Minecraft-InCraftTime-Server/antiboom) | 三个普通版本的防爆规则适配；默认配置文本被保留 | 参考提交 `4e9d6a0f5e3c1051897ae21d05c6b74dc2410afb` 无 LICENSE；`plugin.yml` 作者 MinesunshineOne；2026-12-12 作者对用户明确回复“随便用” | **已取得作者直接授权使用**，但不是标准开源许可证，不能擅自标为 MIT 或其他 OSI 许可证。保留来源、作者与默认配置文本说明；授权证据为用户提供的作者私信截图，不将其伪装成上游 LICENSE。 |
 | 本地 No Unicode（`E:\Test\mod\nounicode`，1.0.0） | 仅 Forge 1.12.2 的 `UnicodePolicy` / `LanguageManagerTransformer` 适配 | 所提供源码/元数据中未找到明确许可证、版权人或额外授权声明 | **未确认开源授权**。保留来源记录；对外发布前需由实际权利人明确许可或确认拥有相关权利，不能从 HToolKits 的 MIT 推导其许可。 |
 
 ### 仅作可选 API / 接口兼容，不内嵌其实现
@@ -39,8 +39,10 @@
 - Source: https://github.com/Minecraft-InCraftTime-Server/antiboom
 - Reference commit: `4e9d6a0f5e3c1051897ae21d05c6b74dc2410afb` (main, plugin version 1.0.4, author
   `MinesunshineOne` per `plugin.yml`).
-- The reference commit contains **no LICENSE file**; HToolKits records provenance here and
-  does not assert an upstream open-source license or permission to redistribute its material.
+- The reference commit contains **no LICENSE file**. On 2026-12-12, the repository
+  author replied "随便用" (use it freely) to the user's direct question about using
+  the AntiBoom repository. HToolKits records this as direct author permission for
+  the requested use, not as an MIT/Apache/GPL or other standard open-source license.
 
 HToolKits re-implements the AntiBoom behaviours (explosion modes
 `protect`/`allow`/`firework` for creeper, ghast fireball, ender dragon and sulfur cube;
@@ -50,9 +52,10 @@ hanging-entity/boat/leash-knot explosion and wind-charge protection with
 default file). The loader runtimes are new Forge/NeoForge event implementations and a
 1.12.2 coremod transformer. Upstream Java files are not packaged as files; the default
 `config/antiboom.yml` text does retain the upstream configuration contents. This file-level
-packaging distinction is not a claim that all adaptations are independent or authorized.
-The missing license, including permission for the retained configuration text, remains an
-unresolved provenance/licensing item before external distribution.
+packaging distinction is not a claim that all adaptations are independent. The direct
+permission record covers the user's requested use; the source URL, author attribution
+and configuration provenance remain preserved, and the supplied screenshot is retained
+by the user as the authorization evidence.
 
 ### FreeLook integration (three ordinary HToolKits targets)
 
