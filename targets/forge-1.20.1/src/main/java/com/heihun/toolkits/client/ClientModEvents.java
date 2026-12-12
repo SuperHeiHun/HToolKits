@@ -28,6 +28,7 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        BuiltinModuleBootstrap.initialize();
         ConfigScreenRegistration.register();
         event.enqueueWork(XaeroMapClient::init);
     }
@@ -44,7 +45,7 @@ public final class ClientModEvents {
     public static void configChanged(ModConfigEvent event) {
         if (event.getConfig().getSpec() == ClientConfig.SPEC
                 && !(event instanceof ModConfigEvent.Unloading)) {
-            ClientState.loadConfig();
+            BuiltinModuleBootstrap.reload();
         }
     }
 }

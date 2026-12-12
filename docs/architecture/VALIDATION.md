@@ -10,6 +10,7 @@
 | 1 | 三套 build 成功，test 实际执行；96 / 201 / 72，0 失败/错误/跳过；JAR 审计通过 | 纯 Java Core，无生产功能注册 |
 | 2 | 三套 build 成功，test 实际执行；103 / 209 / 79，0 失败/错误/跳过；JAR 审计通过 | 配置路径/键/格式不变；未知字段由原 backend 保留；损坏文件、取消、校验、写盘失败回归通过。多文件不保证原子性，视觉回滚失败保留 suppressed exception |
 | 3 | 三套 build 成功，test 实际执行；109 / 216 / 87，0 失败/错误/跳过；JAR 审计通过 | Forge/NeoForge optional YACL boundary 和状态资源静态检查通过；状态页只读，当前 Loader bootstrap 尚未接入，实际游戏 UI 仍待验收 |
+| 4-Gamma | 三套 build 成功，test 实际执行；110 / 217 / 88，0 失败/错误/跳过；JAR 审计通过；SHA-256 `88f37cf4735760410e63c6fb5863b531beb4af5fcc71dae13c5ce5472daf17f9` / `0310f23d8e3ec5de82ec5ae5f3c9139e3e097a46e05477a0b370c9c4cb965e99` / `18056e521d038ec755885c4385e57b6223e170bb323bbc373029a2a49fe8fba2` | 仅 Gamma：三个 Target 的 lifecycle bootstrap、runtime gate、配置 reload 和 manager enable/disable contract；其他 Phase 4 模块、Integration、Extension 未迁移 |
 
 ## 待用户验收
 

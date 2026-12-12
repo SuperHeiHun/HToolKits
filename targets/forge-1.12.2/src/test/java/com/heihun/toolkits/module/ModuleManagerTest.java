@@ -17,4 +17,5 @@ public class ModuleManagerTest {
     @Test public void startupLifecycle() { ModuleManagerContracts.startupOnlyModulesReportRestartInsteadOfPretendingToUnload(); }
     @Test public void reloadAndShutdown() { ModuleManagerContracts.reloadAndShutdownFollowOwnershipOrder(); }
     @Test public void resourceCleanup() { ModuleManagerContracts.closesOwnedResourcesInReverseOrderExactlyOnce(); }
+    @Test public void runtimeFacadeGate() { ModuleManagerContracts.runtimeFacadeGatesAndRestoresModuleBehavior(); }
 }

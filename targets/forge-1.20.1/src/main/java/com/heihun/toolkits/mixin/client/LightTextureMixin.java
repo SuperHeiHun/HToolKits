@@ -20,7 +20,7 @@ public abstract class LightTextureMixin {
             target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;", ordinal = 1),
             require = 1, allow = 1)
     private Object gamma$readGamma(OptionInstance<?> option) {
-        return ClientState.isGammaEnabled()
+        return ClientState.isGammaRuntimeEnabled()
                 && !ClientState.isEnhancedGammaEnabled()
                 ? GammaValues.forRendering(ClientState.getGammaValue()) : option.get();
     }

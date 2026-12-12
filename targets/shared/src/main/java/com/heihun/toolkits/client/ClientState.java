@@ -1,6 +1,7 @@
 package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
 public final class ClientState {
     private static volatile boolean gammaEnabled;
@@ -30,6 +31,11 @@ public final class ClientState {
 
     public static boolean isGammaEnabled() {
         return gammaEnabled;
+    }
+
+    /** Persisted Gamma setting, additionally gated by the runtime module state. */
+    public static boolean isGammaRuntimeEnabled() {
+        return gammaEnabled && BuiltinModuleRuntime.isEnabled("htk:gamma");
     }
 
     public static double getGammaValue() {

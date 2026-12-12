@@ -1,5 +1,6 @@
 package com.heihun.toolkits.legacy;
 
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraftforge.common.config.Configuration;
@@ -39,6 +40,10 @@ public final class LegacyState {
 
     public static boolean isGammaEnabled() {
         return gammaEnabled;
+    }
+
+    public static boolean isGammaRuntimeEnabled() {
+        return gammaEnabled && BuiltinModuleRuntime.isEnabled("htk:gamma");
     }
 
     public static double getGammaValue() {
@@ -83,7 +88,7 @@ public final class LegacyState {
 
     public static float renderGamma(float vanillaGamma) {
         double result = vanillaGamma;
-        if (gammaEnabled) {
+        if (isGammaRuntimeEnabled()) {
             result = gammaValue;
         }
         return Double.isFinite(result) ? (float) Math.min(result, Float.MAX_VALUE) : 10.0F;

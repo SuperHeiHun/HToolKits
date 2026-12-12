@@ -18,15 +18,34 @@ public final class BuiltinModuleRuntime {
     }
 
     public static synchronized String status(String id) {
+        ModuleManager manager = managerFor(id);
+        if (manager != null) return manager.status(id).state().name();
+        return "NOT_INITIALIZED";
+    }
+
+    /** Runtime gate for hooks that were installed during loader startup. */
+    public static synchronized boolean isEnabled(String id) {
+        ModuleManager manager = managerFor(id);
+        return manager == null || manager.status(id).state() == ModuleState.ENABLED;
+    }
+
+    /** Changes a runtime-capable built-in module without exposing the manager to loader code. */
+    public static synchronized ModuleManager.ModuleActionResult setEnabled(String id, boolean enabled) {
+        ModuleManager manager = managerFor(id);
+        if (manager == null) throw new IllegalArgumentException("Unknown or uninitialized module ID: " + id);
+        return manager.setEnabled(id, enabled);
+    }
+
+    private static ModuleManager managerFor(String id) {
         for (ModuleManager manager : MANAGERS) {
             try {
-                ModuleManager.ModuleStatus status = manager.status(id);
-                return status.state().name();
+                manager.status(id);
+                return manager;
             } catch (IllegalArgumentException ignored) {
                 // This manager owns another side's subset.
             }
         }
-        return "NOT_INITIALIZED";
+        return null;
     }
 
     public static synchronized Map<String, String> statusSnapshot() {

@@ -22,7 +22,7 @@ public final class GammaLegacyMod {
         com.heihun.toolkits.legacy.antiboom.AntiBoomHook.init(event.getModConfigurationDirectory());
         if (event.getSide() == Side.CLIENT) {
             // Preserve existing settings across the mod ID rename.
-            LegacyState.load(event.getModConfigurationDirectory().toPath().resolve("gamma.cfg"));
+            BuiltinModuleBootstrap.initialize(event.getModConfigurationDirectory().toPath().resolve("gamma.cfg"));
             LegacyClientEvents.register();
         }
     }

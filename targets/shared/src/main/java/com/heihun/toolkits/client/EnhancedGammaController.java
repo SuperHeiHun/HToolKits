@@ -11,7 +11,7 @@ public final class EnhancedGammaController {
 
     public void tick(OptionInstance<Double> gammaOption) {
         long nowNanos = System.nanoTime();
-        boolean active = ClientState.isGammaEnabled() && ClientState.isEnhancedGammaEnabled();
+        boolean active = ClientState.isGammaRuntimeEnabled() && ClientState.isEnhancedGammaEnabled();
         if (!active) {
             restoreOriginalGamma(gammaOption);
             wasActive = false;

@@ -266,6 +266,22 @@ public final class ModuleManagerContracts {
         check(manager.status("htk:resources").state() == ModuleState.STOPPED);
     }
 
+    public static void runtimeFacadeGatesAndRestoresModuleBehavior() {
+        BuiltinModuleRuntime.clearForTests();
+        ModuleRegistry registry = new ModuleRegistry();
+        registry.register(new TestModule(descriptor("htk:runtime_gate", ModuleSide.CLIENT, ModuleLifecycle.RUNTIME,
+                ModuleFailurePolicy.ISOLATABLE), new ArrayList<String>(), "runtime_gate"));
+        ModuleManager manager = manager(registry, ModuleRuntimeSide.CLIENT);
+        manager.initialize();
+        BuiltinModuleRuntime.attach(manager);
+        check(BuiltinModuleRuntime.isEnabled("htk:runtime_gate"));
+        check(BuiltinModuleRuntime.setEnabled("htk:runtime_gate", false).applied());
+        check(!BuiltinModuleRuntime.isEnabled("htk:runtime_gate"));
+        check(BuiltinModuleRuntime.setEnabled("htk:runtime_gate", true).applied());
+        check(BuiltinModuleRuntime.isEnabled("htk:runtime_gate"));
+        BuiltinModuleRuntime.clearForTests();
+    }
+
     private interface Initializer { void run(ModuleContext context) throws Exception; }
 
     private static final class TestModule implements HtkModule {
