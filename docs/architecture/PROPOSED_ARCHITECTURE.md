@@ -80,6 +80,8 @@ Night Vision 使用相同的边界：vanilla lightmap/fog、旧版 transformer �
 
 Particle Control 的三个 target descriptor 管理同一 runtime ID；现代和 1.12.2 已有的本地玩家 metadata frontend 在读取配置/过滤 effect list 前检查该 gate。停用时返回 `null`，让 vanilla/原生 metadata 原样通过；设置对象、Properties 文件、未知 effect ID、YACL draft、命令和已安装 mixin/core transformer 均不变。
 
+FreeLook 的三个 target descriptor 只拥有运行态 gate，不重新注册按键或替换相机实现。现代 `FreeLookClient.active()` 和旧版 `LegacyFreeLook.active()` 在进入相机、鼠标、视角、距离及射线 hook 前检查模块状态；停用时主动结束当前相机并恢复保存的 perspective，已注入 Mixin/core transformer 仍由 Loader 正常保留。
+
 ### 3.1 Descriptor 与状态
 
 候选接口保持小而不可变：

@@ -3,6 +3,7 @@ package com.heihun.toolkits.client.freelook;
 import com.heihun.toolkits.freelook.FreeLookKeyLatch;
 import com.heihun.toolkits.freelook.FreeLookController;
 import com.heihun.toolkits.freelook.FreeLookSettings;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -40,6 +41,10 @@ public final class FreeLookClient {
     }
 
     public static boolean active() {
+        if (!BuiltinModuleRuntime.isEnabled("htk:freelook")) {
+            stop();
+            return false;
+        }
         if (!CAMERA.active()) return false;
         Minecraft mc = Minecraft.getInstance();
         boolean eligible = settings().values().enabled && mc.player != null && mc.level != null
@@ -77,7 +82,7 @@ public final class FreeLookClient {
         boolean open = CONFIG.update(configKey.isDown(), configClicked, allowed);
         boolean toggle = TOGGLE.update(toggleKey.isDown(), toggleClicked, allowed && !open);
         if (open) mc.setScreen(FreeLookScreens.create(mc.screen)); // Configuration remains accessible when disabled.
-        if (toggle && settings().values().enabled) {
+        if (toggle && BuiltinModuleRuntime.isEnabled("htk:freelook") && settings().values().enabled) {
             if (CAMERA.active()) stop();
             else if (CAMERA.begin(mc.level, mc.player, mc.options.getCameraType().ordinal(), mc.player.getYRot(), mc.player.getXRot()))
                 perspective(CameraType.THIRD_PERSON_BACK);

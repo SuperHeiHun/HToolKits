@@ -3,6 +3,7 @@ package com.heihun.toolkits.legacy.freelook;
 import com.heihun.toolkits.freelook.FreeLookController;
 import com.heihun.toolkits.freelook.FreeLookSettings;
 import com.heihun.toolkits.freelook.FreeLookKeyLatch;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
@@ -38,6 +39,10 @@ public final class LegacyFreeLook {
     public static void configure(FreeLookSettings.Values values) throws IOException { settings().apply(values); active(); }
 
     public static boolean active() {
+        if (!BuiltinModuleRuntime.isEnabled("htk:freelook")) {
+            stop();
+            return false;
+        }
         if (!CAMERA.active()) return false;
         Minecraft mc = Minecraft.getMinecraft();
         boolean eligible = settings().values().enabled && mc.player != null && mc.world != null && !mc.player.isDead
@@ -61,7 +66,7 @@ public final class LegacyFreeLook {
         boolean open = CONFIG_LATCH.update(CONFIG.isKeyDown(), configClicked, allowed);
         boolean toggle = TOGGLE_LATCH.update(TOGGLE.isKeyDown(), toggleClicked, allowed && !open);
         if (open) mc.displayGuiScreen(new LegacyFreeLookScreen(mc.currentScreen));
-        if (toggle && settings().values().enabled) {
+        if (toggle && BuiltinModuleRuntime.isEnabled("htk:freelook") && settings().values().enabled) {
             if (CAMERA.active()) stop();
             else if (CAMERA.begin(mc.world, mc.player, mc.gameSettings.thirdPersonView, mc.player.rotationYaw, mc.player.rotationPitch))
                 mc.gameSettings.thirdPersonView = 1;
