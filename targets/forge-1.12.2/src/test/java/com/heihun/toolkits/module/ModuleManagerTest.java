@@ -4,6 +4,7 @@ import org.junit.Test;
 
 public class ModuleManagerTest {
     @Test public void validatesIdentityAndVersions() { ModuleManagerContracts.validatesIdsVersionsAndDuplicateDependencies(); }
+    @Test public void legacyCatalog() { ModuleManagerContracts.keepsLegacyOnlyModulesOutOfModernCatalogs(); }
     @Test public void duplicateIdsFreezeRegistry() { ModuleManagerContracts.rejectsDuplicateModuleIdsAndFreezesAfterManagerCreation(); }
     @Test public void dependencyOrderAndServices() { ModuleManagerContracts.resolvesDependenciesBeforeConsumersAndProvidesTypedServices(); }
     @Test public void dependencyValidation() { ModuleManagerContracts.rejectsMissingAndIncompatibleRequiredDependencies(); }

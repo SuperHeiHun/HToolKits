@@ -27,6 +27,7 @@ sourceSets.main.java {
     include 'com/heihun/toolkits/antiboom/**'
     include 'com/heihun/toolkits/particles/**'
     include 'com/heihun/toolkits/module/**'
+    include 'com/heihun/toolkits/integration/**'
 }
 sourceSets.test.java.srcDir '../shared/src/test/java'
 

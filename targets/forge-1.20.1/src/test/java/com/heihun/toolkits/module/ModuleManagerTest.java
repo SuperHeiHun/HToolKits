@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 class ModuleManagerTest {
     @Test void validatesIdentityAndVersions() { ModuleManagerContracts.validatesIdsVersionsAndDuplicateDependencies(); }
+    @Test void legacyCatalog() { ModuleManagerContracts.keepsLegacyOnlyModulesOutOfModernCatalogs(); }
     @Test void duplicateIdsFreezeRegistry() { ModuleManagerContracts.rejectsDuplicateModuleIdsAndFreezesAfterManagerCreation(); }
     @Test void dependencyOrderAndServices() { ModuleManagerContracts.resolvesDependenciesBeforeConsumersAndProvidesTypedServices(); }
     @Test void dependencyValidation() { ModuleManagerContracts.rejectsMissingAndIncompatibleRequiredDependencies(); }

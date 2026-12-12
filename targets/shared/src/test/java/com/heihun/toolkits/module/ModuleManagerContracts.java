@@ -55,6 +55,15 @@ public final class ModuleManagerContracts {
         check(ModuleVersion.parse("1.0.0-rc.1").compareTo(ModuleVersion.parse("1.0.0")) < 0);
     }
 
+    public static void keepsLegacyOnlyModulesOutOfModernCatalogs() {
+        check(ModuleCatalog.find("htk:no_unicode") == null);
+        boolean legacy = false;
+        for (ModuleDescriptor descriptor : ModuleCatalog.legacyBuiltIns()) {
+            if ("htk:no_unicode".equals(descriptor.id())) legacy = true;
+        }
+        check(legacy);
+    }
+
     public static void rejectsDuplicateModuleIdsAndFreezesAfterManagerCreation() {
         ModuleRegistry registry = new ModuleRegistry();
         registry.register(new TestModule(descriptor("htk:one", ModuleSide.COMMON, ModuleLifecycle.RUNTIME,

@@ -9,6 +9,7 @@
 | 0 | 基线审计，历史 XML 83 / 188 / 59；Python 29 项实际通过 | 此阶段未重跑 Java 测试、未改产物 |
 | 1 | 三套 build 成功，test 实际执行；96 / 201 / 72，0 失败/错误/跳过；JAR 审计通过 | 纯 Java Core，无生产功能注册 |
 | 2 | 三套 build 成功，test 实际执行；103 / 209 / 79，0 失败/错误/跳过；JAR 审计通过 | 配置路径/键/格式不变；未知字段由原 backend 保留；损坏文件、取消、校验、写盘失败回归通过。多文件不保证原子性，视觉回滚失败保留 suppressed exception |
+| 3 | 三套 build 成功，test 实际执行；109 / 216 / 87，0 失败/错误/跳过；JAR 审计通过 | Forge/NeoForge optional YACL boundary 和状态资源静态检查通过；状态页只读，当前 Loader bootstrap 尚未接入，实际游戏 UI 仍待验收 |
 
 ## 待用户验收
 

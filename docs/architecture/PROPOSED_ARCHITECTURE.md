@@ -58,13 +58,19 @@ targets/<target>/src/main/java/com/heihun/toolkits/
 
 `targets/shared/src/main/java/com/heihun/toolkits/module/` 现包含纯 Java descriptor/registry/manager/runtime-side/lifecycle/failure-policy/version/dependency/context/resource contracts。管理器支持稳定顺序解析、必需依赖版本/缺失/循环检测及失败传播、side 筛选、独立故障隔离、保护关键初始化失败时 fail-fast、runtime start/stop/reload、反向清理句柄和 startup-only restart 提示。跨三个 Target 的纯 Java 契约测试覆盖这些接口。
 
-当前没有内建生产模块注册到该 manager，也没有 Loader bootstrap 接线或扩展发现。Module Core 是可测试的基础设施，不能据此声称现有 Gamma/AntiBoom 等已改由模块管理；既有功能仍按各 Target 原生命周期运行。
+当前没有内建生产模块注册到该 manager，也没有 Loader bootstrap 接线或扩展发现。Phase 3 的 YACL status view 只读取 `BuiltinModuleRuntime`，在尚未接入 target bootstrap 时显示未初始化状态；它不能据此声称现有 Gamma/AntiBoom 等已改由模块管理。既有功能仍按各 Target 原生命周期运行。
 
 ### Phase 2 已实现的 Configuration Core 子集
 
 `targets/shared/src/main/java/com/heihun/toolkits/config/core/` 提供 `ConfigKey`、`ConfigSchema`、纯值 validator、不可变 `ConfigSnapshot`、detached `ConfigDraft`、现存存储 adapter 接口 `ConfigBackend` 和 validate-before-write 的 `ConfigManager`。现代 `ClientConfigDraft` 使用该事务层验证 Gamma/夜视/map/TabTPS 显示状态后，再经原 ClientState/TpsSettings 保存；`FreeLookSettings.apply` 使用同一配置 key/manager，最终继续调用原 Properties 原子写盘代码。TabTPS 模块文本/颜色等仍由现有 Properties draft 保持，不转换格式。
 
 Config Core 不引用任何功能实现或游戏 API。`TpsSettings.applyChecked` 持久化候选值成功后才交换 live snapshot；双后端编辑失败时尽力恢复视觉快照，回滚异常附于原异常。这不是跨文件原子事务，也不表示原 TabTPS 命令 setter 全部改为事务式写入。
+
+### Phase 3 已实现的 Optional YACL Adapter 子集
+
+现代 target 继续只在 `OptionalConfigScreens` 通过 ModList 检测后触碰 `YaclConfigScreen`；YACL 是 `compileOnly`/optional，旧版没有该依赖。现有 Visual、TabTPS、FreeLook、AntiBoom、Particle 草稿和保存回调保持不变，新增页面是只读状态行：内建模块、可选集成（YACL/Xaero/Iris/Oculus）和实验性 Extension SPI。状态行不改变开关、不执行 unload；启动期能力仍需重启。
+
+`integration/` 中的 descriptor/probe/manager 是 Loader-neutral 基础和测试替身。实际 Forge/NeoForge ModList probe、Xaero/Iris/Oculus hook 的统一接线留在 Phase 5；因此当前状态桥可能返回 `NOT_INITIALIZED`，不把静态页面显示误写成运行时集成已验证。
 
 ### 3.1 Descriptor 与状态
 

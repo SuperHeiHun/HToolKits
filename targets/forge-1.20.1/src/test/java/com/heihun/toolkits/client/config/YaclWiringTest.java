@@ -120,6 +120,23 @@ class YaclWiringTest {
     }
 
     @Test
+    void statusPagesExposeModulesIntegrationsAndExperimentalExtensions() throws Exception {
+        JsonObject english = JsonParser.parseString(text("assets/htoolkits/lang/en_us.json")).getAsJsonObject();
+        JsonObject chinese = JsonParser.parseString(text("assets/htoolkits/lang/zh_cn.json")).getAsJsonObject();
+        for (String key : new String[]{"modules", "integration", "extensions", "modules.gamma", "modules.antiboom",
+                "integration.yacl", "integration.xaero", "integration.iris", "integration.oculus", "extensions.spi"}) {
+            assertTrue(english.has("config.htoolkits." + key), key);
+            assertTrue(english.has("config.htoolkits." + key + ".desc"), key + ".desc");
+            assertTrue(chinese.has("config.htoolkits." + key), key + " zh");
+            assertTrue(chinese.has("config.htoolkits." + key + ".desc"), key + ".desc zh");
+        }
+        String screen = textClass("client/config/YaclConfigScreen");
+        assertTrue(screen.contains("ModuleCatalog"));
+        assertTrue(screen.contains("IntegrationRuntime"));
+        assertTrue(screen.contains("EXPERIMENTAL"));
+    }
+
+    @Test
     void gammaModeUsesTheNewDisplayNameWithoutChangingTranslationKeysOrCommandSpelling() throws Exception {
         JsonObject chinese = JsonParser.parseString(text("assets/htoolkits/lang/zh_cn.json")).getAsJsonObject();
         JsonObject english = JsonParser.parseString(text("assets/htoolkits/lang/en_us.json")).getAsJsonObject();

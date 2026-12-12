@@ -12,6 +12,10 @@ import com.heihun.toolkits.antiboom.AntiBoomStore;
 import com.heihun.toolkits.antiboom.ProtectionMode;
 import com.heihun.toolkits.freelook.FreeLookSettings;
 import com.heihun.toolkits.tabtps.TpsSettings;
+import com.heihun.toolkits.integration.IntegrationRuntime;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
+import com.heihun.toolkits.module.ModuleCatalog;
+import com.heihun.toolkits.module.ModuleDescriptor;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
@@ -118,11 +122,26 @@ public final class YaclConfigScreen {
                     .name(EffectRegistry.name(id).copy().append(" (" + id + ")"))
                     .description(OptionDescription.of(Component.translatable("config.htoolkits.particles.effect.desc", id)))
                     .binding(false, () -> particles.hidden(id), value -> particles.setHidden(id, value))
-                    .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build());
+                     .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build());
         }
+        ConfigCategory.Builder modules = ConfigCategory.createBuilder().name(text("modules"))
+                .tooltip(text("modules.desc"));
+        for (ModuleDescriptor descriptor : ModuleCatalog.builtIns()) {
+            String key = descriptor.id().substring("htk:".length()).replace('_', '.');
+            modules.option(statusOption("modules." + key, () -> BuiltinModuleRuntime.status(descriptor.id())));
+        }
+        ConfigCategory.Builder integrations = ConfigCategory.createBuilder().name(text("integration"))
+                .tooltip(text("integration.desc"));
+        for (String id : new String[]{"htk:yacl", "htk:xaero", "htk:iris", "htk:oculus"}) {
+            String key = id.substring("htk:".length());
+            integrations.option(statusOption("integration." + key, () -> IntegrationRuntime.status(id)));
+        }
+        ConfigCategory extensions = ConfigCategory.createBuilder().name(text("extensions"))
+                .tooltip(text("extensions.desc"))
+                .option(statusOption("extensions.spi", () -> "EXPERIMENTAL")).build();
         return YetAnotherConfigLib.createBuilder().title(Component.literal("HToolKits"))
                 .category(visuals).category(tabTps.build()).category(map).category(freeLookCategory).category(antiBoomCategory.build())
-                .category(particleCategory.build())
+                .category(particleCategory.build()).category(modules.build()).category(integrations.build()).category(extensions)
                 .save(() -> {
                     FreeLookSettings.Values validatedFreeLook = freeLook.validated();
                     EffectParticleSettings.Values validatedParticles = particles.validated();
@@ -142,6 +161,13 @@ public final class YaclConfigScreen {
 
     private static Option<String> string(String key, String defaultValue, Supplier<String> getter, Consumer<String> setter) {
         return Option.<String>createBuilder().name(text(key)).description(description(key)).binding(defaultValue, getter, setter)
+                .controller(StringControllerBuilder::create).build();
+    }
+
+    /** Status rows are read-only; the no-op setter only satisfies YACL's binding contract. */
+    private static Option<String> statusOption(String key, Supplier<String> getter) {
+        return Option.<String>createBuilder().name(text(key)).description(description(key))
+                .binding("", getter, ignored -> { })
                 .controller(StringControllerBuilder::create).build();
     }
 

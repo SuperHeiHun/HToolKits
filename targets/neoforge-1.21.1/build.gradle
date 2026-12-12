@@ -55,9 +55,12 @@ sourceSets {
         java.include 'com/heihun/toolkits/antiboom/AntiBoomTest.java'
         java.include 'com/heihun/toolkits/antiboom/NeoAntiBoomWiringTest.java'
         java.include 'com/heihun/toolkits/module/ModuleManagerContracts.java'
+        java.include 'com/heihun/toolkits/integration/IntegrationManagerContracts.java'
         java.include 'com/heihun/toolkits/config/core/ConfigCoreContracts.java'
         java.include 'com/heihun/toolkits/neoforge/module/**'
         java.include 'com/heihun/toolkits/neoforge/config/**'
+        java.include 'com/heihun/toolkits/neoforge/config/NeoYaclWiringTest.java'
+        java.include 'com/heihun/toolkits/neoforge/integration/**'
         java.include 'xaero/map/mods/**'
     }
 }
