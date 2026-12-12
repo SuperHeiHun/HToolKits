@@ -17,7 +17,7 @@ public abstract class IrisNightVisionMixin {
     // Missing render mods or a changed supplier must not prevent HToolKits from loading.
     @Inject(method = "getNightVision()F", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void htoolkits$shaderNightVision(CallbackInfoReturnable<Float> callback) {
-        if (!ClientState.isNightVisionEnabled()) return;
+        if (!ClientState.isNightVisionRuntimeEnabled()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (ShaderNightVision.shouldOverride(true, minecraft.level != null, minecraft.player, minecraft.getCameraEntity())) {
             // Avoid GameRenderer's real-effect lookup entirely: Iris safely returns zero when no potion exists.

@@ -22,6 +22,7 @@ public final class BuiltinModuleBootstrap {
         if (manager != null) return;
         ModuleRegistry registry = new ModuleRegistry();
         registry.register(new GammaLifecycleModule());
+        registry.register(new NightVisionLifecycleModule());
         manager = new ModuleManager(registry, ModuleRuntimeSide.CLIENT, LOGGER, Collections.emptyMap());
         manager.initialize();
         BuiltinModuleRuntime.attach(manager);

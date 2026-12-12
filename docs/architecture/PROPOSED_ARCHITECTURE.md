@@ -58,7 +58,7 @@ targets/<target>/src/main/java/com/heihun/toolkits/
 
 `targets/shared/src/main/java/com/heihun/toolkits/module/` 现包含纯 Java descriptor/registry/manager/runtime-side/lifecycle/failure-policy/version/dependency/context/resource contracts。管理器支持稳定顺序解析、必需依赖版本/缺失/循环检测及失败传播、side 筛选、独立故障隔离、保护关键初始化失败时 fail-fast、runtime start/stop/reload、反向清理句柄和 startup-only restart 提示。跨三个 Target 的纯 Java 契约测试覆盖这些接口。
 
-Phase 4 的 Gamma 子集已接入 target bootstrap：现代 Forge/NeoForge client setup 与 Forge 1.12.2 client preInit 各自创建只含 Gamma 的 `ModuleManager`，并由 `BuiltinModuleRuntime` 为已注入的渲染 hook 提供运行态 gate。Phase 3 的 YACL status view 仍只读状态；其余内建模块尚未迁移，既有功能继续按各 Target 原生命周期运行。
+Phase 4 的 Gamma/Night Vision 子集已接入 target bootstrap：现代 Forge/NeoForge client setup 与 Forge 1.12.2 client preInit 各自创建含这两个客户端模块的 `ModuleManager`，并由 `BuiltinModuleRuntime` 为已注入的渲染 hook 提供运行态 gate。Phase 3 的 YACL status view 仍只读状态；其余内建模块尚未迁移，既有功能继续按各 Target 原生命周期运行。
 
 ### Phase 2 已实现的 Configuration Core 子集
 
@@ -72,9 +72,11 @@ Config Core 不引用任何功能实现或游戏 API。`TpsSettings.applyChecked
 
 `integration/` 中的 descriptor/probe/manager 是 Loader-neutral 基础和测试替身。实际 Forge/NeoForge ModList probe、Xaero/Iris/Oculus hook 的统一接线留在 Phase 5；因此当前状态桥可能返回 `NOT_INITIALIZED`，不把静态页面显示误写成运行时集成已验证。
 
-### Phase 4 Gamma 子集
+### Phase 4 Gamma/Night Vision 子集
 
 Gamma 的配置值仍由原 `ClientState`/`LegacyState` 和原配置文件保存；模块状态不覆盖 persisted setting。现代 `LightTextureMixin` 与旧版 `LegacyTransformer` 的 Gamma 分支读取 runtime gate：模块停用时读取原版 Gamma，模块重新启用后恢复配置值。现代增强 Gamma controller 在 gate 变为 inactive 的下一次 client tick 恢复已捕获的原始选项值并清除锁定计时。该 gate 不撤销 Mixin/core transformer，也不改变命令、按键或配置键。
+
+Night Vision 使用相同的边界：vanilla lightmap/fog、旧版 transformer 和可选 Iris/Oculus uniform hook 读取 `isNightVisionRuntimeEnabled()`，而命令和配置页面继续读取原 persisted setting。停用只绕过 HToolKits 注入的视觉分支，不移除真实药水或改变原生效果。
 
 ### 3.1 Descriptor 与状态
 

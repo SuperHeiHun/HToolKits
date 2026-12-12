@@ -59,7 +59,7 @@ class IrisNightVisionWiringTest {
 
     @Test
     void hookOnlyReadsTheExistingToggleAndCameraAndWritesTheReturnCallback() throws Exception {
-        Set<String> allowedCalls = Set.of("com/heihun/toolkits/client/ClientState.isNightVisionEnabled",
+        Set<String> allowedCalls = Set.of("com/heihun/toolkits/client/ClientState.isNightVisionRuntimeEnabled",
                 "net/minecraft/client/Minecraft.getInstance", "net/minecraft/client/Minecraft.getCameraEntity",
                 "com/heihun/toolkits/client/ShaderNightVision.shouldOverride", "java/lang/Float.valueOf",
                 "org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue");

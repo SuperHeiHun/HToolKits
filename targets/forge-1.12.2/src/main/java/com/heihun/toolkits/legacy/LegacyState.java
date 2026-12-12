@@ -54,6 +54,10 @@ public final class LegacyState {
         return nightVisionEnabled;
     }
 
+    public static boolean isNightVisionRuntimeEnabled() {
+        return nightVisionEnabled && BuiltinModuleRuntime.isEnabled("htk:night_vision");
+    }
+
     public static boolean isMapSafeMode() { return mapSafeMode; }
 
     public static void setMapSafeMode(boolean enabled) {
@@ -107,7 +111,7 @@ public final class LegacyState {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entity;
-        if (nightVisionEnabled && minecraft.player == living
+        if (isNightVisionRuntimeEnabled() && minecraft.player == living
                 && potion == net.minecraft.init.MobEffects.NIGHT_VISION) {
             return true;
         }
@@ -120,7 +124,7 @@ public final class LegacyState {
             return 0.0F;
         }
         net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entity;
-        if (nightVisionEnabled && living == Minecraft.getMinecraft().player) {
+        if (isNightVisionRuntimeEnabled() && living == Minecraft.getMinecraft().player) {
             return 1.0F;
         }
         net.minecraft.potion.PotionEffect effect = living.getActivePotionEffect(net.minecraft.init.MobEffects.NIGHT_VISION);

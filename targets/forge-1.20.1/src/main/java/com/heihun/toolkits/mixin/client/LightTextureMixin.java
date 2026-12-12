@@ -29,7 +29,7 @@ public abstract class LightTextureMixin {
             target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z"),
             require = 2, allow = 2)
     private boolean gamma$visualNightVision(LocalPlayer player, MobEffect effect) {
-        return (effect == MobEffects.NIGHT_VISION && ClientState.isNightVisionEnabled())
+        return (effect == MobEffects.NIGHT_VISION && ClientState.isNightVisionRuntimeEnabled())
                 || player.hasEffect(effect);
     }
 
@@ -38,6 +38,6 @@ public abstract class LightTextureMixin {
             require = 1, allow = 1)
     private float gamma$steadyNightVision(LivingEntity entity, float partialTick) {
         // Bypass the vanilla function when there is no actual effect instance to inspect.
-        return ClientState.isNightVisionEnabled() ? 1.0F : GameRenderer.getNightVisionScale(entity, partialTick);
+        return ClientState.isNightVisionRuntimeEnabled() ? 1.0F : GameRenderer.getNightVisionScale(entity, partialTick);
     }
 }

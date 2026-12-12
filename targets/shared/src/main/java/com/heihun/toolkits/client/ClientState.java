@@ -62,6 +62,11 @@ public final class ClientState {
         return nightVisionEnabled;
     }
 
+    /** Persisted Night Vision setting, additionally gated by the runtime module state. */
+    public static boolean isNightVisionRuntimeEnabled() {
+        return nightVisionEnabled && BuiltinModuleRuntime.isEnabled("htk:night_vision");
+    }
+
     public static boolean isMapSafeMode() { return mapSafeMode; }
 
     public static void setMapSafeMode(boolean enabled) {

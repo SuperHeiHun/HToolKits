@@ -11,6 +11,7 @@
 | 2 | 三套 build 成功，test 实际执行；103 / 209 / 79，0 失败/错误/跳过；JAR 审计通过 | 配置路径/键/格式不变；未知字段由原 backend 保留；损坏文件、取消、校验、写盘失败回归通过。多文件不保证原子性，视觉回滚失败保留 suppressed exception |
 | 3 | 三套 build 成功，test 实际执行；109 / 216 / 87，0 失败/错误/跳过；JAR 审计通过 | Forge/NeoForge optional YACL boundary 和状态资源静态检查通过；状态页只读，当前 Loader bootstrap 尚未接入，实际游戏 UI 仍待验收 |
 | 4-Gamma | 三套 build 成功，test 实际执行；110 / 217 / 88，0 失败/错误/跳过；JAR 审计通过；SHA-256 `88f37cf4735760410e63c6fb5863b531beb4af5fcc71dae13c5ce5472daf17f9` / `0310f23d8e3ec5de82ec5ae5f3c9139e3e097a46e05477a0b370c9c4cb965e99` / `18056e521d038ec755885c4385e57b6223e170bb323bbc373029a2a49fe8fba2` | 仅 Gamma：三个 Target 的 lifecycle bootstrap、runtime gate、配置 reload 和 manager enable/disable contract；其他 Phase 4 模块、Integration、Extension 未迁移 |
+| 4-Night Vision | 三套 build 成功，test 实际执行；110 / 217 / 88，0 失败/错误/跳过；JAR 审计通过；SHA-256 `b45e09fed141c012a69b7e53aeb994833fa59d1dcec5b3c532e708d6da66d745` / `0e79f007f7bcb76f099e7ac72b36b5a669e285fbb22df68ae363454ab241ed64` / `53d7292b8c7ad66ef2a330c2c9b68600424a90c74fe3e71d2b47fd5d3f732b4c` | Gamma 与 Night Vision 的三个 Target lifecycle adapter、vanilla/shader runtime gate 和既有配置 reload 已接入；其余 Phase 4 模块、Integration、Extension 未迁移 |
 
 ## 待用户验收
 
