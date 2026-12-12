@@ -1,0 +1,78 @@
+# HToolKits 渐进式架构升级迁移计划
+
+> 本计划基于 [`BASELINE_AUDIT.md`](BASELINE_AUDIT.md) 的源码实况。每阶段独立提交、测试和复核；不自动 Push/Release。**当前只完成 Phase 0，本计划不代表 Phase 1 已获批准。**
+
+## 基本迁移原则
+
+1. 保留三套独立 Gradle project、入口类、Mod ID、资源域、Wrapper 实际布局、构建脚本、JAR 命名和 `copyReleaseJar`。
+2. 只在现有 `targets/shared/src/main/` 上增量演进，不创建第二套 shared core，不按建议树大规模搬文件。
+3. 保留三个 Target 现存 Java 字节码边界：旧版 major ≤52，现代 Forge ≤61，NeoForge ≤65。共享的跨 Target 模型避免 Java 9+ API，只有经旧版 include 白名单和 Java 8 测试确认后才给 1.12.2 复用。
+4. 配置第一选择是原路径、原格式的 adapter；不因 Mod ID、模块 ID 或新 API 创建平行配置。若将来必须迁移，单独设计迁移和回滚，不与普通模块迁移捆绑。
+5. 按功能逐个注册到模块层，原生事件、Mixin、coremod、网络注册仍由当前 Target adapter 执行。运行态 disable 不等于撤销已注入字节码。
+6. AntiBoom 是安全敏感模块：故障、配置解析失败或依赖解析失败不得静默关闭保护；必须定义安全 fallback/严重错误路径并覆盖测试。
+7. 每阶段保留现有测试；不通过删测试、skip、扩大宽松 Mixin 条件或改变协议来“通过”。游戏内检查保持 `WAITING_FOR_USER_ACCEPTANCE`，Agent 不启动游戏/服务器。
+
+## 阶段顺序
+
+| 阶段 | 范围 | 完成门槛 | 主要回滚策略 |
+| --- | --- | --- | --- |
+| 0. Baseline Audit | 已完成：源码/配置/命令/键/协议/Mixin/CI/测试/JAR 基线；本目录三份文档 | 本报告确认并等待批准 | Phase 0 仅新增报告；若审计文字有误，单独修正文档，不碰生产文件 |
+| 1. Module Core | 新增最小 `ModuleDescriptor`、注册表、状态机/管理器、依赖解析与上下文；只注册一个纯逻辑试验模块，不迁移用户功能 | 纯 Java 单测覆盖重复/非法 ID、缺依赖、循环、版本、side、状态迁移、初始化异常、停止/清理、重启标记；三 Target 构建与 JAR 审计通过 | 一个本地提交回滚即可；试验模块不触及游戏事件、Mixin 或配置 |
+| 2. Configuration Core | 在旧 Store 上方增加 Config Key/Schema/Validator/Registry 与薄 adapter；先适配 Gamma、TabTPS、FreeLook | 旧路径/格式/键/默认值、未知属性、坏文件行为、draft 取消/保存、重载和跨 Target 合约测试通过 | 删除新 facade、保留原 Store；不迁移文件，旧文件可直接继续使用 |
+| 3. Optional YACL Adapter | 将现有 `ClientConfigDraft`、FreeLook/Particle/AntiBoom draft 与 `YaclConfigScreen` 接到统一 config view；YACL 始终 compileOnly/optional | 有/无 YACL 的 class-link 静态检查，现代两 Target UI 数据绑定、保存/取消/校验测试；旧版不增加 YACL | 回退 YACL adapter 接线；Config Core/命令/文件设置仍可用 |
+| 4. Built-in Module Migration | Gamma → Night Vision → Particle Control → FreeLook → TabTPS → Xaero → AntiBoom → No Unicode；每轮只迁移一个主要边界 | 每项 descriptor、既有配置/命令/事件注册、目标 Mixin/coremod、异常策略与回归测试对应；每项三 Target 能构建 | 每个模块一提交；恢复到旧入口/adapter，不同时动其他功能；AntiBoom 必须先通过 fail-safe 用例 |
+| 5. Integration Manager | 归纳 YACL、Xaero、Iris、Oculus 的存在/版本/side/初始化状态；不重写已验证 hook | 缺依赖/不兼容版本/缺少目标类/初始化抛错不影响主功能的静态和单测；无第三方实现入包 | 每个集成单独启用 adapter；回退统一状态面板而保留原 gate/Mixin |
+| 6. Experimental Extension SPI | 在正常 Forge/NeoForge Mod discovery 上试验 descriptor/registry/context/lifecycle；增加独立示例工程 | Extension 发现、重复 ID/缺依赖/版本/side/错误入口/异常隔离和 API 可见性测试；示例不进入生产 JAR；不声称安全沙箱 | 移除 SPI/示例，不改三套生产 feature adapter 和已有 JAR |
+| 7. Documentation & Release Preparation | 更新架构/添加模块/集成/扩展文档、README 四段中的真实架构信息、许可表述和发布清单 | 文档链接/元数据/许可原文/三个 JAR/测试/静态审计全复核；游戏内验收状态明示 | 文档独立回退；不自动更新版本、标签、Release、平台页面 |
+
+每个后续阶段完成后先提供：目标、文件变更、新接口、依赖变化、兼容性、自动测试、构建、静态 JAR 检查、残余风险。测试/构建失败不得跳过直接进入下阶段。
+
+## 可复用类与目标归属
+
+### Module / 配置领域 API 可先复用
+
+- 纯逻辑候选：`GammaValues`、`GammaLockTimer`、`HtkSettingsCommand`、`FreeLookController`、`FreeLookSettings`、`FreeLookKeyLatch`、`EffectParticleSettings`、`EffectParticleFilter`、`MetricsSample`、`MetricsWire`、`TickTimes`、`RollingAverage`、`ClientMetrics`、`ServerMetrics`、`TpsFormatter`、`ProtectionMode`、`RegionProtectionRule`、`ExplosionSettings`、`AntiBoomYaml`、`AntiBoomStore`、`DoubleClickTracker`。
+- 这些类是候选而非“可任意移动”清单。Phase 1 需逐一核对 imports、语法版本、测试源码集、目标 JAR 中的真实 class 和 Java 8 编译边界；不得让新 Module API 引用 Minecraft/Loader/YACL 类型。
+- 适合作为初始 module descriptor 的逻辑功能：`gamma`、`night_vision`、`particle_control`、`freelook`、`tab_tps`、`xaero`、`antiboom`；`no_unicode` 只对 Forge 1.12.2 注册，不在两个现代 Target 建占位模块。不要按示例 ID 拆分同一安全边界或一个用户功能。
+
+### 版本 Adapter 保留、不迁入纯 Java Core
+
+| Target | 应继续担当的边界 |
+| --- | --- |
+| Forge 1.12.2 | `GammaLegacyMod`、`LegacyClientEvents`、`LegacyState`、`LegacyCommand`、`HtkLegacyCommand`、`LegacyLoadingPlugin`、所有 Legacy transformer/hook、旧版配置 API、`LegacyTelemetry`、原生按键/屏幕。coremod 注册是启动期、不可热卸载。 |
+| Forge 1.20.1 | `GammaMod`、`ClientModEvents`、`ClientGameEvents`、Forge `ClientConfig`、`ForgeTelemetry`、`AntiBoomServer`、Forge `ConfigScreenRegistration`、Forge 1.20.1 mixin/refmap。 |
+| NeoForge 1.21.1 | `GammaMod`、两种 `EventBusSubscriber` 面、NeoForge `ClientConfig`、`NeoTelemetry`、`AntiBoomServer`、NeoForge `ConfigScreenRegistration`、NeoForge mixin 目标和 payload codec。 |
+
+`ClientCommands`、`TabTpsCommands`、`HtkCommands` 可沿用现有命令树和 parser；若增加 `CommandRegistry`，只管理 descriptor/回调组合，不替换 Brigadier/Forge ClientCommandHandler，也不改权限、命令名、补全或反馈。
+
+### 应保持现状，除非具体阶段批准改动
+
+- Minecraft 入口类名 `GammaMod` / `GammaLegacyMod`、`htoolkits` Mod ID、`com.heihun.toolkits` 包名、`assets/htoolkits/` 资源域。
+- 三 Target Gradle 插件、Mappings、MixinGradle/refmap、Wrapper、工作流、版本 1.0.2、`output/` 汇总机制。
+- 所有 Mixin/coremod 类、注册顺序和目标描述符；它们可以先被 descriptor 描述为 startup-only，而不是改造成 runtime toggles。
+- `MetricsWire.VERSION/LENGTH`、所有通道名、packet direction 和 server privacy settings。
+- `gamma-client.toml` / `gamma.cfg`、TabTPS client/server properties、FreeLook properties、AntiBoom YAML、particle properties 的路径、键和格式。
+- 第三方来源、许可证文本、作者署名；AntiBoom 直接授权不转换为标准 License。
+
+## 每阶段新增测试规划
+
+1. **Module Core：** pure Java 共享 contract 测试，以 Forge 1.12 JUnit 4 和现代 JUnit 5 wrapper 运行；side/版本排序/生命周期/failure policy 全覆盖；确认无游戏 API 依赖及 Java 8 major≤52。
+2. **Config Core：** 临时目录测试旧格式 load-save-load、默认值、未知字段、错误类型、缺键/损坏文件不覆盖、原子保存、draft cancel、全量 validate-before-write、反复启动幂等。每个已有 Store 的原始用例继续保留。
+3. **YACL：** 缺 YACL 运行类路径无 LinkageError；有 YACL 时屏幕绑定值与 ConfigKey 正确；取消不应用、保存校验后一次提交；不将 YACL 依赖放入旧版。
+4. **模块逐项：** 将现存合约测试改为同时验证旧入口和新 adapter 指向相同 runtime；每个阶段固定查旧配置文件/命令/按键/默认值和 Mixin/Transformer 注册数。
+5. **Integration：** presence/version/side/error 四类状态；Mod 缺席时入口不解析可选类；必须检查最终 production JAR 常量池和 Mixin 清单。
+6. **Extension：** descriptor schema、原生 Mod discovery、入口 owner/side/version、重复 ID、失败隔离、实验性 API 非稳定标记；独立 example artifact 通过 JAR denylist 确认不进入 HToolKits。
+
+## 主要风险、回滚与用户验收
+
+| 风险 | 控制点 | 回滚/验收 |
+| --- | --- | --- |
+| Java 8 / Java 17/21 源码边界 | Module/config API 初始使用受限语法；CI 每个 Target 独立编译并审计 class major | 回滚当前阶段提交；不升级旧 ForgeGradle 或映射来规避失败 |
+| 旧版 coremod 字节码 | 变换器源/描述符/顺序不迁移；继续运行原 MCP/SRG/BasicVerifier 测试 | 失败即退回旧注册列表/transformer，不做运行时宽松忽略 |
+| Mixin/refmap | 两个现代 target 独立测试并检查最终 remapped JAR、refmap、Mixin JSON | 每个目标单独回滚，不从 Forge 直接复制到 NeoForge |
+| 用户配置 | facade 适配原文件；未经批准无 schema migration | 若后续证明必须迁移，需同一阶段增加备份、未知字段保留、回滚/幂等测试和实盘前置保护 |
+| AntiBoom protection | `FAIL_SAFE` 独立于普通模块故障隔离；权限检查和服务端权威逻辑仍由 adapter 执行 | 未满足安全测试不合并；不以用户可运行作为静默关闭保护理由 |
+| TabTPS 通信 | 固定现有协议字节级 golden tests；三个 adapter 各独立测试 | 任何协议变化都需单独用户批准和兼容方案，普通架构阶段回滚 |
+| optional mods | 延迟类加载、ModList/version check 和静态常量池审计 | 单个 Integration 失败只关闭对应 optional adapter；不要让 YACL/Xaero/Iris/Oculus 成为 required |
+| GUI/游戏状态 | 自动测试不等同真实渲染/输入/联机 | 用户验收项维持 `WAITING_FOR_USER_ACCEPTANCE`；Agent 不启动游戏/服务器/Attach |
+| 许可/Release 文档 | 保留 License 原文并核对新说明随包；`v1.0.2` 目前封存于早期提交 | 更新当前 README/NOTICES 与重打包/Release 是不同授权；无新明确授权不得 Push 或 Release |
