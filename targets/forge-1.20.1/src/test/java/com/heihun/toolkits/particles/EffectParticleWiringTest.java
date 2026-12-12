@@ -68,6 +68,8 @@ class EffectParticleWiringTest {
     @Test void frontendGuardsClientAndPlayerIdentityWithoutMutatingEffectsOrMetadata() throws Exception {
         ClassNode frontend = read("com/heihun/toolkits/client/particles/EffectParticlesClient");
         MethodNode remaining = frontend.methods.stream().filter(method -> method.name.equals("remaining")).findFirst().orElseThrow();
+        assertTrue(calls(frontend, "com/heihun/toolkits/module/BuiltinModuleRuntime", "isEnabled"),
+                "A disabled Particle Control module must preserve native metadata.");
         assertTrue(java.util.Arrays.stream(remaining.instructions.toArray()).anyMatch(instruction -> instruction.getOpcode() == Opcodes.IF_ACMPEQ
                 || instruction.getOpcode() == Opcodes.IF_ACMPNE));
         assertTrue(java.util.Arrays.stream(remaining.instructions.toArray()).anyMatch(instruction -> instruction instanceof FieldInsnNode field

@@ -2,6 +2,7 @@ package com.heihun.toolkits.client.particles;
 
 import com.heihun.toolkits.particles.EffectParticleFilter;
 import com.heihun.toolkits.particles.EffectParticleSettings;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,6 +37,7 @@ public final class EffectParticlesClient {
     }
 
     public static List<MobEffectInstance> remaining(LivingEntity entity) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:particle_control")) return null;
         if (!entity.level().isClientSide || entity != Minecraft.getInstance().player) return null;
         return EffectParticleFilter.remaining(entity.getActiveEffects(), settings().values(),
                 EffectRegistry::id, MobEffectInstance::isVisible);

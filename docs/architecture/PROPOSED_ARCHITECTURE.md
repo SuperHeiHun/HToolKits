@@ -78,6 +78,8 @@ Gamma 的配置值仍由原 `ClientState`/`LegacyState` 和原配置文件保存
 
 Night Vision 使用相同的边界：vanilla lightmap/fog、旧版 transformer 和可选 Iris/Oculus uniform hook 读取 `isNightVisionRuntimeEnabled()`，而命令和配置页面继续读取原 persisted setting。停用只绕过 HToolKits 注入的视觉分支，不移除真实药水或改变原生效果。
 
+Particle Control 的三个 target descriptor 管理同一 runtime ID；现代和 1.12.2 已有的本地玩家 metadata frontend 在读取配置/过滤 effect list 前检查该 gate。停用时返回 `null`，让 vanilla/原生 metadata 原样通过；设置对象、Properties 文件、未知 effect ID、YACL draft、命令和已安装 mixin/core transformer 均不变。
+
 ### 3.1 Descriptor 与状态
 
 候选接口保持小而不可变：

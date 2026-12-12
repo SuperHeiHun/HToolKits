@@ -2,6 +2,7 @@ package com.heihun.toolkits.legacy.particles;
 
 import com.heihun.toolkits.particles.EffectParticleFilter;
 import com.heihun.toolkits.particles.EffectParticleSettings;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
@@ -46,6 +47,7 @@ public final class LegacyEffectParticles {
     public static boolean contains(String id) { return ForgeRegistries.POTIONS.containsKey(new ResourceLocation(id)); }
 
     private static List<PotionEffect> remaining(Object raw) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:particle_control")) return null;
         if (!(raw instanceof EntityLivingBase)) return null;
         EntityLivingBase entity = (EntityLivingBase) raw;
         if (!entity.world.isRemote || entity != Minecraft.getMinecraft().player) return null;
