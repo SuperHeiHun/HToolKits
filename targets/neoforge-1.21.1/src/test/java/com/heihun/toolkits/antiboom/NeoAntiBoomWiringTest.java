@@ -36,7 +36,9 @@ class NeoAntiBoomWiringTest {
     @Test
     void modConstructorLoadsTheConfig() throws Exception {
         ClassNode mod = read("com/heihun/toolkits/GammaMod");
-        assertTrue(calls(mod, "<init>", "init"));
+        assertTrue(calls(mod, "<init>", "initialize"));
+        ClassNode bootstrap = read("com/heihun/toolkits/CommonModuleBootstrap");
+        assertTrue(calls(bootstrap, "initialize", "<init>"));
     }
 
     private static byte[] resource(String name) throws Exception {

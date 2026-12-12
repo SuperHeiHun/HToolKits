@@ -15,7 +15,7 @@ public final class GammaMod {
 
     public GammaMod(IEventBus modBus, ModContainer container) {
         modBus.addListener(NeoTelemetry::register);
-        com.heihun.toolkits.antiboom.AntiBoomServer.init();
+        CommonModuleBootstrap.initialize();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // Preserve existing settings across the mod ID rename.
             container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC, "gamma-client.toml");

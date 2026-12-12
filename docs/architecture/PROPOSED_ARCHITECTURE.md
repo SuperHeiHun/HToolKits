@@ -86,6 +86,8 @@ TabTPS 的 target descriptor 同样使用 `RUNTIME`/`COMMON`，但本轮的 gate
 
 Xaero 使用 `CLIENT`/`STARTUP_ONLY`/`ISOLATABLE` descriptor。现代 Forge/NeoForge 在 client setup 的主线程工作队列中初始化模块，并将已有 `XaeroMapClient::init` 作为模块回调；Forge 1.12.2 将原 `LegacyClientEvents.configureXaero()` 作为同一个模块回调，移除重复配置入口。反射桥、`@Pseudo`/字符串 Mixin、旧版 transformer、原生权限/安全判断和本地失败音效均保持原范围。Xaero 缺席或反射失败只隔离该模块；配置 reload 不重复执行 callback，停用报告 restart-required，不伪装撤销已注册的 Mixin/core transformer。
 
+AntiBoom 使用 `COMMON`/`STARTUP_ONLY`/`PROTECTION_CRITICAL` descriptor。现代 Forge/NeoForge 的 common bootstrap 和 Forge 1.12.2 的 common bootstrap 分别承接既有 `AntiBoomServer.init()` 与 `AntiBoomHook.init(configDirectory)`；原有事件订阅、命令、配置路径、双端 core transformer 与保护逻辑保持不变。模块初始化异常或可选保护类发生 LinkageError 时由 manager fail-fast，不把保护静默标记为 disabled；配置文件损坏仍沿既有 `AntiBoomStore` 默认保护/日志路径处理。AntiBoom 不提供热卸载，停用请求只返回 restart-required。
+
 ### 3.1 Descriptor 与状态
 
 候选接口保持小而不可变：

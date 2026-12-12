@@ -14,7 +14,7 @@ public final class GammaMod {
 
     public GammaMod() {
         ForgeTelemetry.register();
-        com.heihun.toolkits.antiboom.AntiBoomServer.init();
+        CommonModuleBootstrap.initialize();
         // The server can safely discover the mod without loading any client classes.
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // Preserve existing settings across the mod ID rename.

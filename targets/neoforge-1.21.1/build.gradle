@@ -55,6 +55,8 @@ sourceSets {
         java.include 'com/heihun/toolkits/neoforge/module/XaeroBootstrapNeoTest.java'
         java.include 'com/heihun/toolkits/module/XaeroLifecycleContracts.java'
         java.include 'com/heihun/toolkits/module/XaeroBootstrapAudit.java'
+        java.include 'com/heihun/toolkits/module/ProtectionLifecycleContracts.java'
+        java.include 'com/heihun/toolkits/neoforge/module/AntiBoomLifecycleNeoTest.java'
         java.include 'com/heihun/toolkits/antiboom/AntiBoomContracts.java'
         java.include 'com/heihun/toolkits/antiboom/AntiBoomTest.java'
         java.include 'com/heihun/toolkits/antiboom/NeoAntiBoomWiringTest.java'
