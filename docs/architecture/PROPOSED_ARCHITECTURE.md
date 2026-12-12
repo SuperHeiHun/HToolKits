@@ -82,6 +82,8 @@ Particle Control 的三个 target descriptor 管理同一 runtime ID；现代和
 
 FreeLook 的三个 target descriptor 只拥有运行态 gate，不重新注册按键或替换相机实现。现代 `FreeLookClient.active()` 和旧版 `LegacyFreeLook.active()` 在进入相机、鼠标、视角、距离及射线 hook 前检查模块状态；停用时主动结束当前相机并恢复保存的 perspective，已注入 Mixin/core transformer 仍由 Loader 正常保留。
 
+TabTPS 的 target descriptor 同样使用 `RUNTIME`/`COMMON`，但本轮的 gate 只控制客户端显示和 telemetry consumer：footer、bossbar、actionbar、time sample、网络 sample 接收和客户端命令在停用时不再更新 HToolKits 状态，原设置文件、TabTPS 协议/通道、服务端 telemetry 采样和权限逻辑保持不变。
+
 ### 3.1 Descriptor 与状态
 
 候选接口保持小而不可变：

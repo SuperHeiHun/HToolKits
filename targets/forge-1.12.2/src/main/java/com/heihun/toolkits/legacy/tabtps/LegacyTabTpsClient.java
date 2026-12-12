@@ -5,6 +5,7 @@ import com.heihun.toolkits.tabtps.ClientMonitor;
 import com.heihun.toolkits.tabtps.TelemetryInbox;
 import com.heihun.toolkits.tabtps.TpsFormatter;
 import com.heihun.toolkits.tabtps.TpsSettings;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
@@ -40,6 +41,7 @@ public final class LegacyTabTpsClient {
         Minecraft minecraft = Minecraft.getMinecraft();
         monitor = new ClientMonitor(minecraft.mcDataDir.toPath().resolve("config/htoolkits-tabtps-client.properties"));
         TelemetryInbox.install((source, sample) -> minecraft.addScheduledTask(() -> {
+            if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
             if (minecraft.getConnection() == source && minecraft.world != null) {
                 ensureConnection();
                 monitor.metrics.receive(source, sample, System.nanoTime());
@@ -60,6 +62,11 @@ public final class LegacyTabTpsClient {
 
     public static void tick() {
         init();
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) {
+            footer = null;
+            removeBoss();
+            return;
+        }
         ensureConnection();
         Minecraft minecraft = Minecraft.getMinecraft();
         if (connection == null || minecraft.world == null || minecraft.player == null) {
@@ -104,6 +111,7 @@ public final class LegacyTabTpsClient {
 
     /** Called by the 1.12.2 core transformer after the time packet is handled on the client thread. */
     public static void onTimePacket(Object packet) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
         init();
         ensureConnection();
         monitor.metrics.timePacket(((SPacketTimeUpdate) packet).getTotalWorldTime(), System.nanoTime());
@@ -111,11 +119,12 @@ public final class LegacyTabTpsClient {
 
     /** Decorates only the read, leaving the server-owned footer unchanged. */
     public static Object appendFooter(Object original) {
-        if (monitor == null || footer == null || !monitor.settings.enabled(TpsSettings.Display.TAB)) return original;
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps") || monitor == null || footer == null || !monitor.settings.enabled(TpsSettings.Display.TAB)) return original;
         return original == null ? footer : ((ITextComponent) original).createCopy().appendText("\n").appendSibling(footer);
     }
 
     public static void command(String command, String[] args, Consumer<String> reply) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
         init();
         ensureConnection();
         List<ClientMonitor.Ping> pings = new ArrayList<>();

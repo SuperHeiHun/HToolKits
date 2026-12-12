@@ -5,6 +5,7 @@ import com.heihun.toolkits.tabtps.ClientMonitor;
 import com.heihun.toolkits.tabtps.TelemetryInbox;
 import com.heihun.toolkits.tabtps.TpsFormatter;
 import com.heihun.toolkits.tabtps.TpsSettings;
+import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import com.heihun.toolkits.text.MinecraftText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -36,6 +37,7 @@ public final class TabTpsClient {
             Minecraft minecraft = Minecraft.getInstance();
             monitor = new ClientMonitor(minecraft.gameDirectory.toPath().resolve("config/htoolkits-tabtps-client.properties"));
             TelemetryInbox.install((source, sample) -> minecraft.execute(() -> {
+                if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
                 ClientPacketListener listener = minecraft.getConnection();
                 if (listener != null && minecraft.level != null && listener.getConnection() == source) {
                     ensureConnection();
@@ -50,6 +52,7 @@ public final class TabTpsClient {
 
     public static void settingsChanged() {
         updated = false;
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) removeBoss();
         if (monitor != null && !monitor.settings.enabled(TpsSettings.Display.BOSSBAR)) removeBoss();
     }
 
@@ -68,6 +71,11 @@ public final class TabTpsClient {
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientMonitor client = monitor();
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) {
+            footer = null;
+            removeBoss();
+            return;
+        }
         ensureConnection();
         if (connection == null || minecraft.level == null || minecraft.player == null) {
             footer = null;
@@ -110,17 +118,19 @@ public final class TabTpsClient {
     }
 
     public static void timePacket(long worldTime) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
         monitor();
         ensureConnection();
         monitor.metrics.timePacket(worldTime, System.nanoTime());
     }
 
     public static Component appendFooter(Component original) {
-        if (monitor == null || footer == null || !monitor.settings.enabled(TpsSettings.Display.TAB)) return original;
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps") || monitor == null || footer == null || !monitor.settings.enabled(TpsSettings.Display.TAB)) return original;
         return original == null ? footer : original.copy().append(Component.literal("\n")).append(footer);
     }
 
     public static void command(String name, String[] args, Consumer<Component> reply) {
+        if (!BuiltinModuleRuntime.isEnabled("htk:tab_tps")) return;
         Minecraft minecraft = Minecraft.getInstance();
         monitor();
         ensureConnection();
