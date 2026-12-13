@@ -167,8 +167,16 @@ public final class YaclConfigScreen {
     /** Status rows are read-only; the no-op setter only satisfies YACL's binding contract. */
     private static Option<String> statusOption(String key, Supplier<String> getter) {
         return Option.<String>createBuilder().name(text(key)).description(description(key))
-                .binding("", getter, ignored -> { })
+                .binding("", () -> statusText(getter.get()), ignored -> { })
+                .available(false)
                 .controller(StringControllerBuilder::create).build();
+    }
+
+    private static String statusText(String status) {
+        if (status == null || status.isEmpty()) return "";
+        String key = "config.htoolkits.status." + status.toLowerCase(Locale.ROOT).replace('_', '.');
+        String translated = Component.translatable(key).getString();
+        return translated.equals(key) ? status : translated;
     }
 
     private static Component text(String key) { return Component.translatable("config.htoolkits." + key); }

@@ -125,16 +125,31 @@ class YaclWiringTest {
     void statusPagesExposeModulesIntegrationsAndExperimentalExtensions() throws Exception {
         JsonObject english = JsonParser.parseString(text("assets/htoolkits/lang/en_us.json")).getAsJsonObject();
         JsonObject chinese = JsonParser.parseString(text("assets/htoolkits/lang/zh_cn.json")).getAsJsonObject();
-        for (String key : new String[]{"modules", "integration", "extensions", "modules.gamma", "modules.antiboom",
-                "integration.yacl", "integration.xaero", "integration.iris", "integration.oculus", "extensions.spi"}) {
+        for (String key : new String[]{"modules", "integration", "extensions"}) {
             assertTrue(english.has("config.htoolkits." + key), key);
             assertTrue(english.has("config.htoolkits." + key + ".desc"), key + ".desc");
             assertTrue(chinese.has("config.htoolkits." + key), key + " zh");
             assertTrue(chinese.has("config.htoolkits." + key + ".desc"), key + ".desc zh");
         }
+        for (String key : new String[]{"modules.gamma", "modules.night.vision", "modules.particle.control",
+                "modules.freelook", "modules.tab.tps", "modules.xaero", "modules.antiboom", "modules.no.unicode",
+                "integration.yacl", "integration.xaero", "integration.iris", "integration.oculus", "extensions.spi"}) {
+            String translationKey = "config.htoolkits." + key;
+            assertTrue(english.has(translationKey), key);
+            assertTrue(chinese.has(translationKey), key + " zh");
+            assertFalse(english.get(translationKey).getAsString().contains("%s"), key + " unresolved English placeholder");
+            assertFalse(chinese.get(translationKey).getAsString().contains("%s"), key + " unresolved Chinese placeholder");
+        }
+        for (String state : new String[]{"discovered", "resolved", "initializing", "enabled", "disabled", "failed",
+                "stopped", "available", "absent", "incompatible", "not.initialized", "not.registered", "experimental"}) {
+            assertTrue(english.has("config.htoolkits.status." + state), "status." + state);
+            assertTrue(chinese.has("config.htoolkits.status." + state), "status." + state + " zh");
+        }
         String screen = textClass("client/config/YaclConfigScreen");
         assertTrue(screen.contains("ModuleCatalog"));
         assertTrue(screen.contains("IntegrationRuntime"));
+        assertTrue(screen.contains("available"));
+        assertTrue(screen.contains("status."));
         assertTrue(screen.contains("EXPERIMENTAL"));
     }
 
