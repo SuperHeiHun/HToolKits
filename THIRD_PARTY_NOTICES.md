@@ -2,21 +2,22 @@
 
 ## 范围与许可证清单
 
-核对日期：2026-12-12。以下区分**已移植的代码/文本**与**仅作可选兼容的外部项目**；不是把所有项目统一改成 MIT，也不是对外发布的授权证明。
+核对日期：2026-12-13。以下区分**已移植的代码/文本**与**仅作可选兼容的外部项目**；不是把所有项目统一改成 MIT，也不是对外发布的授权证明。
 
 - 根目录 `LICENSE` 是 HToolKits 自有代码的现有 MIT 许可证，保留 `Copyright (c) 2026 Gamma contributors`，不覆盖第三方权利或补足缺失的授权。
 - GitHub 仓库初始提交 `259f09b` 中的 MIT `LICENSE` 原文另存为 `licenses/HToolKits-GitHub-MIT.txt`，保留 `Copyright (c) 2026 SuperHeiHun`；不以导入代码为由覆盖任一原有署名。
 - 三个普通 Mod JAR 都包含 `LICENSE`、本文件及 `licenses/` 下的许可证/索引。具体原文位置见 [`licenses/README.md`](licenses/README.md)。
 - 许可不明的来源只记录事实，不擅自添加 MIT、年份或版权人。AntiBoom 另有作者直接授权记录，但这不等于仓库具有标准开源许可证；“公开可见”“用户要求移植”和“注明出处”本身也不等于已获得开源许可。
+- **2026-12-13 权属确认：**用户确认 HToolKits 的 FreeLook 与 No Unicode 均为其原创实现并由其持有相关权利，且并非改编自曾提供的本地 FreeLook / No Unicode 项目。此前把这两个 HToolKits 功能登记为本地项目移植的说法现予更正；本清单保留的本地项目资料仅作历史核查记录，不作为 HToolKits 功能的来源或许可依据。既有许可证文本原样保留。
 
 ### 已移植的代码与配置文本
 
 | 来源 | 使用范围 | 许可证依据 | 分发时保留 / 待确认事项 |
 | --- | --- | --- | --- |
 | [TabTPS](https://github.com/jpenilla/TabTPS) | 三个普通版本的统计工具与功能适配，尤其 `RollingAverage` / `TickTimes` | 参考提交 `e0e55e98524643f85aeb0e80bad4411f1a5532a6` 的 `license.txt`：MIT；Copyright (c) 2020-2024 Jason Penilla | 原文为 `licenses/TabTPS-MIT.txt`，保留版权、许可和免责声明；保留继承的 Daniel Ennis/Aikar、William Blake Galbreath/BillyGalbreath 署名，不为其编造版权年份。 |
-| 本地 FreeLook（`E:\Test\mod\freelook`） | 三个普通版本的自由视角行为与实现适配 | `src/main/resources/fabric.mod.json` 声明 MIT、作者 `com.example`；未附独立 LICENSE / 版权年份 | `licenses/FreeLook-MIT.txt` 为按元数据声明整理的 MIT 文本与署名，不是上游 LICENSE 文件的逐字副本。保留现有归属；对外发布前宜确认实际权利人和占位作者信息。 |
+| HToolKits FreeLook（用户原创） | 三个普通版本的自由视角功能 | 用户于 2026-12-13 确认其原创并持有相关权利；不改编自本地 `E:\Test\mod\freelook` 项目 | 按 HToolKits 自有实现记录。`licenses/FreeLook-MIT.txt` 仅保留为曾提供项目的历史元数据说明，不适用于 HToolKits FreeLook；不据此归属 `com.example` 或声称 HToolKits 代码源自该项目。 |
 | [AntiBoom](https://github.com/Minecraft-InCraftTime-Server/antiboom) | 三个普通版本的防爆规则适配；默认配置文本被保留 | 参考提交 `4e9d6a0f5e3c1051897ae21d05c6b74dc2410afb` 无 LICENSE；`plugin.yml` 作者 MinesunshineOne；2026-12-12 作者对用户明确回复“随便用” | **已取得作者直接授权使用**，但不是标准开源许可证，不能擅自标为 MIT 或其他 OSI 许可证。保留来源、作者与默认配置文本说明；授权证据为用户提供的作者私信截图，不将其伪装成上游 LICENSE。 |
-| 本地 No Unicode（`E:\Test\mod\nounicode`，1.0.0） | 仅 Forge 1.12.2 的 `UnicodePolicy` / `LanguageManagerTransformer` 适配 | 所提供源码/元数据中未找到明确许可证、版权人或额外授权声明 | **未确认开源授权**。保留来源记录；对外发布前需由实际权利人明确许可或确认拥有相关权利，不能从 HToolKits 的 MIT 推导其许可。 |
+| HToolKits No Unicode（用户原创） | 仅 Forge 1.12.2 的中文字体修复功能 | 用户于 2026-12-13 确认其原创并持有相关权利；不改编自本地 `E:\Test\mod\nounicode` 项目 | 按 HToolKits 自有实现记录。曾提供项目的无许可证资料仅保留为历史核查背景，不构成 HToolKits 功能的来源或权利依据。 |
 
 ### 仅作可选 API / 接口兼容，不内嵌其实现
 
@@ -57,41 +58,19 @@ permission record covers the user's requested use; the source URL, author attrib
 and configuration provenance remain preserved, and the supplied screenshot is retained
 by the user as the authorization evidence.
 
-### FreeLook integration (three ordinary HToolKits targets)
+### FreeLook（HToolKits 自有实现，三个普通版本）
 
-- Source: the user-supplied local FreeLook project at `E:\Test\mod\freelook`
-  (the requested `freeloo` directory was a typo), including its Fabric 1.21.11
-  implementation and 26.2 port for reference.
-- Author listed in the supplied mod metadata: `com.example`.
-- Declared license: MIT (`fabric.mod.json`). The supplied directory has no
-  standalone LICENSE file or copyright-year notice. The declared MIT terms and
-  supplied attribution are retained in `licenses/FreeLook-MIT.txt`; no additional
-  upstream author, URL, copyright year or license grant is invented.
+用户于 2026-12-13 确认 HToolKits FreeLook 为其原创并持有相关权利，且不是改编自曾提供的 `E:\Test\mod\freelook` 项目。该本地项目及其 `fabric.mod.json` 中的 MIT / `com.example` 元数据仅属于历史核查背景，不是 HToolKits FreeLook 的来源、作者或许可依据。
 
-HToolKits adapts the independent yaw/pitch camera, toggle/restore lifecycle,
-distance and sensitivity settings, and perspective guard for Forge 1.12.2,
-Forge 1.20.1 and NeoForge 1.21.1. These versions use existing HToolKits entries,
-client events and coremod/mixin infrastructure, with vanilla-adjusted input
-captured at the player-turn call. Fabric API/Loader, ModMenu, access wideners,
-the standalone `freelook` mod entry and YACL implementations are not embedded.
-YACL remains optional on the two modern targets; all three have an F8 native
-configuration fallback. Source files at the supplied path are unchanged.
+HToolKits 在 Forge 1.12.2、Forge 1.20.1 和 NeoForge 1.21.1 提供独立镜头、切换/恢复生命周期、距离与灵敏度设置及视角保护；沿用 HToolKits 自有入口、客户端事件、coremod/Mixin 基础设施。Fabric API/Loader、ModMenu、access widener 和 YACL 实现均未内嵌；YACL 在两个现代 Target 仍为可选依赖，三个版本均保留 F8 原生配置回退。
 
-### No Unicode integration (Forge 1.12.2 only)
+`licenses/FreeLook-MIT.txt` 中的 MIT 正文及元数据归属原样保留，仅作为曾提供项目的历史材料随清单索引；它不适用于 HToolKits FreeLook，也不表示 HToolKits 代码改编自该项目。
 
-- Source: the user-supplied local No Unicode project at `E:\Test\mod\nounicode`, version `1.0.0`.
-- Integration was explicitly requested by the user. The supplied project contains
-  no standalone source license or additional copyright notice; this records
-  provenance and does not assert an external upstream license grant.
+### No Unicode（HToolKits 自有实现，仅 Forge 1.12.2）
 
-The `com.heihun.toolkits.legacy.core.UnicodePolicy` and
-`LanguageManagerTransformer` implementations and their associated tests adapt
-that project's Chinese automatic-Unicode filter. Package names and the hook
-owner are relocated into HToolKits. The existing HToolKits loading plugin adds
-the transformer only on the client; the original No Unicode mod entry point,
-loading plugin, mod metadata and binary are not bundled. No font or language
-assets are copied. The supplied source project is left unchanged. This feature
-is not included in the Forge 1.20.1 or NeoForge 1.21.1 implementations.
+用户于 2026-12-13 确认 HToolKits No Unicode 为其原创并持有相关权利，且不是改编自曾提供的 `E:\Test\mod\nounicode` 项目。此前把 HToolKits 的字体修复实现记录为该本地项目的移植，现予更正；该本地项目资料仅是历史核查背景，不作为 HToolKits 功能的来源或权利依据。
+
+`com.heihun.toolkits.legacy.core.UnicodePolicy` 和 `LanguageManagerTransformer` 属于 HToolKits 实现。现有 HToolKits loading plugin 仅在客户端注册 transformer；不添加 No Unicode Mod 入口、独立加载插件、mod metadata 或二进制，不复制字体或语言资源。该功能仅适用于 Forge 1.12.2，不在 Forge 1.20.1 或 NeoForge 1.21.1 实现。
 
 ### TabTPS
 

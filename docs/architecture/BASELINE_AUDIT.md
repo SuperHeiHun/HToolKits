@@ -159,7 +159,7 @@ Forge 1.12.2 的共享源码采用显式 `include` 白名单，避免误编译�
 
 - 根 LICENSE 与 `licenses/` 现有文本必须保留；第三方可选 API 不等同于内嵌实现。
 - AntiBoom 参考仓库没有标准 LICENSE，但作者已向用户直接回复可使用。源码通知文件已如实记录该直接授权、作者 `MinesunshineOne`、参考提交与默认配置来源；这不是 MIT/Apache/GPL 等标准许可证。该记录在当前公开 main 中，但未进入 `v1.0.2` JAR。
-- 当前 `THIRD_PARTY_NOTICES.md` / `licenses/README.md` 把 FreeLook 描述为源于本地带 MIT 元数据项目，并把 No Unicode 描述为本地来源/许可未核实。新任务要求将 FreeLook 与 No Unicode 按项目自写实现处理。这一新要求与现有仓库文档陈述不一致；Phase 0 不删除既有许可文件、不改写历史或归属。Phase 7 前需由用户确认准确的代码来源/权属叙述，再更新文档，同时保留现有许可原文和来源记录。
+- Phase 0 时 `THIRD_PARTY_NOTICES.md` / `licenses/README.md` 将 FreeLook 描述为源于本地带 MIT 元数据项目，并将 No Unicode 描述为本地来源、许可未核实。用户于 2026-12-13 确认 HToolKits 两项实现均为其原创并持有相关权利，且未改编自对应本地项目。Phase 7 已据此更正现行来源/权属说明；既有许可证原文与历史核查资料保留，FreeLook-MIT 历史文本不作为 HToolKits FreeLook 的许可依据。
 - YACL、Iris/Oculus、Xaero 以可选 API/接口集成记录，不是打包的第三方代码；构建插件/ASM/JUnit 也不进入普通生产 JAR。
 
 ## 9. 已知风险与待处理
@@ -170,7 +170,7 @@ Forge 1.12.2 的共享源码采用显式 `include` 白名单，避免误编译�
 4. **Mixin/refmap/coremod 风险高。** 修改注入点、映射、注册顺序或变换器可能引入加载失败；当前测试大多是字节码/fixture 检查而不是实际游戏加载。
 5. **TabTPS 协议是硬兼容面。** 通道 ID、148 字节字段顺序、协议版本、连接绑定、隐私过滤均不得随“模块化”顺手改动。
 6. **发行产物文档落后当前源码。** 已发布 v1.0.2 没包含 AntiBoom 授权文档；现在不重发、不覆盖 tag/release。
-7. **来源文档需要权属说法一致。** FreeLook/No Unicode 当前清单与新任务给出的自写实现说明有冲突，需先核实并按用户确认的事实表达。
+7. **来源文档权属说法曾不一致，现已更正。** 用户于 2026-12-13 确认 FreeLook / No Unicode 为其原创并持有相关权利；当前 `THIRD_PARTY_NOTICES.md`、README 与许可证索引已更新，并保留旧许可文本和历史来源核查材料。
 8. **开发 smoke 源码包含过时断言。** `ClientSmokeMod` 对 `/gamma -1` 仍期待拒绝，但 Gamma 合约允许 `[-500,500]`；它只被编译、不应启动。若以后改动 smoke 源，先调整断言；本轮不运行 smoke。
 9. **原 Gamma 捕获范围限制。** `ClientState.captureOriginalGamma` 仅接受 vanilla `[0,1]`；若其他 Mod 已把游戏选项改到该范围外，enhanced mode 首次捕获可能抛异常。记为既有风险，不在 Phase 0 修复。
 10. **游戏内验收仍未完成。** 全部渲染、实际服务端保护、YACL GUI、Xaero 传送、可选依赖共存及整合包测试均为 `WAITING_FOR_USER_ACCEPTANCE`。
