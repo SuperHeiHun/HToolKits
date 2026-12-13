@@ -202,7 +202,8 @@ public final class AntiBoomHook {
     }
 
     /** Blocks the ender dragon's (and region withers') direct block destruction. */
-    private static final class GriefListener {
+    // Forge 在其他包生成事件包装器，因此监听器类型必须公开。
+    public static final class GriefListener {
         private final File configDirectory;
 
         private GriefListener(File configDirectory) { this.configDirectory = configDirectory; }
