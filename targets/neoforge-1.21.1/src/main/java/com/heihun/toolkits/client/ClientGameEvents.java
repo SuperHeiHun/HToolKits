@@ -5,6 +5,10 @@ import com.heihun.toolkits.compat.xaero.XaeroMapClicks;
 import com.heihun.toolkits.client.tabtps.TabTpsClient;
 import com.heihun.toolkits.client.tabtps.TabTpsCommands;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -20,6 +24,11 @@ public final class ClientGameEvents {
     private static final EnhancedGammaController ENHANCED_GAMMA = new EnhancedGammaController();
 
     private ClientGameEvents() {}
+
+    @SubscribeEvent
+    public static void countdown(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event) {
+        AutoReconnect.render(event.getScreen(), event.getGuiGraphics());
+    }
 
     @SubscribeEvent
     public static void hud(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
@@ -44,6 +53,10 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void clientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        var server = minecraft.getCurrentServer();
+        var retry = AutoReconnect.tick(minecraft, server != null && server.isRealm());
+        if (retry != null) ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), minecraft,
+                ServerAddress.parseString(retry.ip), retry, false, null);
         XaeroMapClicks.screenChanged(minecraft.screen);
         boolean gammaDown = ClientModEvents.TOGGLE_GAMMA.isDown();
         boolean nightVisionDown = ClientModEvents.TOGGLE_NIGHT_VISION.isDown();

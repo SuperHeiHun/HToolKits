@@ -3,6 +3,7 @@ package com.heihun.toolkits.config;
 import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.ReconnectSettings;
 import com.heihun.toolkits.config.core.MapSound;
 import com.heihun.toolkits.config.core.TextFilters.Channel;
 import java.util.Locale;
@@ -44,6 +45,7 @@ public final class HtkSettingsCommand {
         }
         return ("nightvision".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("weather".equals(normalizedCategory) && "hide".equals(normalizedKey))
+                || ("reconnect".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("nofog".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("outline".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "rgb".equals(normalizedKey)))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
@@ -102,6 +104,15 @@ public final class HtkSettingsCommand {
                 return Result.failure(error.getMessage());
             }
         }
+        if ("reconnect".equals(normalizedCategory) && ("attempts".equals(normalizedKey) || "delay".equals(normalizedKey))) {
+            try {
+                int amount = Integer.parseInt(value);
+                ReconnectSettings.DEFAULT.with(normalizedKey, amount);
+                backend.setNumber(normalizedCategory, normalizedKey, amount);
+                return Result.success("HTK reconnect." + normalizedKey + " = " + amount);
+            } catch (NumberFormatException invalid) { return Result.failure("请输入整数"); }
+            catch (RuntimeException error) { return Result.failure(error.getMessage()); }
+        }
         if (isNumber(normalizedCategory, normalizedKey)) {
             final double number;
             try {
@@ -121,7 +132,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords> <位置|off>";
+        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords> <位置|off>; /htk reconnect <enabled|attempts|delay> <on/off|次数|秒>";
     }
 
     private static boolean isNumber(String category, String key) {

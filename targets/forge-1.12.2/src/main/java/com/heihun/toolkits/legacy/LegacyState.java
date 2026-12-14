@@ -5,6 +5,7 @@ import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.ReconnectSettings;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.EnumParticleTypes;
 import com.heihun.toolkits.config.core.TextFilters;
@@ -28,6 +29,7 @@ public final class LegacyState {
     private static boolean nightVisionEnabled;
     private static boolean noFogEnabled;
     private static boolean hideWeather;
+    private static ReconnectSettings reconnect = ReconnectSettings.DEFAULT;
     private static HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     private static boolean mapSafeMode = true;
     private static String mapSound = MapSound.DEFAULT;
@@ -42,6 +44,9 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        reconnect = new ReconnectSettings(config.getBoolean("enabled", "reconnect", false, "自动重连"),
+                config.getInt("attempts", "reconnect", 3, -1, ReconnectSettings.MAX_ATTEMPTS, "重连次数，-1 无限"),
+                config.getInt("delay", "reconnect", 5, 1, ReconnectSettings.MAX_DELAY, "重连等待秒数"));
         hideWeather = config.getBoolean("hideWeather", CATEGORY, false, "隐藏雨雪和落雨粒子");
         fps = HudPosition.load(config.getString("fps", "hud", "OFF", "FPS 显示位置"));
         coords = HudPosition.load(config.getString("coords", "hud", "OFF", "坐标显示位置"));
@@ -82,6 +87,17 @@ public final class LegacyState {
 
     public static double getGammaValue() {
         return gammaValue;
+    }
+
+    public static ReconnectSettings getReconnect() { return reconnect; }
+
+    public static void setReconnect(String key, int value) {
+        ReconnectSettings next = reconnect.with(key, value);
+        config.get("reconnect", "enabled", false).set(next.enabled);
+        config.get("reconnect", "attempts", 3).set(next.attempts);
+        config.get("reconnect", "delay", 5).set(next.delay);
+        config.save();
+        reconnect = next;
     }
 
     public static HudPosition getFpsPosition() { return fps; }

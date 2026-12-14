@@ -38,6 +38,7 @@ public final class HtkCommands {
         addCategory(root, "nightvision", "enabled");
         addCategory(root, "nofog", "enabled");
         addCategory(root, "weather", "hide");
+        addCategory(root, "reconnect", "enabled", "attempts", "delay");
         addCategory(root, "hud", "fps", "coords");
         addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode", "sound");
@@ -108,6 +109,8 @@ public final class HtkCommands {
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) ClientState.setOutlineRgb(value);
                 else ClientState.setOutlineEnabled(value);
+            } else if ("reconnect".equals(category)) {
+                ClientState.setReconnect(key, value ? 1 : 0);
             } else if ("weather".equals(category)) {
                 ClientState.setHideWeather(value);
             } else if ("nofog".equals(category)) {
@@ -129,6 +132,7 @@ public final class HtkCommands {
         }
 
         @Override public void setNumber(String category, String key, double value) {
+            if ("reconnect".equals(category)) { ClientState.setReconnect(key, (int) value); return; }
             if ("gamma".equals(category) && "value".equals(key)) {
                 ClientState.setGamma(value);
             } else if ("freelook".equals(category)) {

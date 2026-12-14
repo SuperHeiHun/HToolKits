@@ -3,11 +3,14 @@ package com.heihun.toolkits.config;
 import com.heihun.toolkits.client.GammaValues;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.ReconnectSettings;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue HIDE_WEATHER;
+    public static final ModConfigSpec.BooleanValue RECONNECT;
+    public static final ModConfigSpec.IntValue ATTEMPTS, DELAY;
     public static final ModConfigSpec.EnumValue<HudPosition> FPS, COORDS;
     public static final java.util.EnumMap<com.heihun.toolkits.config.core.TextFilters.Channel, ModConfigSpec.ConfigValue<String>> FILTERS =
             new java.util.EnumMap<>(com.heihun.toolkits.config.core.TextFilters.Channel.class);
@@ -54,6 +57,11 @@ public final class ClientConfig {
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")
                 .define("safemode", true);
         MAP_SOUND = builder.define("sound", "default", com.heihun.toolkits.config.core.MapSound::valid);
+        builder.pop();
+        builder.push("reconnect");
+        RECONNECT = builder.define("enabled", false);
+        ATTEMPTS = builder.comment("重连次数，-1 无限").defineInRange("attempts", 3, -1, ReconnectSettings.MAX_ATTEMPTS);
+        DELAY = builder.comment("重连等待秒数").defineInRange("delay", 5, 1, ReconnectSettings.MAX_DELAY);
         builder.pop();
         builder.push("hud");
         FPS = builder.defineEnum("fps", HudPosition.OFF);

@@ -1,3 +1,4 @@
+message.htoolkits.reconnect=Reconnecting in %ss (attempt %s). Go back to cancel.
 key.categories.gamma=HToolKits - Brightness and Night Vision
 key.gamma.toggle_gamma=Toggle gamma
 key.gamma.toggle_nightvision=Toggle client night vision

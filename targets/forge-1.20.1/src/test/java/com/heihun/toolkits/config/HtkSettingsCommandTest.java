@@ -10,6 +10,18 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void reconnectValidatesWholeSecondsAndUnlimitedAttempts() {
+        var backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("reconnect", "enabled", "on", backend).success);
+        assertTrue(HtkSettingsCommand.apply("reconnect", "attempts", "-1", backend).success);
+        assertTrue(HtkSettingsCommand.apply("reconnect", "delay", "8", backend).success);
+        assertFalse(HtkSettingsCommand.apply("reconnect", "attempts", "-2", backend).success);
+        for (String invalid : new String[]{"0", "-1", "1.5", "86401"})
+            assertFalse(HtkSettingsCommand.apply("reconnect", "delay", invalid, backend).success);
+        assertEquals("-1.0", backend.values.get("reconnect.attempts"));
+        assertEquals("8.0", backend.values.get("reconnect.delay"));
+    }
+
     @Test void weatherAndHudRejectInvalidChanges() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("weather", "hide", "on", backend).success);

@@ -42,10 +42,11 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud", "reconnect");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
+            if ("reconnect".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "attempts", "delay");
             if ("weather".equals(category)) return getListOfStringsMatchingLastWord(args, "hide");
             if ("hud".equals(category)) return getListOfStringsMatchingLastWord(args, "fps", "coords");
             if ("nightvision".equals(category) || "nofog".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
@@ -101,6 +102,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) LegacyState.setOutlineRgb(value);
                 else LegacyState.setOutlineEnabled(value);
+            } else if ("reconnect".equals(category)) {
+                LegacyState.setReconnect(key, value ? 1 : 0);
             } else if ("weather".equals(category)) {
                 LegacyState.setHideWeather(value);
             } else if ("nofog".equals(category)) {
@@ -122,6 +125,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
         }
 
         @Override public void setNumber(String category, String key, double value) {
+            if ("reconnect".equals(category)) { LegacyState.setReconnect(key, (int) value); return; }
             if ("gamma".equals(category) && "value".equals(key)) {
                 LegacyState.setGamma(value);
             } else if ("freelook".equals(category)) {

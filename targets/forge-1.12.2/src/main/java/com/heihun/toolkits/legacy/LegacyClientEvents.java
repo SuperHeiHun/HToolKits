@@ -4,6 +4,14 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.ReconnectTimer;
+import net.minecraft.client.gui.GuiDisconnected;
+import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.client.gui.GuiMultiplayer;
+import net.minecraft.client.multiplayer.GuiConnecting;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.resources.I18n;
+import net.minecraftforge.client.event.GuiScreenEvent;
 
 import com.heihun.toolkits.config.core.MapSound;
 import net.minecraft.util.ResourceLocation;
@@ -32,6 +40,30 @@ public final class LegacyClientEvents {
     private static final LegacyToggleKeyLatch NIGHT_VISION_KEY = new LegacyToggleKeyLatch();
 
     private LegacyClientEvents() {}
+
+    private final ReconnectTimer<ServerData> reconnect = new ReconnectTimer<>();
+
+    private void tickReconnect(Minecraft mc) {
+        if (mc.world != null && mc.player != null) {
+            ServerData server = mc.getCurrentServerData();
+            reconnect.joined(LegacyState.getReconnect().enabled && !mc.isSingleplayer() && !mc.isConnectedToRealms()
+                    && server != null && !server.isOnLAN() ? server : null);
+            return;
+        }
+        ServerData retry = reconnect.tick(LegacyState.getReconnect(), mc.currentScreen instanceof GuiDisconnected,
+                mc.currentScreen instanceof GuiConnecting, Minecraft.getSystemTime());
+        if (retry != null) mc.displayGuiScreen(new GuiConnecting(new GuiMultiplayer(new GuiMainMenu()), mc, retry));
+    }
+
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void countdown(GuiScreenEvent.DrawScreenEvent.Post event) {
+        if (!(event.getGui() instanceof GuiDisconnected)) return;
+        long seconds = reconnect.secondsLeft(Minecraft.getSystemTime());
+        if (seconds == 0) return;
+        String text = I18n.format("message.htoolkits.reconnect", seconds, reconnect.nextAttempt());
+        event.getGui().drawCenteredString(Minecraft.getMinecraft().fontRenderer, text,
+                event.getGui().width / 2, 8, 0xFFFFAA);
+    }
 
     @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
     public void hud(RenderGameOverlayEvent.Post event) {
@@ -100,6 +132,7 @@ public final class LegacyClientEvents {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         XaeroMapClicks.screenChanged(minecraft.currentScreen);
+        tickReconnect(minecraft);
         boolean gammaClicked = consumePresses(TOGGLE_GAMMA);
         boolean nightVisionClicked = consumePresses(TOGGLE_NIGHT_VISION);
         boolean allowed = canToggle(minecraft);

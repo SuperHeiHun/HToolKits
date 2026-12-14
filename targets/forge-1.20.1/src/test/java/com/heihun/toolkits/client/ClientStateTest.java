@@ -14,6 +14,18 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void reconnectSurvivesOtherMiscEditsAndReload() {
+        assertFalse(ClientState.getReconnect().enabled);
+        ClientState.setReconnect("enabled", 1);
+        ClientState.setReconnect("attempts", -1);
+        ClientState.setReconnect("delay", 12);
+        ClientState.setHideWeather(true);
+        ClientState.loadConfig();
+        assertTrue(ClientState.getReconnect().enabled);
+        assertEquals(-1, ClientState.getReconnect().attempts);
+        assertEquals(12, ClientState.getReconnect().delay);
+    }
+
     @Test void miscSettingsSurviveIndependentEditsAndReload() {
         assertEquals(HudPosition.OFF, ClientState.getFpsPosition());
         assertEquals(HudPosition.OFF, ClientState.getCoordsPosition());

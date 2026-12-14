@@ -2,6 +2,7 @@ package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.ReconnectSettings;
 import com.heihun.toolkits.config.core.TextFilters;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
@@ -9,6 +10,19 @@ import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
 public final class ClientState {
+    private static volatile ReconnectSettings reconnect = ReconnectSettings.DEFAULT;
+    public static ReconnectSettings getReconnect() { return reconnect; }
+
+    public static void setReconnect(String key, int value) {
+        saveMisc(filters.draft(), fps, coords, hideWeather, reconnect.with(key, value));
+    }
+
+    private static void writeReconnect(ReconnectSettings settings) {
+        ClientConfig.RECONNECT.set(settings.enabled);
+        ClientConfig.ATTEMPTS.set(settings.attempts);
+        ClientConfig.DELAY.set(settings.delay);
+    }
+
     private static volatile HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     private static volatile boolean hideWeather;
     public static HudPosition getFpsPosition() { return fps; }
@@ -34,9 +48,15 @@ public final class ClientState {
 
     public static void saveMisc(java.util.Map<TextFilters.Channel, String> draft, HudPosition nextFps,
                                 HudPosition nextCoords, boolean hide) {
+        saveMisc(draft, nextFps, nextCoords, hide, reconnect);
+    }
+
+    public static void saveMisc(java.util.Map<TextFilters.Channel, String> draft, HudPosition nextFps,
+                                HudPosition nextCoords, boolean hide, ReconnectSettings nextReconnect) {
         var next = new TextFilters(draft);
         var previous = filters.draft();
         try {
+            writeReconnect(nextReconnect);
             ClientConfig.FPS.set(nextFps);
             ClientConfig.COORDS.set(nextCoords);
             ClientConfig.HIDE_WEATHER.set(hide);
@@ -46,7 +66,9 @@ public final class ClientState {
             coords = nextCoords;
             hideWeather = hide;
             filters = next;
+            reconnect = nextReconnect;
         } catch (RuntimeException error) {
+            writeReconnect(reconnect);
             ClientConfig.FPS.set(fps);
             ClientConfig.COORDS.set(coords);
             ClientConfig.HIDE_WEATHER.set(hideWeather);
@@ -71,6 +93,7 @@ public final class ClientState {
     private ClientState() {}
 
     public static void loadConfig() {
+        reconnect = new ReconnectSettings(ClientConfig.RECONNECT.get(), ClientConfig.ATTEMPTS.get(), ClientConfig.DELAY.get());
         fps = ClientConfig.FPS.get();
         coords = ClientConfig.COORDS.get();
         hideWeather = ClientConfig.HIDE_WEATHER.get();

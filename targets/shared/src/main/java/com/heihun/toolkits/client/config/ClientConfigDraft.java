@@ -23,6 +23,8 @@ public final class ClientConfigDraft {
     public boolean nightVision;
     public boolean noFog;
     public boolean hideWeather;
+    public boolean reconnectEnabled;
+    public int reconnectAttempts, reconnectDelay;
     public HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     public boolean mapSafeMode;
     public String mapSound = com.heihun.toolkits.config.core.MapSound.DEFAULT;

@@ -30,6 +30,8 @@ import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 import dev.isxander.yacl3.api.controller.DoubleFieldControllerBuilder;
+import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
+import com.heihun.toolkits.config.core.ReconnectSettings;
 import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import net.minecraft.ChatFormatting;
@@ -178,6 +180,20 @@ public final class YaclConfigScreen {
         var filters = ClientState.getFilters().draft();
         switch (page) {
             case MISC -> {
+                var settingsDraft = ClientState.getReconnect();
+                draft.reconnectEnabled = settingsDraft.enabled;
+                draft.reconnectAttempts = settingsDraft.attempts;
+                draft.reconnectDelay = settingsDraft.delay;
+                var reconnect = OptionGroup.createBuilder().name(text("reconnect"))
+                        .option(toggle("reconnect.enabled", false, () -> draft.reconnectEnabled, value -> draft.reconnectEnabled = value))
+                        .option(Option.<Integer>createBuilder().name(text("reconnect.attempts"))
+                                .description(description("reconnect.attempts"))
+                                .binding(ReconnectSettings.DEFAULT.attempts, () -> draft.reconnectAttempts, value -> draft.reconnectAttempts = value)
+                                .controller(option -> IntegerFieldControllerBuilder.create(option).range(-1, ReconnectSettings.MAX_ATTEMPTS)).build())
+                        .option(Option.<Integer>createBuilder().name(text("reconnect.delay"))
+                                .description(description("reconnect.delay"))
+                                .binding(ReconnectSettings.DEFAULT.delay, () -> draft.reconnectDelay, value -> draft.reconnectDelay = value)
+                                .controller(option -> IntegerFieldControllerBuilder.create(option).range(1, ReconnectSettings.MAX_DELAY)).build()).build();
                 draft.fps = ClientState.getFpsPosition();
                 draft.coords = ClientState.getCoordsPosition();
                 draft.hideWeather = ClientState.isWeatherHidden();
@@ -192,7 +208,7 @@ public final class YaclConfigScreen {
                         .option(toggle("weather.hide", false, () -> draft.hideWeather, value -> draft.hideWeather = value))
                         .option(position("hud.fps", () -> draft.fps, value -> draft.fps = value))
                         .option(position("hud.coords", () -> draft.coords, value -> draft.coords = value))
-                        .group(group.build()).build());
+                        .group(reconnect).group(group.build()).build());
             }
             case VISUALS -> editor.category(visuals);
             case TPS -> editor.category(tabTps.build());
@@ -204,7 +220,8 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
-                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.hideWeather);
+                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.hideWeather,
+                        new ReconnectSettings(draft.reconnectEnabled, draft.reconnectAttempts, draft.reconnectDelay));
                 case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
                 case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
