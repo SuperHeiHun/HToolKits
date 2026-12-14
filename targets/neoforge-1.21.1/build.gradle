@@ -52,6 +52,7 @@ sourceSets {
         java.include 'com/heihun/toolkits/particles/**'
         java.include 'com/heihun/toolkits/compat/xaero/XaeroWaypoint*'
         java.include 'com/heihun/toolkits/client/XaeroLifecycleModuleTest.java'
+        java.include 'com/heihun/toolkits/client/BlockOutlineWiringTest.java'
         java.include 'com/heihun/toolkits/neoforge/module/XaeroBootstrapNeoTest.java'
         java.include 'com/heihun/toolkits/module/XaeroLifecycleContracts.java'
         java.include 'com/heihun/toolkits/module/XaeroBootstrapAudit.java'
@@ -84,6 +85,7 @@ tasks.named('test', Test) {
         excludeTestsMatching 'com.heihun.toolkits.extension.ExtensionBootstrapWiringTest'
     }
     dependsOn 'createMinecraftArtifacts'
+    systemProperty 'htoolkits.outline.nativeJar', layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}.jar").get().asFile.absolutePath
     systemProperty 'htoolkits.freelook.nativeJar', layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}.jar").get().asFile.absolutePath
     systemProperty 'htoolkits.particles.nativeJar', layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}.jar").get().asFile.absolutePath
 }

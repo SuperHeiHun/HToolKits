@@ -22,6 +22,9 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (basicClass != null && "net.minecraft.client.renderer.RenderGlobal".equals(transformedName)) {
+            return transformOutline(basicClass);
+        }
         if (basicClass != null && ("xaero.map.gui.GuiMap".equals(name) || "xaero.map.gui.GuiMap".equals(transformedName))) {
             return XaeroMapTransformer.transform(basicClass);
         }
@@ -93,6 +96,31 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
                     + targets[0] + ", potion=" + targets[1] + ", nightVisionScale=" + targets[2]);
         }
         return writer.toByteArray();
+    }
+
+    private static byte[] transformOutline(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, 0);
+        int[] matches = {0};
+        reader.accept(new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                MethodVisitor out = super.visitMethod(access, name, desc, signature, exceptions);
+                if (!("drawSelectionBox".equals(name) || "func_72731_b".equals(name))
+                        || !"(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/util/math/RayTraceResult;IF)V".equals(desc)) return out;
+                return new MethodVisitor(Opcodes.ASM5, out) {
+                    @Override public void visitMethodInsn(int opcode, String owner, String method, String descriptor, boolean itf) {
+                        if (opcode == Opcodes.INVOKESTATIC && owner.equals(reader.getClassName())
+                                && ("drawSelectionBoundingBox".equals(method) || "func_189697_a".equals(method))
+                                && "(Lnet/minecraft/util/math/AxisAlignedBB;FFFF)V".equals(descriptor)) {
+                            matches[0]++;
+                            super.visitMethodInsn(opcode, STATE, "drawBlockOutline", descriptor, false);
+                        } else super.visitMethodInsn(opcode, owner, method, descriptor, itf);
+                    }
+                };
+            }
+        }, 0);
+        // 其他渲染模组替换了调用时保留其实现。
+        return matches[0] == 1 ? writer.toByteArray() : bytes;
     }
 
     private byte[] transformTabTps(String transformedName, byte[] bytes) {

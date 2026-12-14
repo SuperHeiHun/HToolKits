@@ -25,6 +25,18 @@
 
 独立示例产物：`examples/htoolkits-example-extension/build/libs/HToolKits-example-extension-forge-1.20.1-0.1.0.jar`，12 个条目，包含 `META-INF/mods.toml` 与 `ExampleExtensionMod.class`，不含 `com/heihun/toolkits/` 实现；SHA-256 为 `47dea926cf6308ae7d8eff27eac1c0a312fc91d0f44187a40570f9cc4c2660c0`。示例没有测试源码；build 的 `test NO-SOURCE` 不计为测试通过或真实 Loader 验收。
 
+## 方块选中轮廓颜色
+
+三个版本均已离线构建，JUnit 报告为 142 / 247 / 117，失败、错误、跳过均为 0。`verify_artifacts.py` 通过。旧版测试检查 `RenderGlobal` 选中框调用替换和重复变换；现代版检查 `renderHitOutline` 中的 `renderShape` 调用、Forge 重映射及双语资源。另覆盖颜色解析、非法输入、关闭后保留颜色及草稿回滚。
+
+| 目标 | 本地产物 SHA-256 |
+| --- | --- |
+| Forge 1.12.2 | `5ee7140def8d64a1acc74573294b2549245bb85bfcc174e9fe9998d50cbfdf98` |
+| Forge 1.20.1 | `1ab741d3c618dba131519fcf7773747214782a28a79e8694ac16c12f266838cf` |
+| NeoForge 1.21.1 | `a947b47cabfac6535a6295258f5dccfb30603565b261e40bbc63e2d7f0a61aeb` |
+
+游戏内待验收：对准楼梯，分别用 `/htk outline color FF0000`、`/htk outline color 00FFFF80` 检查红色与半透明青色，确认轮廓贴合原形状。用 `/htk outline enabled off` 恢复原版，重启后用 `on` 检查颜色保留。现代版另检查 YACL 选色后取消和保存的效果。
+
 ## 待用户验收
 
 **WAITING_FOR_USER_ACCEPTANCE**：三版本游戏启动、所有原按键/命令/UI 保存取消、Gamma/夜视/粒子/FreeLook 真实视觉、Xaero 原生交互及权限、光影兼容、TabTPS 双端连接/过期、AntiBoom 保护与 No Unicode。静态接线和假 API 测试不替代这些项目。

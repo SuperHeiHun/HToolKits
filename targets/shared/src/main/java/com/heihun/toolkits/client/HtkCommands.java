@@ -36,6 +36,7 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("htk");
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
+        addCategory(root, "outline", "enabled", "color");
         addCategory(root, "map", "safemode");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity");
         addCategory(root, "tabtps", "tab", "bossbar", "actionbar", "source");
@@ -57,7 +58,8 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> categoryNode = Commands.literal(category);
         for (String key : keys) {
             com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> value =
-                    Commands.argument("value", StringArgumentType.word());
+                    Commands.argument("value", "outline".equals(category) && "color".equals(key)
+                            ? StringArgumentType.greedyString() : StringArgumentType.word());
             if (HtkSettingsCommand.usesBooleanValue(category, key)) value.suggests(VALUES);
             categoryNode.then(Commands.literal(key).then(value.executes(context -> execute(context, category, key))));
         }
@@ -72,6 +74,7 @@ public final class HtkCommands {
     }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setOutlineColor(int argb) { ClientState.setOutline(true, argb); }
         @Override public void setBoolean(String category, String key, boolean value) {
             if ("tabtps".equals(category)) {
                 if ("source".equals(key)) TabTpsClient.settings().setSourceEnabled(value);
@@ -82,6 +85,8 @@ public final class HtkCommands {
                 else if ("enhanced".equals(key)) ClientState.setEnhancedGammaEnabled(value);
                 else if ("lock".equals(key)) ClientState.setGammaLockEnabled(value);
                 else throw new IllegalArgumentException("Unknown gamma setting");
+            } else if ("outline".equals(category)) {
+                ClientState.setOutline(value, ClientState.getOutlineColor());
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {
                 ClientState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {

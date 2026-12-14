@@ -1,6 +1,7 @@
 package com.heihun.toolkits.config;
 
 import org.junit.jupiter.api.Test;
+import com.heihun.toolkits.config.core.OutlineColor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -8,6 +9,22 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void outlineAcceptsRgbAndRgbaWithoutOverwritingOnInvalidInput() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("outline", "color", "ff0000", backend).success);
+        assertEquals(0xFFFF0000, backend.color);
+        assertTrue(HtkSettingsCommand.apply("outline", "color", "#12Ab3480", backend).success);
+        assertEquals(0x8012AB34, backend.color);
+        assertEquals("12AB3480", OutlineColor.format(backend.color));
+        assertEquals(128 / 255F, OutlineColor.alpha(backend.color));
+        for (String bad : new String[]{"", "#123", "1234567", "ABCDEF00FF", "12345Z", "-12345", "123456 on"}) {
+            assertFalse(HtkSettingsCommand.apply("outline", "color", bad, backend).success);
+            assertEquals(0x8012AB34, backend.color);
+        }
+        assertTrue(HtkSettingsCommand.apply("outline", "enabled", "off", backend).success);
+        assertEquals("false", backend.values.get("outline.enabled"));
+    }
+
     @Test
     void acceptsBooleanAndNumberSettingsAndNormalizesNames() {
         FakeBackend backend = new FakeBackend();
@@ -43,6 +60,8 @@ class HtkSettingsCommandTest {
     }
 
     private static final class FakeBackend implements HtkSettingsCommand.Backend {
+        private int color;
+        @Override public void setOutlineColor(int argb) { color = argb; }
         private final Map<String, String> values = new HashMap<>();
         private boolean reject;
         @Override public void setBoolean(String category, String key, boolean value) {

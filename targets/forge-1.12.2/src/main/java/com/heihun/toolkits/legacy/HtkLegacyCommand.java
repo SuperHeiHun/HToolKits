@@ -39,11 +39,12 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "map", "freelook", "tabtps", "particles");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "map", "freelook", "tabtps", "particles", "outline");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
             if ("nightvision".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
+            if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color");
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode");
             if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity");
             if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
@@ -63,6 +64,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
     private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setOutlineColor(int argb) { LegacyState.setOutline(true, argb); }
         @Override public void setBoolean(String category, String key, boolean value) {
             if ("tabtps".equals(category)) {
                 if ("source".equals(key)) LegacyTabTpsClient.settings().setSourceEnabled(value);
@@ -70,6 +72,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             } else if ("gamma".equals(category)) {
                 if ("enabled".equals(key)) LegacyState.setGammaEnabled(value);
                 else throw new IllegalArgumentException("Only gamma.enabled is available on Forge 1.12.2");
+            } else if ("outline".equals(category)) {
+                LegacyState.setOutline(value, LegacyState.getOutlineColor());
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {
                 LegacyState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {

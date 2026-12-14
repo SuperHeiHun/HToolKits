@@ -30,6 +30,22 @@ class ClientStateTest {
     }
 
     @Test
+    void outlineDefaultsToVanillaAndRetainsColorWhenDisabled() {
+        assertFalse(ClientState.useOutlineColor());
+        ClientState.setOutline(true, 0x80123456);
+        assertTrue(ClientState.useOutlineColor());
+        ClientState.setOutline(false, ClientState.getOutlineColor());
+        try (CommentedFileConfig reloaded = CommentedFileConfig.of(directory.resolve("gamma-client.toml"))) {
+            reloaded.load();
+            assertEquals(false, reloaded.get("visuals.blockOutlineEnabled"));
+            assertEquals("12345680", reloaded.get("visuals.blockOutlineColor"));
+        }
+        ClientState.loadConfig();
+        assertFalse(ClientState.useOutlineColor());
+        assertEquals(0x80123456, ClientState.getOutlineColor());
+    }
+
+    @Test
     void newInstallStartsDisabledWithGammaTen() {
         assertFalse(ClientState.isGammaEnabled());
         assertFalse(ClientState.isEnhancedGammaEnabled());

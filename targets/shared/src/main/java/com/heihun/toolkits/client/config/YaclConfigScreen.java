@@ -1,6 +1,9 @@
 package com.heihun.toolkits.client.config;
 
 import com.heihun.toolkits.client.ClientState;
+import com.heihun.toolkits.config.core.OutlineColor;
+import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
+import java.awt.Color;
 import com.heihun.toolkits.client.GammaValues;
 import com.heihun.toolkits.client.tabtps.TabTpsClient;
 import com.heihun.toolkits.client.freelook.FreeLookClient;
@@ -41,7 +44,8 @@ public final class YaclConfigScreen {
         TpsSettings settings = TabTpsClient.settings();
         ClientConfigDraft draft = new ClientConfigDraft(new ClientConfigDraft.VisualSettings(ClientState.isGammaEnabled(),
                 ClientState.getGammaValue(), ClientState.isEnhancedGammaEnabled(), ClientState.isGammaLockEnabled(),
-                ClientState.isNightVisionEnabled(), ClientState.isMapSafeMode()), settings);
+                ClientState.isNightVisionEnabled(), ClientState.isMapSafeMode(), ClientState.isOutlineEnabled(),
+                ClientState.getOutlineColor()), settings);
         ConfigCategory visuals = ConfigCategory.createBuilder().name(text("visuals"))
                 .option(toggle("gamma.enabled", false, () -> draft.gammaEnabled, value -> draft.gammaEnabled = value))
                 .option(Option.<Double>createBuilder().name(text("gamma.value")).description(description("gamma.value"))
@@ -49,7 +53,12 @@ public final class YaclConfigScreen {
                         .controller(option -> DoubleFieldControllerBuilder.create(option).range(GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA)).build())
                 .option(toggle("gamma.enhanced", false, () -> draft.enhancedGamma, value -> draft.enhancedGamma = value))
                 .option(toggle("gamma.lock", false, () -> draft.gammaLock, value -> draft.gammaLock = value))
-                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value)).build();
+                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value))
+                .option(toggle("outline.enabled", false, () -> draft.outlineEnabled, value -> draft.outlineEnabled = value))
+                .option(Option.<Color>createBuilder().name(text("outline.color")).description(description("outline.color"))
+                        .binding(new Color(OutlineColor.DEFAULT, true), () -> new Color(draft.outlineColor, true),
+                                value -> draft.outlineColor = value.getRGB())
+                        .controller(option -> ColorControllerBuilder.create(option).allowAlpha(true)).build()).build();
         ConfigCategory.Builder tabTps = ConfigCategory.createBuilder().name(Component.literal("TabTPS"))
                 .tooltip(text("tabtps.desc"))
                 .option(toggle("source.enabled", true, () -> draft.enabled("source.enabled"), value -> draft.setEnabled("source.enabled", value)));
@@ -146,7 +155,8 @@ public final class YaclConfigScreen {
                     FreeLookSettings.Values validatedFreeLook = freeLook.validated();
                     EffectParticleSettings.Values validatedParticles = particles.validated();
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
-                            values.gammaLock(), values.nightVision(), values.mapSafeMode()), settings);
+                            values.gammaLock(), values.nightVision(), values.mapSafeMode(), values.outlineEnabled(),
+                            values.outlineColor()), settings);
                     FreeLookClient.configure(validatedFreeLook);
                     TabTpsClient.settingsChanged();
                     antiBoom.apply();

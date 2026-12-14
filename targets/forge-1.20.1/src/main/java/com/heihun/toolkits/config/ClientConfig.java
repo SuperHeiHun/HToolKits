@@ -1,6 +1,7 @@
 package com.heihun.toolkits.config;
 
 import com.heihun.toolkits.client.GammaValues;
+import com.heihun.toolkits.config.core.OutlineColor;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class ClientConfig {
@@ -13,6 +14,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue ORIGINAL_GAMMA_VALUE;
     public static final ForgeConfigSpec.BooleanValue NIGHT_VISION_ENABLED;
     public static final ForgeConfigSpec.BooleanValue MAP_SAFE_MODE;
+    public static final ForgeConfigSpec.BooleanValue OUTLINE_ENABLED;
+    public static final ForgeConfigSpec.ConfigValue<String> OUTLINE_COLOR;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -32,6 +35,9 @@ public final class ClientConfig {
                 .defineInRange("originalGammaValue", 0.5D, 0.0D, 1.0D);
         NIGHT_VISION_ENABLED = builder.comment("Render permanent night vision without adding a potion effect.")
                 .define("nightVisionEnabled", false);
+        OUTLINE_ENABLED = builder.define("blockOutlineEnabled", false);
+        OUTLINE_COLOR = builder.comment("方块选中轮廓：RRGGBB 或 RRGGBBAA")
+                .define("blockOutlineColor", OutlineColor.format(OutlineColor.DEFAULT), OutlineColor::valid);
         builder.pop();
         builder.comment("Optional Xaero World Map double-click teleport settings.").push("map");
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")

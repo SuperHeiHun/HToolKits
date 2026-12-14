@@ -1,6 +1,8 @@
 package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
 public final class ClientState {
@@ -12,6 +14,8 @@ public final class ClientState {
     private static volatile double originalGammaValue = 0.5D;
     private static volatile boolean nightVisionEnabled;
     private static volatile boolean mapSafeMode = true;
+    private static volatile boolean outlineEnabled;
+    private static volatile int outlineColor = OutlineColor.DEFAULT;
 
     private ClientState() {}
 
@@ -27,6 +31,8 @@ public final class ClientState {
                 && GammaValues.isVanillaGamma(configuredOriginalGamma);
         nightVisionEnabled = ClientConfig.NIGHT_VISION_ENABLED.get();
         mapSafeMode = ClientConfig.MAP_SAFE_MODE.get();
+        outlineColor = OutlineColor.parse(ClientConfig.OUTLINE_COLOR.get());
+        outlineEnabled = ClientConfig.OUTLINE_ENABLED.get();
     }
 
     public static boolean isGammaEnabled() {
@@ -69,6 +75,18 @@ public final class ClientState {
 
     public static boolean isMapSafeMode() { return mapSafeMode; }
 
+    public static boolean isOutlineEnabled() { return outlineEnabled; }
+    public static int getOutlineColor() { return outlineColor; }
+    public static boolean useOutlineColor() {
+        return outlineEnabled && BuiltinModuleRuntime.isEnabled(BlockOutlineModule.ID);
+    }
+
+    public static void setOutline(boolean enabled, int color) {
+        outlineColor = color;
+        outlineEnabled = enabled;
+        save();
+    }
+
     public static void setMapSafeMode(boolean enabled) {
         mapSafeMode = enabled;
         save();
@@ -85,6 +103,11 @@ public final class ClientState {
 
     /** Apply a configuration-screen draft once; editing the value must not implicitly enable gamma. */
     public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision, boolean safeMode) {
+        applySettings(enabled, value, enhanced, lock, nightVision, safeMode, outlineEnabled, outlineColor);
+    }
+
+    public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision,
+                                     boolean safeMode, boolean customOutline, int color) {
         if (!GammaValues.isValid(value)) {
             throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
         }
@@ -94,6 +117,8 @@ public final class ClientState {
         gammaLockEnabled = lock;
         nightVisionEnabled = nightVision;
         mapSafeMode = safeMode;
+        outlineColor = color;
+        outlineEnabled = customOutline;
         save();
     }
 
@@ -156,6 +181,8 @@ public final class ClientState {
         ClientConfig.ORIGINAL_GAMMA_VALUE.set(originalGammaValue);
         ClientConfig.NIGHT_VISION_ENABLED.set(nightVisionEnabled);
         ClientConfig.MAP_SAFE_MODE.set(mapSafeMode);
+        ClientConfig.OUTLINE_ENABLED.set(outlineEnabled);
+        ClientConfig.OUTLINE_COLOR.set(OutlineColor.format(outlineColor));
         ClientConfig.SPEC.save();
     }
 }

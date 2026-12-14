@@ -1,7 +1,11 @@
 package com.heihun.toolkits.legacy;
 
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
+import com.heihun.toolkits.module.BlockOutlineModule;
+import com.heihun.toolkits.config.core.OutlineColor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderGlobal;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraftforge.common.config.Configuration;
 
@@ -17,6 +21,8 @@ public final class LegacyState {
     private static double gammaValue = 10.0D;
     private static boolean nightVisionEnabled;
     private static boolean mapSafeMode = true;
+    private static boolean outlineEnabled;
+    private static int outlineColor = OutlineColor.DEFAULT;
 
     private LegacyState() {}
 
@@ -24,6 +30,11 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        String color = config.getString("blockOutlineColor", CATEGORY, OutlineColor.format(OutlineColor.DEFAULT),
+                "方块选中轮廓：RRGGBB 或 RRGGBBAA");
+        outlineColor = OutlineColor.valid(color) ? OutlineColor.parse(color) : OutlineColor.DEFAULT;
+        outlineEnabled = config.getBoolean("blockOutlineEnabled", CATEGORY, false, "自定义方块选中轮廓颜色")
+                && OutlineColor.valid(color);
         gammaEnabled = config.getBoolean("gammaEnabled", CATEGORY, false,
                 "Whether to override gamma in the client lightmap.");
         gammaValue = config.get(CATEGORY, "gammaValue", 10.0D,
@@ -59,6 +70,29 @@ public final class LegacyState {
     }
 
     public static boolean isMapSafeMode() { return mapSafeMode; }
+
+    public static void drawBlockOutline(AxisAlignedBB box, float red, float green, float blue, float alpha) {
+        if (useOutlineColor()) {
+            int color = outlineColor;
+            RenderGlobal.drawSelectionBoundingBox(box, OutlineColor.red(color), OutlineColor.green(color),
+                    OutlineColor.blue(color), OutlineColor.alpha(color));
+        } else {
+            RenderGlobal.drawSelectionBoundingBox(box, red, green, blue, alpha);
+        }
+    }
+
+    public static int getOutlineColor() { return outlineColor; }
+    public static boolean useOutlineColor() {
+        return outlineEnabled && BuiltinModuleRuntime.isEnabled(BlockOutlineModule.ID);
+    }
+
+    public static void setOutline(boolean enabled, int color) {
+        outlineEnabled = enabled;
+        outlineColor = color;
+        config.get(CATEGORY, "blockOutlineEnabled", false).set(enabled);
+        config.get(CATEGORY, "blockOutlineColor", OutlineColor.format(OutlineColor.DEFAULT)).set(OutlineColor.format(color));
+        config.save();
+    }
 
     public static void setMapSafeMode(boolean enabled) {
         mapSafeMode = enabled;

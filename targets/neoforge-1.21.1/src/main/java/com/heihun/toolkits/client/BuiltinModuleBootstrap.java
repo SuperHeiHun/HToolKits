@@ -23,6 +23,7 @@ public final class BuiltinModuleBootstrap {
         ModuleRegistry registry = new ModuleRegistry();
         registry.register(new GammaLifecycleModule());
         registry.register(new NightVisionLifecycleModule());
+        registry.register(new com.heihun.toolkits.module.BlockOutlineModule());
         registry.register(new ParticleControlLifecycleModule());
         registry.register(new FreeLookLifecycleModule());
         registry.register(new TabTpsLifecycleModule());

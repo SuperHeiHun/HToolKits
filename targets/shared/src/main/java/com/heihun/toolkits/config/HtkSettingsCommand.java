@@ -1,6 +1,7 @@
 package com.heihun.toolkits.config;
 
 import com.heihun.toolkits.particles.EffectParticleSettings;
+import com.heihun.toolkits.config.core.OutlineColor;
 import java.util.Locale;
 
 /** Loader-independent parser for the public /htk configuration command. */
@@ -10,6 +11,7 @@ public final class HtkSettingsCommand {
     public interface Backend {
         void setBoolean(String category, String key, boolean value);
         void setNumber(String category, String key, double value);
+        default void setOutlineColor(int argb) { throw new IllegalArgumentException("方块轮廓不可用"); }
         default boolean isEffectRegistered(String id) { return false; }
         default void setEffectHidden(String id, boolean hidden) { throw new IllegalArgumentException("Effect particles unavailable"); }
     }
@@ -35,6 +37,7 @@ public final class HtkSettingsCommand {
             return "enabled".equals(normalizedKey) || "enhanced".equals(normalizedKey) || "lock".equals(normalizedKey);
         }
         return ("nightvision".equals(normalizedCategory) && "enabled".equals(normalizedKey))
+                || ("outline".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
                 || ("freelook".equals(normalizedCategory) && "enabled".equals(normalizedKey));
     }
@@ -59,6 +62,15 @@ public final class HtkSettingsCommand {
                 return Result.failure(error.getMessage());
             }
         }
+        if ("outline".equals(normalizedCategory) && "color".equals(normalizedKey)) {
+            try {
+                int color = OutlineColor.parse(value);
+                backend.setOutlineColor(color);
+                return Result.success("HTK outline.color = #" + OutlineColor.format(color) + " (ON)");
+            } catch (RuntimeException error) {
+                return Result.failure(error.getMessage());
+            }
+        }
         if (isNumber(normalizedCategory, normalizedKey)) {
             final double number;
             try {
@@ -78,7 +90,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|map|freelook|tabtps|particles> <配置项|效果ID> <数值|on/off>; /htk particles list";
+        return "/htk <gamma|nightvision|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>";
     }
 
     private static boolean isNumber(String category, String key) {
