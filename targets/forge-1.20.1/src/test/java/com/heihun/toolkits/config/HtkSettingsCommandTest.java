@@ -1,6 +1,7 @@
 package com.heihun.toolkits.config;
 
 import org.junit.jupiter.api.Test;
+import com.heihun.toolkits.config.core.HudPosition;
 import com.heihun.toolkits.config.core.OutlineColor;
 
 import java.util.HashMap;
@@ -9,6 +10,30 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void weatherAndHudRejectInvalidChanges() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("weather", "hide", "on", backend).success);
+        assertFalse(HtkSettingsCommand.apply("weather", "hide", "auto", backend).success);
+        assertEquals("true", backend.values.get("weather.hide"));
+        assertTrue(HtkSettingsCommand.apply("hud", "fps", "top_right", backend).success);
+        assertFalse(HtkSettingsCommand.apply("hud", "fps", "center", backend).success);
+        assertTrue(HtkSettingsCommand.apply("hud", "coords", "off", backend).success);
+        assertEquals("TOP_RIGHT", backend.values.get("hud.fps"));
+        assertEquals("OFF", backend.values.get("hud.coords"));
+    }
+
+    @Test void bothRowsStayInsideEachCorner() {
+        for (var pos : new HudPosition[]{HudPosition.TOP_LEFT, HudPosition.TOP_RIGHT,
+                HudPosition.BOTTOM_LEFT, HudPosition.BOTTOM_RIGHT}) {
+            boolean bottom = pos == HudPosition.BOTTOM_LEFT || pos == HudPosition.BOTTOM_RIGHT;
+            boolean right = pos == HudPosition.TOP_RIGHT || pos == HudPosition.BOTTOM_RIGHT;
+            assertEquals(right ? 265 : 5, pos.x(320, 50));
+            assertEquals(bottom ? 166 : 5, pos.y(180, 9, false));
+            assertEquals(bottom ? 154 : 17, pos.y(180, 9, true));
+        }
+        assertEquals("X: -1  Y: 64  Z: -456", HudPosition.coordinates(-0.1, 64.9, -456));
+    }
+
     @Test void filterCommandsAllowPhrasesAndChannelSpecificClear() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("filter", "actionbar", "hello world|公告", backend).success);
@@ -100,6 +125,9 @@ class HtkSettingsCommandTest {
     }
 
     private static final class FakeBackend implements HtkSettingsCommand.Backend {
+        @Override public void setHud(String key, HudPosition position) {
+            values.put("hud." + key, position.name());
+        }
         @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
             values.put(channel.key(), text);
         }

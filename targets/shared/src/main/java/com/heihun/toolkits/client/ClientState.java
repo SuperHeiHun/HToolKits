@@ -1,6 +1,7 @@
 package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.config.core.HudPosition;
 import com.heihun.toolkits.config.core.TextFilters;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
@@ -8,17 +9,47 @@ import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
 public final class ClientState {
+    private static volatile HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
+    private static volatile boolean hideWeather;
+    public static HudPosition getFpsPosition() { return fps; }
+    public static HudPosition getCoordsPosition() { return coords; }
+    public static boolean isWeatherHidden() { return hideWeather; }
+
+    public static void setHud(String key, HudPosition position) {
+        switch (key) {
+            case "fps" -> saveMisc(filters.draft(), position, coords, hideWeather);
+            case "coords" -> saveMisc(filters.draft(), fps, position, hideWeather);
+            default -> throw new IllegalArgumentException("未知 HUD 项目");
+        }
+    }
+
+    public static void setHideWeather(boolean hide) { saveMisc(filters.draft(), fps, coords, hide); }
+
     private static volatile TextFilters filters = new TextFilters(java.util.Map.of());
     public static TextFilters getFilters() { return filters; }
 
     public static void saveFilters(java.util.Map<TextFilters.Channel, String> draft) {
+        saveMisc(draft, fps, coords, hideWeather);
+    }
+
+    public static void saveMisc(java.util.Map<TextFilters.Channel, String> draft, HudPosition nextFps,
+                                HudPosition nextCoords, boolean hide) {
         var next = new TextFilters(draft);
         var previous = filters.draft();
         try {
+            ClientConfig.FPS.set(nextFps);
+            ClientConfig.COORDS.set(nextCoords);
+            ClientConfig.HIDE_WEATHER.set(hide);
             next.draft().forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
             ClientConfig.SPEC.save();
+            fps = nextFps;
+            coords = nextCoords;
+            hideWeather = hide;
             filters = next;
         } catch (RuntimeException error) {
+            ClientConfig.FPS.set(fps);
+            ClientConfig.COORDS.set(coords);
+            ClientConfig.HIDE_WEATHER.set(hideWeather);
             previous.forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
             throw error;
         }
@@ -40,6 +71,9 @@ public final class ClientState {
     private ClientState() {}
 
     public static void loadConfig() {
+        fps = ClientConfig.FPS.get();
+        coords = ClientConfig.COORDS.get();
+        hideWeather = ClientConfig.HIDE_WEATHER.get();
         var rules = new java.util.EnumMap<TextFilters.Channel, String>(TextFilters.Channel.class);
         ClientConfig.FILTERS.forEach((channel, config) -> rules.put(channel, config.get()));
         filters = new TextFilters(rules);

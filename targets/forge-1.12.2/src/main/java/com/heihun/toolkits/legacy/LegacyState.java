@@ -4,6 +4,9 @@ import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
+import com.heihun.toolkits.config.core.HudPosition;
+import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.util.EnumParticleTypes;
 import com.heihun.toolkits.config.core.TextFilters;
 import com.heihun.toolkits.config.core.TextFilters.Channel;
 import net.minecraft.client.Minecraft;
@@ -24,6 +27,8 @@ public final class LegacyState {
     private static double gammaValue = 10.0D;
     private static boolean nightVisionEnabled;
     private static boolean noFogEnabled;
+    private static boolean hideWeather;
+    private static HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     private static boolean mapSafeMode = true;
     private static String mapSound = MapSound.DEFAULT;
     private static volatile TextFilters filters = new TextFilters(java.util.Collections.emptyMap());
@@ -37,6 +42,9 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        hideWeather = config.getBoolean("hideWeather", CATEGORY, false, "隐藏雨雪和落雨粒子");
+        fps = HudPosition.load(config.getString("fps", "hud", "OFF", "FPS 显示位置"));
+        coords = HudPosition.load(config.getString("coords", "hud", "OFF", "坐标显示位置"));
         java.util.EnumMap<Channel, String> rules = new java.util.EnumMap<>(Channel.class);
         for (Channel channel : Channel.values())
             rules.put(channel, config.getString(channel.key(), "filters", "", "屏蔽包含指定文字的消息，多个关键词用 | 分隔"));
@@ -74,6 +82,28 @@ public final class LegacyState {
 
     public static double getGammaValue() {
         return gammaValue;
+    }
+
+    public static HudPosition getFpsPosition() { return fps; }
+    public static HudPosition getCoordsPosition() { return coords; }
+    public static boolean isWeatherHidden() { return hideWeather; }
+
+    public static void setHideWeather(boolean hide) {
+        config.get(CATEGORY, "hideWeather", false).set(hide);
+        config.save();
+        hideWeather = hide;
+    }
+
+    public static void setHud(String key, HudPosition position) {
+        config.get("hud", key, "OFF").set(position.name());
+        config.save();
+        if ("fps".equals(key)) fps = position;
+        else coords = position;
+    }
+
+    public static void rainParticle(WorldClient world, EnumParticleTypes type, double x, double y, double z,
+                                    double vx, double vy, double vz, int[] data) {
+        if (!hideWeather) world.spawnParticle(type, x, y, z, vx, vy, vz, data);
     }
 
     public static boolean isNoFogRuntimeEnabled() {

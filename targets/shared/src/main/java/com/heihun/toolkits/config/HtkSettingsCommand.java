@@ -2,6 +2,7 @@ package com.heihun.toolkits.config;
 
 import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.config.core.HudPosition;
 import com.heihun.toolkits.config.core.MapSound;
 import com.heihun.toolkits.config.core.TextFilters.Channel;
 import java.util.Locale;
@@ -11,6 +12,7 @@ public final class HtkSettingsCommand {
     private HtkSettingsCommand() {}
 
     public interface Backend {
+        default void setHud(String key, HudPosition position) { throw new IllegalArgumentException("HUD 不可用"); }
         default void setFilter(Channel channel, String text) { throw new IllegalArgumentException("文本屏蔽不可用"); }
         default boolean setMapSound(String id) { return false; }
         void setBoolean(String category, String key, boolean value);
@@ -41,6 +43,7 @@ public final class HtkSettingsCommand {
             return "enabled".equals(normalizedKey) || "enhanced".equals(normalizedKey) || "lock".equals(normalizedKey);
         }
         return ("nightvision".equals(normalizedCategory) && "enabled".equals(normalizedKey))
+                || ("weather".equals(normalizedCategory) && "hide".equals(normalizedKey))
                 || ("nofog".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("outline".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "rgb".equals(normalizedKey)))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
@@ -51,6 +54,15 @@ public final class HtkSettingsCommand {
         if (category == null || key == null || value == null || backend == null) return failure();
         String normalizedCategory = category.toLowerCase(Locale.ROOT);
         String normalizedKey = key.toLowerCase(Locale.ROOT);
+        if ("hud".equals(normalizedCategory) && ("fps".equals(normalizedKey) || "coords".equals(normalizedKey))) {
+            HudPosition position;
+            try { position = HudPosition.parse(value); }
+            catch (IllegalArgumentException invalid) { return Result.failure("可选位置：off、top_left、top_right、bottom_left、bottom_right"); }
+            try {
+                backend.setHud(normalizedKey, position);
+                return Result.success("HTK hud." + normalizedKey + " = " + position.name().toLowerCase(Locale.ROOT));
+            } catch (RuntimeException error) { return Result.failure(error.getMessage()); }
+        }
         if (usesBooleanValue(normalizedCategory, normalizedKey)) {
             if (!"on".equalsIgnoreCase(value) && !"off".equalsIgnoreCase(value)) return failure();
             try {
@@ -109,7 +121,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>";
+        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords> <位置|off>";
     }
 
     private static boolean isNumber(String category, String key) {

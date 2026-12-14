@@ -42,10 +42,12 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
+            if ("weather".equals(category)) return getListOfStringsMatchingLastWord(args, "hide");
+            if ("hud".equals(category)) return getListOfStringsMatchingLastWord(args, "fps", "coords");
             if ("nightvision".equals(category) || "nofog".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
             if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color", "rgb");
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");
@@ -65,6 +67,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             for (ResourceLocation id : SoundEvent.REGISTRY.getKeys()) sounds.add(id.toString());
             return getListOfStringsMatchingLastWord(args, sounds);
         }
+        if (args.length == 3 && "hud".equalsIgnoreCase(args[0]))
+            return getListOfStringsMatchingLastWord(args, "off", "top_left", "top_right", "bottom_left", "bottom_right");
         if (args.length == 3 && HtkSettingsCommand.usesBooleanValue(args[0], args[1]))
             return getListOfStringsMatchingLastWord(args, "on", "off");
         return Collections.emptyList();
@@ -75,6 +79,9 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
     private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setHud(String key, com.heihun.toolkits.config.core.HudPosition position) {
+            LegacyState.setHud(key, position);
+        }
         @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
             LegacyState.setFilter(channel, text);
         }
@@ -94,6 +101,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) LegacyState.setOutlineRgb(value);
                 else LegacyState.setOutlineEnabled(value);
+            } else if ("weather".equals(category)) {
+                LegacyState.setHideWeather(value);
             } else if ("nofog".equals(category)) {
                 LegacyState.setNoFogEnabled(value);
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {

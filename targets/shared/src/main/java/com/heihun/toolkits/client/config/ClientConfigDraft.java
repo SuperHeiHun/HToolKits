@@ -3,6 +3,7 @@ package com.heihun.toolkits.client.config;
 import com.heihun.toolkits.config.core.ConfigBackend;
 import com.heihun.toolkits.config.core.ConfigDraft;
 import com.heihun.toolkits.config.core.ConfigKeys;
+import com.heihun.toolkits.config.core.HudPosition;
 import com.heihun.toolkits.config.core.ConfigManager;
 import com.heihun.toolkits.config.core.ConfigSnapshot;
 import com.heihun.toolkits.tabtps.TpsSettings;
@@ -21,6 +22,8 @@ public final class ClientConfigDraft {
     public boolean gammaLock;
     public boolean nightVision;
     public boolean noFog;
+    public boolean hideWeather;
+    public HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     public boolean mapSafeMode;
     public String mapSound = com.heihun.toolkits.config.core.MapSound.DEFAULT;
 

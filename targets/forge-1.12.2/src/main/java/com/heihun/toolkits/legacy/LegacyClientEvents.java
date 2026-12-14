@@ -2,6 +2,8 @@ package com.heihun.toolkits.legacy;
 
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import com.heihun.toolkits.config.core.HudPosition;
 
 import com.heihun.toolkits.config.core.MapSound;
 import net.minecraft.util.ResourceLocation;
@@ -30,6 +32,25 @@ public final class LegacyClientEvents {
     private static final LegacyToggleKeyLatch NIGHT_VISION_KEY = new LegacyToggleKeyLatch();
 
     private LegacyClientEvents() {}
+
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void hud(RenderGameOverlayEvent.Post event) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.player == null || mc.world == null || mc.gameSettings.hideGUI) return;
+        HudPosition fps = LegacyState.getFpsPosition(), coords = LegacyState.getCoordsPosition();
+        int w = event.getResolution().getScaledWidth(), h = event.getResolution().getScaledHeight();
+        if (fps != HudPosition.OFF) {
+            String text = Minecraft.getDebugFPS() + " FPS";
+            mc.fontRenderer.drawStringWithShadow(text, fps.x(w, mc.fontRenderer.getStringWidth(text)),
+                    fps.y(h, mc.fontRenderer.FONT_HEIGHT, false), 0xFFFFFF);
+        }
+        if (coords != HudPosition.OFF && !mc.isReducedDebug()) {
+            String text = HudPosition.coordinates(mc.player.posX, mc.player.posY, mc.player.posZ);
+            mc.fontRenderer.drawStringWithShadow(text, coords.x(w, mc.fontRenderer.getStringWidth(text)),
+                    coords.y(h, mc.fontRenderer.FONT_HEIGHT, coords == fps), 0xFFFFFF);
+        }
+    }
 
     public static void configureXaero() {
         IntegrationBootstrap.initialize();

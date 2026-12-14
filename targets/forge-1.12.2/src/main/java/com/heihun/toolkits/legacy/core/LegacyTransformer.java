@@ -46,6 +46,31 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
             public MethodVisitor visitMethod(int access, String methodName, String descriptor, String signature, String[] exceptions) {
                 MethodVisitor delegate = super.visitMethod(access, methodName, descriptor, signature, exceptions);
                 String mappedMethod = mapMethodName(classOwner, methodName, descriptor);
+                if ("(F)V".equals(descriptor) && isAnyName(methodName, mappedMethod, "renderRainSnow", "func_78474_d")) {
+                    return new MethodVisitor(Opcodes.ASM5, delegate) {
+                        @Override public void visitCode() {
+                            super.visitCode();
+                            visitMethodInsn(Opcodes.INVOKESTATIC, STATE, "isWeatherHidden", "()Z", false);
+                            org.objectweb.asm.Label show = new org.objectweb.asm.Label();
+                            visitJumpInsn(Opcodes.IFEQ, show);
+                            visitInsn(Opcodes.RETURN);
+                            visitLabel(show);
+                            visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                        }
+                    };
+                }
+                // 只拦截落雨粒子，保留原版雨声计算。
+                if ("()V".equals(descriptor) && isAnyName(methodName, mappedMethod, "addRainParticles", "func_78484_h")) {
+                    return new MethodVisitor(Opcodes.ASM5, delegate) {
+                        @Override public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                            if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("net/minecraft/client/multiplayer/WorldClient")
+                                    && (name.equals("spawnParticle") || name.equals("func_175688_a"))
+                                    && desc.equals("(Lnet/minecraft/util/EnumParticleTypes;DDDDDD[I)V")) {
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, STATE, "rainParticle", "(L" + owner + ";" + desc.substring(1), false);
+                            } else super.visitMethodInsn(opcode, owner, name, desc, itf);
+                        }
+                    };
+                }
                 final boolean visualUpdate = "(F)V".equals(descriptor)
                         && (isAnyName(methodName, mappedMethod, "updateLightmap", "func_78472_g")
                         || isAnyName(methodName, mappedMethod, "updateFogColor", "func_78466_h"));

@@ -37,6 +37,8 @@ public final class HtkCommands {
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
         addCategory(root, "nofog", "enabled");
+        addCategory(root, "weather", "hide");
+        addCategory(root, "hud", "fps", "coords");
         addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode", "sound");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity", "collision");
@@ -63,6 +65,8 @@ public final class HtkCommands {
                     Commands.argument("value", "filter".equals(category) || ("outline".equals(category) && "color".equals(key)) || "sound".equals(key)
                             ? StringArgumentType.greedyString() : StringArgumentType.word());
             if (HtkSettingsCommand.usesBooleanValue(category, key)) value.suggests(VALUES);
+            if ("hud".equals(category)) value.suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                    new String[]{"off", "top_left", "top_right", "bottom_left", "bottom_right"}, builder));
             if ("sound".equals(key)) value.suggests((context, builder) -> SharedSuggestionProvider.suggest(XaeroMapClient.soundIds(), builder));
             categoryNode.then(Commands.literal(key).then(value.executes(context -> execute(context, category, key))));
         }
@@ -77,6 +81,9 @@ public final class HtkCommands {
     }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setHud(String key, com.heihun.toolkits.config.core.HudPosition position) {
+            ClientState.setHud(key, position);
+        }
         @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
             var draft = ClientState.getFilters().draft();
             draft.put(channel, text);
@@ -101,6 +108,8 @@ public final class HtkCommands {
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) ClientState.setOutlineRgb(value);
                 else ClientState.setOutlineEnabled(value);
+            } else if ("weather".equals(category)) {
+                ClientState.setHideWeather(value);
             } else if ("nofog".equals(category)) {
                 ClientState.setNoFogEnabled(value);
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {

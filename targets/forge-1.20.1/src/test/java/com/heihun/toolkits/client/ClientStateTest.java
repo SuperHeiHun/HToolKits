@@ -2,6 +2,7 @@ package com.heihun.toolkits.client;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.config.core.HudPosition;
 import com.heihun.toolkits.config.core.TextFilters.Channel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,22 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void miscSettingsSurviveIndependentEditsAndReload() {
+        assertEquals(HudPosition.OFF, ClientState.getFpsPosition());
+        assertEquals(HudPosition.OFF, ClientState.getCoordsPosition());
+        assertFalse(ClientState.isWeatherHidden());
+        var draft = ClientState.getFilters().draft();
+        draft.put(Channel.CHAT, "广告");
+        ClientState.saveMisc(draft, HudPosition.TOP_LEFT, HudPosition.BOTTOM_RIGHT, false);
+        ClientState.setHud("fps", HudPosition.TOP_RIGHT);
+        ClientState.setHideWeather(true);
+        ClientState.loadConfig();
+        assertTrue(ClientState.getFilters().blocks(Channel.CHAT, "广告"));
+        assertEquals(HudPosition.TOP_RIGHT, ClientState.getFpsPosition());
+        assertEquals(HudPosition.BOTTOM_RIGHT, ClientState.getCoordsPosition());
+        assertTrue(ClientState.isWeatherHidden());
+    }
+
     @Test void filtersAreIndependentAndMatchFormattedLiteralTextAfterReload() {
         var draft = ClientState.getFilters().draft();
         draft.put(Channel.TITLE, " | 欢迎回来 |[VIP]||");

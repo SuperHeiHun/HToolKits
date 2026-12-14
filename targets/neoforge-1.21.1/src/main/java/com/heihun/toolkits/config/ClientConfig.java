@@ -2,10 +2,13 @@ package com.heihun.toolkits.config;
 
 import com.heihun.toolkits.client.GammaValues;
 import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.config.core.HudPosition;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ClientConfig {
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue HIDE_WEATHER;
+    public static final ModConfigSpec.EnumValue<HudPosition> FPS, COORDS;
     public static final java.util.EnumMap<com.heihun.toolkits.config.core.TextFilters.Channel, ModConfigSpec.ConfigValue<String>> FILTERS =
             new java.util.EnumMap<>(com.heihun.toolkits.config.core.TextFilters.Channel.class);
     public static final ModConfigSpec.BooleanValue GAMMA_ENABLED;
@@ -41,6 +44,7 @@ public final class ClientConfig {
         NIGHT_VISION_ENABLED = builder.comment("Render permanent night vision without adding a potion effect.")
                 .define("nightVisionEnabled", false);
         NO_FOG_ENABLED = builder.define("noFogEnabled", false);
+        HIDE_WEATHER = builder.define("hideWeather", false);
         OUTLINE_ENABLED = builder.define("blockOutlineEnabled", false);
         OUTLINE_RGB = builder.define("blockOutlineRgb", false);
         OUTLINE_COLOR = builder.comment("方块选中轮廓：RRGGBB 或 RRGGBBAA")
@@ -50,6 +54,10 @@ public final class ClientConfig {
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")
                 .define("safemode", true);
         MAP_SOUND = builder.define("sound", "default", com.heihun.toolkits.config.core.MapSound::valid);
+        builder.pop();
+        builder.push("hud");
+        FPS = builder.defineEnum("fps", HudPosition.OFF);
+        COORDS = builder.defineEnum("coords", HudPosition.OFF);
         builder.pop();
         builder.push("filters");
         for (var channel : com.heihun.toolkits.config.core.TextFilters.Channel.values())

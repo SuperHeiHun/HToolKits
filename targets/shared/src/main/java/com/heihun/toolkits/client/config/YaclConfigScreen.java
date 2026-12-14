@@ -37,6 +37,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
+import com.heihun.toolkits.config.core.HudPosition;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -177,6 +178,9 @@ public final class YaclConfigScreen {
         var filters = ClientState.getFilters().draft();
         switch (page) {
             case MISC -> {
+                draft.fps = ClientState.getFpsPosition();
+                draft.coords = ClientState.getCoordsPosition();
+                draft.hideWeather = ClientState.isWeatherHidden();
                 var group = OptionGroup.createBuilder().name(text("filters"));
                 for (Channel channel : Channel.values()) {
                     group.option(Option.<String>createBuilder().name(text("filters." + channel.key()))
@@ -184,7 +188,11 @@ public final class YaclConfigScreen {
                             .binding("", () -> filters.get(channel), value -> filters.put(channel, value))
                             .controller(StringControllerBuilder::create).build());
                 }
-                editor.category(ConfigCategory.createBuilder().name(page.label()).group(group.build()).build());
+                editor.category(ConfigCategory.createBuilder().name(page.label())
+                        .option(toggle("weather.hide", false, () -> draft.hideWeather, value -> draft.hideWeather = value))
+                        .option(position("hud.fps", () -> draft.fps, value -> draft.fps = value))
+                        .option(position("hud.coords", () -> draft.coords, value -> draft.coords = value))
+                        .group(group.build()).build());
             }
             case VISUALS -> editor.category(visuals);
             case TPS -> editor.category(tabTps.build());
@@ -196,7 +204,7 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
-                case MISC -> ClientState.saveFilters(filters);
+                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.hideWeather);
                 case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
                 case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
@@ -210,6 +218,13 @@ public final class YaclConfigScreen {
                 case STATUS -> { }
             }
         }).build().generateScreen(parent);
+    }
+
+    private static Option<HudPosition> position(String key, Supplier<HudPosition> getter, Consumer<HudPosition> setter) {
+        return Option.<HudPosition>createBuilder().name(text(key)).description(description(key))
+                .binding(HudPosition.OFF, getter, setter)
+                .controller(option -> EnumControllerBuilder.create(option).enumClass(HudPosition.class)
+                        .valueFormatter(value -> text("hud." + value.name().toLowerCase(Locale.ROOT)))).build();
     }
 
     private static Option<Boolean> toggle(String key, boolean defaultValue, Supplier<Boolean> getter, Consumer<Boolean> setter) {

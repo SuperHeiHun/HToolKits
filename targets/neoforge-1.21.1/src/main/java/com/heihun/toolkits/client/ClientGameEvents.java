@@ -22,6 +22,11 @@ public final class ClientGameEvents {
     private ClientGameEvents() {}
 
     @SubscribeEvent
+    public static void hud(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        CornerHud.render(event.getGuiGraphics());
+    }
+
+    @SubscribeEvent
     public static void removeFog(ViewportEvent.RenderFog event) {
         if (!ClientState.isNoFogRuntimeEnabled()) return;
         event.setNearPlaneDistance(NoFogModule.START);
