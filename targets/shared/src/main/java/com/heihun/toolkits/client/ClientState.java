@@ -2,6 +2,7 @@ package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
 import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.config.core.MapSound;
 import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
@@ -14,6 +15,7 @@ public final class ClientState {
     private static volatile double originalGammaValue = 0.5D;
     private static volatile boolean nightVisionEnabled;
     private static volatile boolean mapSafeMode = true;
+    private static volatile String mapSound = MapSound.DEFAULT;
     private static volatile boolean outlineEnabled;
     private static volatile boolean outlineRgb;
     private static volatile int outlineColor = OutlineColor.DEFAULT;
@@ -32,6 +34,7 @@ public final class ClientState {
                 && GammaValues.isVanillaGamma(configuredOriginalGamma);
         nightVisionEnabled = ClientConfig.NIGHT_VISION_ENABLED.get();
         mapSafeMode = ClientConfig.MAP_SAFE_MODE.get();
+        mapSound = ClientConfig.MAP_SOUND.get();
         outlineColor = OutlineColor.parse(ClientConfig.OUTLINE_COLOR.get());
         outlineEnabled = ClientConfig.OUTLINE_ENABLED.get();
         outlineRgb = ClientConfig.OUTLINE_RGB.get();
@@ -76,6 +79,12 @@ public final class ClientState {
     }
 
     public static boolean isMapSafeMode() { return mapSafeMode; }
+    public static String getMapSound() { return mapSound; }
+    public static void applyMapSettings(boolean safeMode, String sound) {
+        if (!MapSound.valid(sound)) throw new IllegalArgumentException("无效的地图音效 ID");
+        mapSound = sound;
+        setMapSafeMode(safeMode);
+    }
 
     public static boolean isOutlineEnabled() { return outlineEnabled; }
     public static boolean isOutlineRgb() { return outlineRgb; }
@@ -199,6 +208,7 @@ public final class ClientState {
         ClientConfig.ORIGINAL_GAMMA_VALUE.set(originalGammaValue);
         ClientConfig.NIGHT_VISION_ENABLED.set(nightVisionEnabled);
         ClientConfig.MAP_SAFE_MODE.set(mapSafeMode);
+        ClientConfig.MAP_SOUND.set(mapSound);
         ClientConfig.OUTLINE_ENABLED.set(outlineEnabled);
         ClientConfig.OUTLINE_RGB.set(outlineRgb);
         ClientConfig.OUTLINE_COLOR.set(OutlineColor.format(outlineColor));

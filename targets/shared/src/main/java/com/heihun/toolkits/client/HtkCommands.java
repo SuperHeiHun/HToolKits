@@ -37,7 +37,7 @@ public final class HtkCommands {
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
         addCategory(root, "outline", "enabled", "color", "rgb");
-        addCategory(root, "map", "safemode");
+        addCategory(root, "map", "safemode", "sound");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity");
         addCategory(root, "tabtps", "tab", "bossbar", "actionbar", "source");
         root.then(Commands.literal("particles")
@@ -58,9 +58,10 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> categoryNode = Commands.literal(category);
         for (String key : keys) {
             com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> value =
-                    Commands.argument("value", "outline".equals(category) && "color".equals(key)
+                    Commands.argument("value", ("outline".equals(category) && "color".equals(key)) || "sound".equals(key)
                             ? StringArgumentType.greedyString() : StringArgumentType.word());
             if (HtkSettingsCommand.usesBooleanValue(category, key)) value.suggests(VALUES);
+            if ("sound".equals(key)) value.suggests((context, builder) -> SharedSuggestionProvider.suggest(XaeroMapClient.soundIds(), builder));
             categoryNode.then(Commands.literal(key).then(value.executes(context -> execute(context, category, key))));
         }
         root.then(categoryNode);
@@ -74,6 +75,11 @@ public final class HtkCommands {
     }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public boolean setMapSound(String id) {
+            if (!XaeroMapClient.hasSound(id)) return false;
+            ClientState.applyMapSettings(ClientState.isMapSafeMode(), id);
+            return true;
+        }
         @Override public void setOutlineColor(int argb) { ClientState.setOutline(true, argb); }
         @Override public void setBoolean(String category, String key, boolean value) {
             if ("tabtps".equals(category)) {

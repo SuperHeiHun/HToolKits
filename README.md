@@ -12,7 +12,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | 方块选中轮廓颜色 | ✅ | ✅ | ✅ | 默认保留原版。`/htk outline color FF0000` 启用红色，`/htk outline color 00FFFF80` 设为半透明青色。末两位为不透明度（`00` 全透明，`FF` 不透明）。`/htk outline enabled off` 恢复原版，`on` 重新使用已保存的颜色。现代版安装 YACL 后可在 F8 → 视觉设置中开启并选色。 |
 | Iris / Oculus 夜视兼容 | ➖ | 可选 Oculus | 可选 Iris | 对接支持 `nightVision` 的光影包；需要另外安装对应光影 Mod。 |
 | 方块轮廓动态 RGB | ✅ | ✅ | ✅ | `/htk outline rgb on` 自动开启轮廓并每 6 秒循环一圈，保留选定的不透明度。`/htk outline rgb off` 恢复固定颜色。直接指定 `color` 也会退出动态模式。 |
-| 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家看到的指定效果粒子；通过效果注册表 ID 动态发现，不移除效果本身。 |
+| 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家看到的指定效果粒子，不移除效果本身。现代版 YACL 的 F8 → 粒子按效果 ID 的命名空间分组，显示 Mod 名和效果数量，默认折叠。 |
 | FreeLook 自由视角 | ✅ | ✅ | ✅ | 默认 V 键切换独立镜头；玩家朝向、移动、交互和网络行为保持独立。 |
 | F8 配置入口 | 原生界面 | YACL / 原生界面 | YACL / 原生界面 | 现代版本安装 YACL 后使用图形配置，未安装时保留原生 FreeLook 配置页。 |
 | YACL 图形配置 | ➖ | 可选 YACL v3 | 可选 YACL v3 | F8 卡片首页提供视觉设置、TabTPS、FreeLook、AntiBoom 和模块与集成入口，底部可进入地图和粒子设置。视觉页的“亮度与夜视”和“方块轮廓”可独立折叠。在“方块轮廓”中同时开启自定义轮廓和动态 RGB 后保存。 |
@@ -21,6 +21,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | TabTPS 服务端实测 | ✅ | ✅ | ✅ | 双端安装后提供 TPS、MSPT、堆内存和 CPU 等实测数据。 |
 | Tab / BossBar / ActionBar 显示 | ✅ | ✅ | ✅ | 三种性能显示可分别开关，并标记客户端估算或服务端实测来源。 |
 | Xaero 大地图增强 | 可选 | 可选 | 可选 | 支持地图地形与路径点双击传送目标识别；需另外安装 Xaero World Map，不绕过服务器权限。 |
+| Xaero 传送不可用提示音 | ✅ | ✅ | ✅ | `/htk map sound minecraft:ui.button.click` 设置本地提示音，支持已注册的 Mod 音效和 Tab 补全。使用 `off` 静音、`default` 恢复默认。现代版安装 YACL 后可在 F8 → 地图中选择。 |
 | No Unicode 中文字体修复 | ✅ | ➖ | ➖ | 仅 Forge 1.12.2；中文保持正常回退，英文和数字不被强制使用 Unicode 字体，手动选项仍有效。 |
 | AntiBoom 爆炸保护 | ✅ | ✅ | ✅ | 服务端保护爆炸、装饰实体和 XYZ 区域；仅客户端安装对远程服务器无效。 |
 | AntiBoom 风弹保护 | ➖ | ➖ | ✅ | 仅 NeoForge 1.21.1 有风弹实体，旧版保留兼容配置但没有对应实体。 |

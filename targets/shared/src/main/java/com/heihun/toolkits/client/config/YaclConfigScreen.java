@@ -1,6 +1,9 @@
 package com.heihun.toolkits.client.config;
 
 import com.heihun.toolkits.client.ClientState;
+import com.heihun.toolkits.client.XaeroMapClient;
+import com.heihun.toolkits.config.core.MapSound;
+import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import com.heihun.toolkits.config.core.OutlineColor;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
 import java.awt.Color;
@@ -89,8 +92,16 @@ public final class YaclConfigScreen {
                                     .copy().withStyle(ChatFormatting.getByCode(value.code)))).build());
         }
         tabTps.group(appearance.build());
-        ConfigCategory map = ConfigCategory.createBuilder().name(text("map"))
-                .option(toggle("map.safemode", true, () -> draft.mapSafeMode, value -> draft.mapSafeMode = value)).build();
+        ConfigCategory.Builder map = ConfigCategory.createBuilder().name(text("map"))
+                .option(toggle("map.safemode", true, () -> draft.mapSafeMode, value -> draft.mapSafeMode = value));
+        if (page == ConfigHomeScreen.Page.MAP) {
+            var sounds = XaeroMapClient.soundIds();
+            draft.mapSound = sounds.contains(ClientState.getMapSound()) ? ClientState.getMapSound() : MapSound.DEFAULT;
+            map.option(Option.<String>createBuilder().name(text("map.sound")).description(description("map.sound"))
+                    .binding(MapSound.DEFAULT, () -> draft.mapSound, value -> draft.mapSound = value)
+                    .controller(option -> DropdownStringControllerBuilder.create(option).values(sounds)
+                            .allowEmptyValue(false).allowAnyValue(false)).build());
+        }
         FreeLookSettings.Draft freeLook = new FreeLookSettings.Draft(FreeLookClient.settings().values());
         ConfigCategory freeLookCategory = ConfigCategory.createBuilder().name(Component.literal("FreeLook"))
                 .option(toggle("freelook.enabled", true, () -> freeLook.enabled, value -> freeLook.enabled = value))
@@ -129,12 +140,20 @@ public final class YaclConfigScreen {
         ConfigCategory.Builder particleCategory = ConfigCategory.createBuilder().name(text("particles"))
                 .tooltip(text("particles.desc"))
                 .option(toggle("particles.enabled", true, () -> particles.enabled, value -> particles.enabled = value));
-        if (page == ConfigHomeScreen.Page.PARTICLES) for (String id : EffectRegistry.ids()) {
-            particleCategory.option(Option.<Boolean>createBuilder()
-                    .name(EffectRegistry.name(id).copy().append(" (" + id + ")"))
-                    .description(OptionDescription.of(Component.translatable("config.htoolkits.particles.effect.desc", id)))
-                    .binding(false, () -> particles.hidden(id), value -> particles.setHidden(id, value))
-                     .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build());
+        if (page == ConfigHomeScreen.Page.PARTICLES) {
+            for (var entry : ClientConfigDraft.groupEffects(EffectRegistry.ids()).entrySet()) {
+                String name = EffectRegistry.modName(entry.getKey());
+                OptionGroup.Builder group = OptionGroup.createBuilder().collapsed(true)
+                        .name(Component.literal(name + " (" + entry.getValue().size() + ")"));
+                for (String id : entry.getValue()) {
+                    group.option(Option.<Boolean>createBuilder()
+                            .name(EffectRegistry.name(id).copy().append(" (" + id + ")"))
+                            .description(OptionDescription.of(Component.translatable("config.htoolkits.particles.effect.desc", id)))
+                            .binding(false, () -> particles.hidden(id), value -> particles.setHidden(id, value))
+                            .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build());
+                }
+                particleCategory.group(group.build());
+            }
         }
         ConfigCategory.Builder modules = ConfigCategory.createBuilder().name(text("modules"))
                 .tooltip(text("modules.desc"));
@@ -155,7 +174,7 @@ public final class YaclConfigScreen {
         switch (page) {
             case VISUALS -> editor.category(visuals);
             case TPS -> editor.category(tabTps.build());
-            case MAP -> editor.category(map);
+            case MAP -> editor.category(map.build());
             case CAMERA -> editor.category(freeLookCategory);
             case PROTECTION -> editor.category(antiBoomCategory.build());
             case PARTICLES -> editor.category(particleCategory.build());
@@ -163,7 +182,8 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
-                case VISUALS, MAP, TPS -> {
+                case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
+                case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
                             values.gammaLock(), values.nightVision(), values.mapSafeMode(), values.outlineEnabled(),
                             values.outlineColor(), values.outlineRgb()), settings);

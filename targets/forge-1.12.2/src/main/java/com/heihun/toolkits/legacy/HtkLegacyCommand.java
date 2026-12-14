@@ -1,6 +1,9 @@
 package com.heihun.toolkits.legacy;
 
 import com.heihun.toolkits.config.HtkSettingsCommand;
+import com.heihun.toolkits.config.core.MapSound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
 import com.heihun.toolkits.freelook.FreeLookSettings;
 import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.legacy.particles.LegacyEffectParticles;
@@ -45,7 +48,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
             if ("nightvision".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
             if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color", "rgb");
-            if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode");
+            if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");
             if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity");
             if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
             if ("particles".equals(category)) {
@@ -53,6 +56,13 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
                 entries.add("enabled"); entries.add("list");
                 return getListOfStringsMatchingLastWord(args, entries.toArray(new String[0]));
             }
+        }
+        if (args.length == 3 && "map".equalsIgnoreCase(args[0]) && "sound".equalsIgnoreCase(args[1])) {
+            List<String> sounds = new java.util.ArrayList<>();
+            sounds.add(MapSound.DEFAULT);
+            sounds.add(MapSound.OFF);
+            for (ResourceLocation id : SoundEvent.REGISTRY.getKeys()) sounds.add(id.toString());
+            return getListOfStringsMatchingLastWord(args, sounds);
         }
         if (args.length == 3 && HtkSettingsCommand.usesBooleanValue(args[0], args[1]))
             return getListOfStringsMatchingLastWord(args, "on", "off");
@@ -64,6 +74,11 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
     private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public boolean setMapSound(String id) {
+            if (!MapSound.special(id) && !SoundEvent.REGISTRY.containsKey(new ResourceLocation(id))) return false;
+            LegacyState.setMapSound(id);
+            return true;
+        }
         @Override public void setOutlineColor(int argb) { LegacyState.setOutline(true, argb, false); }
         @Override public void setBoolean(String category, String key, boolean value) {
             if ("tabtps".equals(category)) {

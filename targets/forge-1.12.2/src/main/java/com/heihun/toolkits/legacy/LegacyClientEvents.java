@@ -1,5 +1,9 @@
 package com.heihun.toolkits.legacy;
 
+import com.heihun.toolkits.config.core.MapSound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
+
 import com.heihun.toolkits.compat.xaero.XaeroMapClicks;
 import com.heihun.toolkits.legacy.tabtps.LegacyTabTpsClient;
 import com.heihun.toolkits.legacy.tabtps.LegacyTpsClientCommand;
@@ -48,7 +52,11 @@ public final class LegacyClientEvents {
     private static void teleportUnavailable() {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.player != null && minecraft.world != null) {
-            minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.BLOCK_NOTE_BASS, 1.0F));
+            String id = LegacyState.getMapSound();
+            if (MapSound.OFF.equals(id)) return;
+            SoundEvent sound = MapSound.DEFAULT.equals(id) ? null : SoundEvent.REGISTRY.getObject(new ResourceLocation(id));
+            minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(
+                    sound == null ? SoundEvents.BLOCK_NOTE_BASS : sound, 1.0F));
         }
     }
 

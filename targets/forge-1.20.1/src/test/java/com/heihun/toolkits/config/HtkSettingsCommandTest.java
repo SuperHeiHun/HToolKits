@@ -9,6 +9,15 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void mapSoundRequiresARegisteredIdOrSpecialMode() {
+        FakeBackend backend = new FakeBackend();
+        for (String id : new String[]{"default", "off", "example:sound.click"})
+            assertTrue(HtkSettingsCommand.apply("map", "sound", id, backend).success);
+        for (String bad : new String[]{"no namespace", "example:", "other:missing"})
+            assertFalse(HtkSettingsCommand.apply("map", "sound", bad, backend).success);
+        assertEquals("example:sound.click", backend.values.get("map.sound"));
+    }
+
     @Test void rgbCyclesThroughPrimaryColorsWithoutChangingOpacity() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("outline", "rgb", "on", backend).success);
@@ -71,6 +80,11 @@ class HtkSettingsCommandTest {
     }
 
     private static final class FakeBackend implements HtkSettingsCommand.Backend {
+        @Override public boolean setMapSound(String id) {
+            if (id.equals("other:missing")) return false;
+            values.put("map.sound", id);
+            return true;
+        }
         private int color;
         @Override public void setOutlineColor(int argb) { color = argb; }
         private final Map<String, String> values = new HashMap<>();

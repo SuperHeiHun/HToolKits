@@ -12,6 +12,17 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void mapSoundPersistsAndInvalidInputDoesNotChangeSafeMode() {
+        assertEquals("default", ClientState.getMapSound());
+        ClientState.applyMapSettings(false, "minecraft:ui.button.click");
+        assertThrows(IllegalArgumentException.class, () -> ClientState.applyMapSettings(true, "bad id"));
+        assertFalse(ClientState.isMapSafeMode());
+        ClientState.loadConfig();
+        assertEquals("minecraft:ui.button.click", ClientState.getMapSound());
+        ClientState.applyMapSettings(true, "off");
+        assertEquals("off", config.get("map.sound"));
+    }
+
     @TempDir
     Path directory;
     private CommentedFileConfig config;

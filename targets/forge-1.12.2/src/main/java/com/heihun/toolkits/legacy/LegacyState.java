@@ -3,6 +3,7 @@ package com.heihun.toolkits.legacy;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.config.core.MapSound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -21,6 +22,7 @@ public final class LegacyState {
     private static double gammaValue = 10.0D;
     private static boolean nightVisionEnabled;
     private static boolean mapSafeMode = true;
+    private static String mapSound = MapSound.DEFAULT;
     private static boolean outlineEnabled;
     private static boolean outlineRgb;
     private static int outlineColor = OutlineColor.DEFAULT;
@@ -31,6 +33,8 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        String sound = config.getString("sound", "map", MapSound.DEFAULT, "传送不可用提示音：音效 ID、default 或 off");
+        mapSound = MapSound.valid(sound) ? sound : MapSound.DEFAULT;
         outlineRgb = config.getBoolean("blockOutlineRgb", CATEGORY, false, "方块轮廓动态 RGB");
         String color = config.getString("blockOutlineColor", CATEGORY, OutlineColor.format(OutlineColor.DEFAULT),
                 "方块选中轮廓：RRGGBB 或 RRGGBBAA");
@@ -72,6 +76,12 @@ public final class LegacyState {
     }
 
     public static boolean isMapSafeMode() { return mapSafeMode; }
+    public static String getMapSound() { return mapSound; }
+    public static void setMapSound(String id) {
+        config.get("map", "sound", MapSound.DEFAULT).set(id);
+        config.save();
+        mapSound = id;
+    }
 
     public static void drawBlockOutline(AxisAlignedBB box, float red, float green, float blue, float alpha) {
         if (useOutlineColor()) {

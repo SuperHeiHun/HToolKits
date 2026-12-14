@@ -14,6 +14,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.DoubleValue ORIGINAL_GAMMA_VALUE;
     public static final ModConfigSpec.BooleanValue NIGHT_VISION_ENABLED;
     public static final ModConfigSpec.BooleanValue MAP_SAFE_MODE;
+    public static final ModConfigSpec.ConfigValue<String> MAP_SOUND;
     public static final ModConfigSpec.BooleanValue OUTLINE_ENABLED;
     public static final ModConfigSpec.BooleanValue OUTLINE_RGB;
     public static final ModConfigSpec.ConfigValue<String> OUTLINE_COLOR;
@@ -44,6 +45,7 @@ public final class ClientConfig {
         builder.comment("Optional Xaero World Map double-click teleport settings.").push("map");
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")
                 .define("safemode", true);
+        MAP_SOUND = builder.define("sound", "default", com.heihun.toolkits.config.core.MapSound::valid);
         builder.pop();
         SPEC = builder.build();
     }

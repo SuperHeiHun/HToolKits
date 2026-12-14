@@ -14,6 +14,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientConfigDraftTest {
+    @Test void groupsSameNamedEffectsByNamespaceWithoutLosingIds() {
+        var groups = ClientConfigDraft.groupEffects(java.util.List.of("a:speed", "minecraft:speed", "a:slow"));
+        assertEquals(java.util.List.of("a:speed", "a:slow"), groups.get("a"));
+        assertEquals(java.util.List.of("minecraft:speed"), groups.get("minecraft"));
+    }
+
     @TempDir Path directory;
     private static final ClientConfigDraft.VisualSettings VISUALS = new ClientConfigDraft.VisualSettings(false, 10, true, true, false, true);
 

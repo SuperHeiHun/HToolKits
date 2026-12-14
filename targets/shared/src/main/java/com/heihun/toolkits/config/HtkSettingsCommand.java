@@ -2,6 +2,7 @@ package com.heihun.toolkits.config;
 
 import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.config.core.OutlineColor;
+import com.heihun.toolkits.config.core.MapSound;
 import java.util.Locale;
 
 /** Loader-independent parser for the public /htk configuration command. */
@@ -9,6 +10,7 @@ public final class HtkSettingsCommand {
     private HtkSettingsCommand() {}
 
     public interface Backend {
+        default boolean setMapSound(String id) { return false; }
         void setBoolean(String category, String key, boolean value);
         void setNumber(String category, String key, double value);
         default void setOutlineColor(int argb) { throw new IllegalArgumentException("方块轮廓不可用"); }
@@ -61,6 +63,11 @@ public final class HtkSettingsCommand {
             } catch (RuntimeException error) {
                 return Result.failure(error.getMessage());
             }
+        }
+        if ("map".equals(normalizedCategory) && "sound".equals(normalizedKey)) {
+            if (!MapSound.valid(value) || !backend.setMapSound(value))
+                return Result.failure("请使用已注册的音效 ID（例如 minecraft:ui.button.click）、default 或 off");
+            return Result.success("HTK map.sound = " + value);
         }
         if ("outline".equals(normalizedCategory) && "color".equals(normalizedKey)) {
             try {

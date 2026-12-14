@@ -2,6 +2,7 @@ package com.heihun.toolkits.client.particles;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -12,6 +13,10 @@ import java.util.stream.Collectors;
 /** The Holder is resolved to its registered effect; IDs are not particle types or colors. */
 public final class EffectRegistry {
     private EffectRegistry() {}
+    public static String modName(String namespace) {
+        return ModList.get().getModContainerById(namespace).map(mod -> mod.getModInfo().getDisplayName()).orElse(namespace);
+    }
+
     public static List<String> ids() {
         return BuiltInRegistries.MOB_EFFECT.keySet().stream().map(ResourceLocation::toString).sorted().collect(Collectors.toList());
     }

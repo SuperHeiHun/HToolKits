@@ -21,6 +21,16 @@ public final class ClientConfigDraft {
     public boolean gammaLock;
     public boolean nightVision;
     public boolean mapSafeMode;
+    public String mapSound = com.heihun.toolkits.config.core.MapSound.DEFAULT;
+
+    static Map<String, java.util.List<String>> groupEffects(java.util.List<String> ids) {
+        Map<String, java.util.List<String>> groups = new LinkedHashMap<>();
+        for (String id : ids) {
+            String namespace = id.substring(0, id.indexOf(':'));
+            groups.computeIfAbsent(namespace, key -> new java.util.ArrayList<>()).add(id);
+        }
+        return groups;
+    }
     public boolean outlineEnabled;
     public boolean outlineRgb;
     public int outlineColor;

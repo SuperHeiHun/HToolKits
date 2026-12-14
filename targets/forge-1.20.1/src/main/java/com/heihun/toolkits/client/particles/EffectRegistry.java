@@ -2,6 +2,7 @@ package com.heihun.toolkits.client.particles;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.fml.ModList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -12,6 +13,10 @@ import java.util.stream.Collectors;
 /** Look up the live effect registry, including entries supplied by mods. No fixed effect list. */
 public final class EffectRegistry {
     private EffectRegistry() {}
+    public static String modName(String namespace) {
+        return ModList.get().getModContainerById(namespace).map(mod -> mod.getModInfo().getDisplayName()).orElse(namespace);
+    }
+
     public static List<String> ids() {
         return BuiltInRegistries.MOB_EFFECT.keySet().stream().map(ResourceLocation::toString).sorted().collect(Collectors.toList());
     }
