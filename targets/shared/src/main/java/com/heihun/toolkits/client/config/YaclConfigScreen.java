@@ -48,7 +48,7 @@ public final class YaclConfigScreen {
         ClientConfigDraft draft = new ClientConfigDraft(new ClientConfigDraft.VisualSettings(ClientState.isGammaEnabled(),
                 ClientState.getGammaValue(), ClientState.isEnhancedGammaEnabled(), ClientState.isGammaLockEnabled(),
                 ClientState.isNightVisionEnabled(), ClientState.isMapSafeMode(), ClientState.isOutlineEnabled(),
-                ClientState.getOutlineColor(), ClientState.isOutlineRgb()), settings);
+                ClientState.getOutlineColor(), ClientState.isOutlineRgb(), ClientState.isNoFogEnabled()), settings);
         OptionGroup lighting = OptionGroup.createBuilder().name(text("lighting"))
                 .option(toggle("gamma.enabled", false, () -> draft.gammaEnabled, value -> draft.gammaEnabled = value))
                 .option(Option.<Double>createBuilder().name(text("gamma.value")).description(description("gamma.value"))
@@ -56,7 +56,8 @@ public final class YaclConfigScreen {
                         .controller(option -> DoubleFieldControllerBuilder.create(option).range(GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA)).build())
                 .option(toggle("gamma.enhanced", false, () -> draft.enhancedGamma, value -> draft.enhancedGamma = value))
                 .option(toggle("gamma.lock", false, () -> draft.gammaLock, value -> draft.gammaLock = value))
-                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value)).build();
+                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value))
+                .option(toggle("nofog", false, () -> draft.noFog, value -> draft.noFog = value)).build();
         OptionGroup outline = OptionGroup.createBuilder().name(text("modules.block.outline"))
                 .option(toggle("outline.enabled", false, () -> draft.outlineEnabled, value -> draft.outlineEnabled = value))
                 .option(toggle("outline.rgb", false, () -> draft.outlineRgb, value -> draft.outlineRgb = value))
@@ -186,7 +187,7 @@ public final class YaclConfigScreen {
                 case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
                             values.gammaLock(), values.nightVision(), values.mapSafeMode(), values.outlineEnabled(),
-                            values.outlineColor(), values.outlineRgb()), settings);
+                            values.outlineColor(), values.outlineRgb(), values.noFog()), settings);
                     if (page == ConfigHomeScreen.Page.TPS) TabTpsClient.settingsChanged();
                 }
                 case CAMERA -> FreeLookClient.configure(freeLook.validated());

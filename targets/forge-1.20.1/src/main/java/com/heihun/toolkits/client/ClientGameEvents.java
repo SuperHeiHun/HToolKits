@@ -9,6 +9,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import com.heihun.toolkits.module.NoFogModule;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = GammaMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
@@ -18,6 +20,14 @@ public final class ClientGameEvents {
     private static final EnhancedGammaController ENHANCED_GAMMA = new EnhancedGammaController();
 
     private ClientGameEvents() {}
+
+    @SubscribeEvent
+    public static void removeFog(ViewportEvent.RenderFog event) {
+        if (!ClientState.isNoFogRuntimeEnabled()) return;
+        event.setNearPlaneDistance(NoFogModule.START);
+        event.setFarPlaneDistance(NoFogModule.END);
+        event.setCanceled(true);
+    }
 
     @SubscribeEvent
     public static void registerCommands(RegisterClientCommandsEvent event) {

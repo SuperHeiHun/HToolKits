@@ -9,6 +9,15 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void noFogRejectsInvalidValuesWithoutChangingState() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("nofog", "enabled", "on", backend).success);
+        assertFalse(HtkSettingsCommand.apply("nofog", "enabled", "-1", backend).success);
+        assertEquals("true", backend.values.get("nofog.enabled"));
+        assertTrue(HtkSettingsCommand.apply("nofog", "enabled", "off", backend).success);
+        assertEquals("false", backend.values.get("nofog.enabled"));
+    }
+
     @Test void mapSoundRequiresARegisteredIdOrSpecialMode() {
         FakeBackend backend = new FakeBackend();
         for (String id : new String[]{"default", "off", "example:sound.click"})

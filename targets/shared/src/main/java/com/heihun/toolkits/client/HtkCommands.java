@@ -36,6 +36,7 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("htk");
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
+        addCategory(root, "nofog", "enabled");
         addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode", "sound");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity");
@@ -94,6 +95,8 @@ public final class HtkCommands {
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) ClientState.setOutlineRgb(value);
                 else ClientState.setOutlineEnabled(value);
+            } else if ("nofog".equals(category)) {
+                ClientState.setNoFogEnabled(value);
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {
                 ClientState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {

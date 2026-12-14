@@ -42,11 +42,11 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "map", "freelook", "tabtps", "particles", "outline");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
-            if ("nightvision".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
+            if ("nightvision".equals(category) || "nofog".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
             if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color", "rgb");
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");
             if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity");
@@ -90,6 +90,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             } else if ("outline".equals(category)) {
                 if ("rgb".equals(key)) LegacyState.setOutlineRgb(value);
                 else LegacyState.setOutlineEnabled(value);
+            } else if ("nofog".equals(category)) {
+                LegacyState.setNoFogEnabled(value);
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {
                 LegacyState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {

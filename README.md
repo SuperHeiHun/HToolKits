@@ -9,6 +9,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | Gamma 调整 | ✅ | ✅ | ✅ | 客户端亮度调整，范围 `[-500, 500]`；实际效果受渲染流程和光影包影响。 |
 | Gamma 修改配置模式 / 锁定 | ➖ | ✅ | ✅ | 运行时修改游戏 Gamma 选项并可定期恢复；旧命令名仍使用 `enhanced` / `lock`。 |
 | 纯视觉夜视 | ✅ | ✅ | ✅ | 只修改本地视觉，不添加真实药水、状态图标或粒子。 |
+| 去除迷雾 | ✅ | ✅ | ✅ | 默认关闭。`/htk nofog enabled on` 去除原版距离雾、下界雾和水下等环境雾，`/htk nofog enabled off` 恢复。现代版安装 YACL 后可在 F8 → 视觉设置 → 亮度与夜视中切换。不会增加区块加载距离，光影包自带的雾可能仍然可见。 |
 | 方块选中轮廓颜色 | ✅ | ✅ | ✅ | 默认保留原版。`/htk outline color FF0000` 启用红色，`/htk outline color 00FFFF80` 设为半透明青色。末两位为不透明度（`00` 全透明，`FF` 不透明）。`/htk outline enabled off` 恢复原版，`on` 重新使用已保存的颜色。现代版安装 YACL 后可在 F8 → 视觉设置中开启并选色。 |
 | Iris / Oculus 夜视兼容 | ➖ | 可选 Oculus | 可选 Iris | 对接支持 `nightVision` 的光影包；需要另外安装对应光影 Mod。 |
 | 方块轮廓动态 RGB | ✅ | ✅ | ✅ | `/htk outline rgb on` 自动开启轮廓并每 6 秒循环一圈，保留选定的不透明度。`/htk outline rgb off` 恢复固定颜色。直接指定 `color` 也会退出动态模式。 |

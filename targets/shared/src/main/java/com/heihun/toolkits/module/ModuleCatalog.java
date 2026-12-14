@@ -14,6 +14,8 @@ public final class ModuleCatalog {
                 ModuleSide.CLIENT, ModuleLifecycle.RUNTIME, ModuleFailurePolicy.ISOLATABLE));
         modules.add(ModuleDescriptor.of("htk:night_vision", "Night Vision", "Client visual night vision", "1.0.0",
                 ModuleSide.CLIENT, ModuleLifecycle.RUNTIME, ModuleFailurePolicy.ISOLATABLE));
+        modules.add(ModuleDescriptor.of(NoFogModule.ID, "No Fog", "Client fog removal", "1.0.0",
+                ModuleSide.CLIENT, ModuleLifecycle.RUNTIME, ModuleFailurePolicy.ISOLATABLE));
         modules.add(ModuleDescriptor.of(BlockOutlineModule.ID, "Block Outline", "Selected block outline color", "1.0.0",
                 ModuleSide.CLIENT, ModuleLifecycle.RUNTIME, ModuleFailurePolicy.ISOLATABLE));
         modules.add(ModuleDescriptor.of("htk:particle_control", "Particle Control", "Local effect particle filter", "1.0.0",

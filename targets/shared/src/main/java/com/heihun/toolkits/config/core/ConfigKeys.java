@@ -18,6 +18,7 @@ public final class ConfigKeys {
     public static final ConfigKey<Boolean> GAMMA_ENHANCED = ConfigKey.of("htk:gamma.enhanced", Boolean.class, false);
     public static final ConfigKey<Boolean> GAMMA_LOCK = ConfigKey.of("htk:gamma.lock", Boolean.class, false);
     public static final ConfigKey<Boolean> NIGHT_VISION = ConfigKey.of("htk:night_vision.enabled", Boolean.class, false);
+    public static final ConfigKey<Boolean> NO_FOG = ConfigKey.of("htk:no_fog.enabled", Boolean.class, false);
     public static final ConfigKey<Boolean> OUTLINE_ENABLED = ConfigKey.of("htk:block_outline.enabled", Boolean.class, false);
     public static final ConfigKey<Boolean> OUTLINE_RGB = ConfigKey.of("htk:block_outline.rgb", Boolean.class, false);
     public static final ConfigKey<Integer> OUTLINE_COLOR = ConfigKey.of("htk:block_outline.color", Integer.class, OutlineColor.DEFAULT);
@@ -38,14 +39,14 @@ public final class ConfigKeys {
 
     public static ConfigSchema visualSchema() {
         return ConfigSchema.builder().add(GAMMA_ENABLED).add(GAMMA_VALUE).add(GAMMA_ENHANCED).add(GAMMA_LOCK)
-                .add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
+                .add(NO_FOG).add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
                 .add(NIGHT_VISION).add(MAP_SAFE_MODE).add(FREELOOK_ENABLED).add(FREELOOK_DISTANCE)
                 .add(FREELOOK_SENSITIVITY).build();
     }
 
     public static ConfigSchema clientSchema() {
         return ConfigSchema.builder().add(GAMMA_ENABLED).add(GAMMA_VALUE).add(GAMMA_ENHANCED).add(GAMMA_LOCK)
-                .add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
+                .add(NO_FOG).add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
                 .add(NIGHT_VISION).add(MAP_SAFE_MODE).add(FREELOOK_ENABLED).add(FREELOOK_DISTANCE)
                 .add(FREELOOK_SENSITIVITY).add(TAB_TPS_TAB).add(TAB_TPS_BOSSBAR)
                 .add(TAB_TPS_ACTIONBAR).add(TAB_TPS_SOURCE).build();
@@ -53,7 +54,7 @@ public final class ConfigKeys {
 
     public static ConfigSchema editorSchema() {
         return ConfigSchema.builder().add(GAMMA_ENABLED).add(GAMMA_VALUE).add(GAMMA_ENHANCED).add(GAMMA_LOCK)
-                .add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
+                .add(NO_FOG).add(OUTLINE_ENABLED).add(OUTLINE_COLOR).add(OUTLINE_RGB)
                 .add(NIGHT_VISION).add(MAP_SAFE_MODE).add(TAB_TPS_TAB).add(TAB_TPS_BOSSBAR)
                 .add(TAB_TPS_ACTIONBAR).add(TAB_TPS_SOURCE).build();
     }

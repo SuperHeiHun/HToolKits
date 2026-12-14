@@ -7,6 +7,8 @@ import com.heihun.toolkits.client.tabtps.TabTpsCommands;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import com.heihun.toolkits.module.NoFogModule;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -18,6 +20,14 @@ public final class ClientGameEvents {
     private static final EnhancedGammaController ENHANCED_GAMMA = new EnhancedGammaController();
 
     private ClientGameEvents() {}
+
+    @SubscribeEvent
+    public static void removeFog(ViewportEvent.RenderFog event) {
+        if (!ClientState.isNoFogRuntimeEnabled()) return;
+        event.setNearPlaneDistance(NoFogModule.START);
+        event.setFarPlaneDistance(NoFogModule.END);
+        event.setCanceled(true);
+    }
 
     @SubscribeEvent
     public static void registerCommands(RegisterClientCommandsEvent event) {

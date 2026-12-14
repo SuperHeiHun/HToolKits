@@ -12,6 +12,19 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void fogRemovalPersistsIndependentlyOfNightVision() {
+        assertFalse(ClientState.isNoFogRuntimeEnabled());
+        ClientState.setNoFogEnabled(true);
+        ClientState.loadConfig();
+        assertTrue(ClientState.isNoFogRuntimeEnabled());
+        assertFalse(ClientState.isNightVisionEnabled());
+        ClientState.setNightVisionEnabled(true);
+        ClientState.setNoFogEnabled(false);
+        ClientState.loadConfig();
+        assertFalse(ClientState.isNoFogRuntimeEnabled());
+        assertTrue(ClientState.isNightVisionEnabled());
+    }
+
     @Test void mapSoundPersistsAndInvalidInputDoesNotChangeSafeMode() {
         assertEquals("default", ClientState.getMapSound());
         ClientState.applyMapSettings(false, "minecraft:ui.button.click");

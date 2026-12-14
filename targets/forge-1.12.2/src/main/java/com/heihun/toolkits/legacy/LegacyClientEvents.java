@@ -1,5 +1,8 @@
 package com.heihun.toolkits.legacy;
 
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
+
 import com.heihun.toolkits.config.core.MapSound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
@@ -58,6 +61,15 @@ public final class LegacyClientEvents {
             minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(
                     sound == null ? SoundEvents.BLOCK_NOTE_BASS : sound, 1.0F));
         }
+    }
+
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void removeFog(EntityViewRenderEvent.FogDensity event) {
+        if (!LegacyState.isNoFogRuntimeEnabled()) return;
+        // Forge 只覆盖密度；显式选择指数雾，防止沿用上一帧的线性雾距离。
+        GlStateManager.setFog(GlStateManager.FogMode.EXP);
+        event.setDensity(0F);
+        event.setCanceled(true);
     }
 
     @net.minecraftforge.fml.common.eventhandler.SubscribeEvent

@@ -71,7 +71,7 @@ class YaclWiringTest {
     @Test
     void visualDraftAppliesAllValuesWithoutCallingTheAutoEnableCommandSetter() throws Exception {
         MethodNode apply = read("client/ClientState").methods.stream()
-                .filter(method -> method.name.equals("applySettings") && method.desc.equals("(ZDZZZZZIZ)V"))
+                .filter(method -> method.name.equals("applySettings") && method.desc.equals("(ZDZZZZZIZZ)V"))
                 .findFirst().orElseThrow();
         java.util.Set<String> writes = new java.util.HashSet<>();
         int saves = 0;
@@ -83,7 +83,7 @@ class YaclWiringTest {
             }
         }
         assertEquals(java.util.Set.of("gammaEnabled", "gammaValue", "enhancedGammaEnabled", "gammaLockEnabled",
-                "nightVisionEnabled", "mapSafeMode", "outlineEnabled", "outlineColor", "outlineRgb"), writes);
+                "nightVisionEnabled", "mapSafeMode", "outlineEnabled", "outlineColor", "outlineRgb", "noFogEnabled"), writes);
         assertEquals(1, saves);
     }
 

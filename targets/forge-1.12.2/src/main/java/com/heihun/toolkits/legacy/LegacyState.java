@@ -21,6 +21,7 @@ public final class LegacyState {
     private static boolean gammaEnabled;
     private static double gammaValue = 10.0D;
     private static boolean nightVisionEnabled;
+    private static boolean noFogEnabled;
     private static boolean mapSafeMode = true;
     private static String mapSound = MapSound.DEFAULT;
     private static boolean outlineEnabled;
@@ -33,6 +34,7 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        noFogEnabled = config.getBoolean("noFogEnabled", CATEGORY, false, "移除客户端渲染迷雾");
         String sound = config.getString("sound", "map", MapSound.DEFAULT, "传送不可用提示音：音效 ID、default 或 off");
         mapSound = MapSound.valid(sound) ? sound : MapSound.DEFAULT;
         outlineRgb = config.getBoolean("blockOutlineRgb", CATEGORY, false, "方块轮廓动态 RGB");
@@ -65,6 +67,15 @@ public final class LegacyState {
 
     public static double getGammaValue() {
         return gammaValue;
+    }
+
+    public static boolean isNoFogRuntimeEnabled() {
+        return noFogEnabled && BuiltinModuleRuntime.isEnabled(com.heihun.toolkits.module.NoFogModule.ID);
+    }
+
+    public static void setNoFogEnabled(boolean enabled) {
+        noFogEnabled = enabled;
+        save();
     }
 
     public static boolean isNightVisionEnabled() {
@@ -203,6 +214,7 @@ public final class LegacyState {
         config.get(CATEGORY, "gammaEnabled", false).set(gammaEnabled);
         config.get(CATEGORY, "gammaValue", gammaValue).set(gammaValue);
         config.get(CATEGORY, "nightVisionEnabled", false).set(nightVisionEnabled);
+        config.get(CATEGORY, "noFogEnabled", false).set(noFogEnabled);
         config.get("map", "safemode", true).set(mapSafeMode);
         config.save();
     }

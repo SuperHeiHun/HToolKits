@@ -13,6 +13,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue ORIGINAL_GAMMA_CAPTURED;
     public static final ForgeConfigSpec.DoubleValue ORIGINAL_GAMMA_VALUE;
     public static final ForgeConfigSpec.BooleanValue NIGHT_VISION_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue NO_FOG_ENABLED;
     public static final ForgeConfigSpec.BooleanValue MAP_SAFE_MODE;
     public static final ForgeConfigSpec.ConfigValue<String> MAP_SOUND;
     public static final ForgeConfigSpec.BooleanValue OUTLINE_ENABLED;
@@ -37,6 +38,7 @@ public final class ClientConfig {
                 .defineInRange("originalGammaValue", 0.5D, 0.0D, 1.0D);
         NIGHT_VISION_ENABLED = builder.comment("Render permanent night vision without adding a potion effect.")
                 .define("nightVisionEnabled", false);
+        NO_FOG_ENABLED = builder.define("noFogEnabled", false);
         OUTLINE_ENABLED = builder.define("blockOutlineEnabled", false);
         OUTLINE_RGB = builder.define("blockOutlineRgb", false);
         OUTLINE_COLOR = builder.comment("方块选中轮廓：RRGGBB 或 RRGGBBAA")

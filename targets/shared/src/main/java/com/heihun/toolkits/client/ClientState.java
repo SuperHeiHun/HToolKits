@@ -14,6 +14,7 @@ public final class ClientState {
     private static volatile boolean originalGammaCaptured;
     private static volatile double originalGammaValue = 0.5D;
     private static volatile boolean nightVisionEnabled;
+    private static volatile boolean noFogEnabled;
     private static volatile boolean mapSafeMode = true;
     private static volatile String mapSound = MapSound.DEFAULT;
     private static volatile boolean outlineEnabled;
@@ -33,6 +34,7 @@ public final class ClientState {
         originalGammaCaptured = ClientConfig.ORIGINAL_GAMMA_CAPTURED.get()
                 && GammaValues.isVanillaGamma(configuredOriginalGamma);
         nightVisionEnabled = ClientConfig.NIGHT_VISION_ENABLED.get();
+        noFogEnabled = ClientConfig.NO_FOG_ENABLED.get();
         mapSafeMode = ClientConfig.MAP_SAFE_MODE.get();
         mapSound = ClientConfig.MAP_SOUND.get();
         outlineColor = OutlineColor.parse(ClientConfig.OUTLINE_COLOR.get());
@@ -67,6 +69,15 @@ public final class ClientState {
 
     public static double getOriginalGammaValue() {
         return originalGammaValue;
+    }
+
+    public static boolean isNoFogEnabled() { return noFogEnabled; }
+    public static boolean isNoFogRuntimeEnabled() {
+        return noFogEnabled && BuiltinModuleRuntime.isEnabled(com.heihun.toolkits.module.NoFogModule.ID);
+    }
+    public static void setNoFogEnabled(boolean enabled) {
+        noFogEnabled = enabled;
+        save();
     }
 
     public static boolean isNightVisionEnabled() {
@@ -119,7 +130,7 @@ public final class ClientState {
 
     /** Apply a configuration-screen draft once; editing the value must not implicitly enable gamma. */
     public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision, boolean safeMode) {
-        applySettings(enabled, value, enhanced, lock, nightVision, safeMode, outlineEnabled, outlineColor, outlineRgb);
+        applySettings(enabled, value, enhanced, lock, nightVision, safeMode, outlineEnabled, outlineColor, outlineRgb, noFogEnabled);
     }
 
     public static void setOutlineEnabled(boolean enabled) {
@@ -133,7 +144,7 @@ public final class ClientState {
     }
 
     public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision,
-                                     boolean safeMode, boolean customOutline, int color, boolean rgb) {
+                                     boolean safeMode, boolean customOutline, int color, boolean rgb, boolean noFog) {
         if (!GammaValues.isValid(value)) {
             throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
         }
@@ -142,6 +153,7 @@ public final class ClientState {
         enhancedGammaEnabled = enhanced;
         gammaLockEnabled = lock;
         nightVisionEnabled = nightVision;
+        noFogEnabled = noFog;
         mapSafeMode = safeMode;
         outlineColor = color;
         outlineEnabled = customOutline;
@@ -207,6 +219,7 @@ public final class ClientState {
         ClientConfig.ORIGINAL_GAMMA_CAPTURED.set(originalGammaCaptured);
         ClientConfig.ORIGINAL_GAMMA_VALUE.set(originalGammaValue);
         ClientConfig.NIGHT_VISION_ENABLED.set(nightVisionEnabled);
+        ClientConfig.NO_FOG_ENABLED.set(noFogEnabled);
         ClientConfig.MAP_SAFE_MODE.set(mapSafeMode);
         ClientConfig.MAP_SOUND.set(mapSound);
         ClientConfig.OUTLINE_ENABLED.set(outlineEnabled);
