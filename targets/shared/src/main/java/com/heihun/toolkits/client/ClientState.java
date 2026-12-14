@@ -1,12 +1,28 @@
 package com.heihun.toolkits.client;
 
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.config.core.TextFilters;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
 import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.module.BuiltinModuleRuntime;
 
 public final class ClientState {
+    private static volatile TextFilters filters = new TextFilters(java.util.Map.of());
+    public static TextFilters getFilters() { return filters; }
+
+    public static void saveFilters(java.util.Map<TextFilters.Channel, String> draft) {
+        var next = new TextFilters(draft);
+        var previous = filters.draft();
+        try {
+            next.draft().forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
+            ClientConfig.SPEC.save();
+            filters = next;
+        } catch (RuntimeException error) {
+            previous.forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
+            throw error;
+        }
+    }
     private static volatile boolean gammaEnabled;
     private static volatile double gammaValue = GammaValues.DEFAULT_GAMMA;
     private static volatile boolean enhancedGammaEnabled;
@@ -24,6 +40,9 @@ public final class ClientState {
     private ClientState() {}
 
     public static void loadConfig() {
+        var rules = new java.util.EnumMap<TextFilters.Channel, String>(TextFilters.Channel.class);
+        ClientConfig.FILTERS.forEach((channel, config) -> rules.put(channel, config.get()));
+        filters = new TextFilters(rules);
         gammaEnabled = ClientConfig.GAMMA_ENABLED.get();
         double configuredGamma = ClientConfig.GAMMA_VALUE.get();
         gammaValue = GammaValues.isValid(configuredGamma) ? configuredGamma : GammaValues.DEFAULT_GAMMA;

@@ -22,6 +22,8 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (basicClass != null && ("net.minecraft.client.gui.GuiIngame".equals(transformedName)
+                || "net.minecraft.client.gui.GuiNewChat".equals(transformedName))) return transformText(basicClass);
         if (basicClass != null && "net.minecraft.client.renderer.RenderGlobal".equals(transformedName)) {
             return transformOutline(basicClass);
         }
@@ -95,6 +97,47 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
             throw new IllegalStateException("Gamma 1.12.2 coremod could not locate EntityRenderer lightmap hooks: gamma="
                     + targets[0] + ", potion=" + targets[1] + ", nightVisionScale=" + targets[2]);
         }
+        return writer.toByteArray();
+    }
+
+    private static byte[] transformText(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        reader.accept(new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                MethodVisitor out = super.visitMethod(access, name, desc, signature, exceptions);
+                boolean title = ("displayTitle".equals(name) || "func_175178_a".equals(name))
+                        && "(Ljava/lang/String;Ljava/lang/String;III)V".equals(desc);
+                boolean overlay = ("setOverlayMessage".equals(name) || "func_110326_a".equals(name))
+                        && "(Ljava/lang/String;Z)V".equals(desc);
+                boolean chat = ("printChatMessageWithOptionalDeletion".equals(name) || "func_146234_a".equals(name))
+                        && "(Lnet/minecraft/util/text/ITextComponent;I)V".equals(desc);
+                if (!title && !overlay && !chat) return out;
+                return new MethodVisitor(Opcodes.ASM5, out) {
+                    @Override public void visitCode() {
+                        super.visitCode();
+                        if (title) {
+                            // 保留原版的 null 控制信号和标题计时，让未屏蔽的副标题仍可显示。
+                            for (int slot = 1; slot <= 2; slot++) {
+                                visitVarInsn(Opcodes.ALOAD, slot);
+                                visitMethodInsn(Opcodes.INVOKESTATIC, STATE, slot == 1 ? "filterTitle" : "filterSubtitle",
+                                        "(Ljava/lang/String;)Ljava/lang/String;", false);
+                                visitVarInsn(Opcodes.ASTORE, slot);
+                            }
+                        } else {
+                            visitVarInsn(Opcodes.ALOAD, 1);
+                            visitMethodInsn(Opcodes.INVOKESTATIC, STATE, chat ? "blockChat" : "blockOverlay",
+                                    chat ? "(Lnet/minecraft/util/text/ITextComponent;)Z" : "(Ljava/lang/String;)Z", false);
+                            org.objectweb.asm.Label show = new org.objectweb.asm.Label();
+                            visitJumpInsn(Opcodes.IFEQ, show);
+                            visitInsn(Opcodes.RETURN);
+                            visitLabel(show);
+                            visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                        }
+                    }
+                };
+            }
+        }, 0);
         return writer.toByteArray();
     }
 

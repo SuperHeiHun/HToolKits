@@ -3,6 +3,7 @@ package com.heihun.toolkits.client.config;
 import com.heihun.toolkits.client.ClientState;
 import com.heihun.toolkits.client.XaeroMapClient;
 import com.heihun.toolkits.config.core.MapSound;
+import com.heihun.toolkits.config.core.TextFilters.Channel;
 import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import com.heihun.toolkits.config.core.OutlineColor;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
@@ -106,6 +107,7 @@ public final class YaclConfigScreen {
         FreeLookSettings.Draft freeLook = new FreeLookSettings.Draft(FreeLookClient.settings().values());
         ConfigCategory freeLookCategory = ConfigCategory.createBuilder().name(Component.literal("FreeLook"))
                 .option(toggle("freelook.enabled", true, () -> freeLook.enabled, value -> freeLook.enabled = value))
+                .option(toggle("freelook.collision", false, () -> freeLook.collision, value -> freeLook.collision = value))
                 .option(Option.<Double>createBuilder().name(text("freelook.distance")).description(description("freelook.distance"))
                         .binding(4D, () -> freeLook.distance, value -> freeLook.distance = value)
                         .controller(option -> DoubleFieldControllerBuilder.create(option).range(FreeLookSettings.MIN_DISTANCE, FreeLookSettings.MAX_DISTANCE)).build())
@@ -172,7 +174,18 @@ public final class YaclConfigScreen {
                 .tooltip(text("extensions.desc"))
                 .option(statusOption("extensions.spi", () -> "EXPERIMENTAL")).build();
         var editor = YetAnotherConfigLib.createBuilder().title(page.label());
+        var filters = ClientState.getFilters().draft();
         switch (page) {
+            case MISC -> {
+                var group = OptionGroup.createBuilder().name(text("filters"));
+                for (Channel channel : Channel.values()) {
+                    group.option(Option.<String>createBuilder().name(text("filters." + channel.key()))
+                            .description(description("filters"))
+                            .binding("", () -> filters.get(channel), value -> filters.put(channel, value))
+                            .controller(StringControllerBuilder::create).build());
+                }
+                editor.category(ConfigCategory.createBuilder().name(page.label()).group(group.build()).build());
+            }
             case VISUALS -> editor.category(visuals);
             case TPS -> editor.category(tabTps.build());
             case MAP -> editor.category(map.build());
@@ -183,6 +196,7 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
+                case MISC -> ClientState.saveFilters(filters);
                 case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
                 case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),

@@ -75,7 +75,9 @@ public final class FreeLookContracts {
     public static void defaultsPersistAndRoundTrip(Path directory) throws Exception {
         Path file = directory.resolve("freelook.properties"); FreeLookSettings s = new FreeLookSettings(file); s.load();
         check(Files.isRegularFile(file)); check(s.values().enabled); near(4, s.values().distance); near(1, s.values().sensitivity);
-        s.apply(new FreeLookSettings.Values(false, 16, 5)); FreeLookSettings loaded = new FreeLookSettings(file); loaded.load();
+        check(!s.values().collision);
+        s.apply(new FreeLookSettings.Values(false, 16, 5, true)); FreeLookSettings loaded = new FreeLookSettings(file); loaded.load();
+        check(loaded.values().collision && new FreeLookSettings.Draft(loaded.values()).validated().collision);
         check(!loaded.values().enabled); near(16, loaded.values().distance); near(5, loaded.values().sensitivity);
     }
     public static void preservesUnknownProperties(Path directory) throws Exception {
@@ -87,7 +89,7 @@ public final class FreeLookContracts {
     public static void invalidReloadPreservesFileAndLiveValues(Path directory) throws Exception {
         Path file = directory.resolve("invalid.properties"); FreeLookSettings s = new FreeLookSettings(file); s.load();
         s.apply(new FreeLookSettings.Values(false, 8, 2));
-        for (String data : new String[]{"enabled=maybe", "cameraDistance=NaN", "sensitivity=Infinity", "cameraDistance=17", "sensitivity=0.01"}) {
+        for (String data : new String[]{"enabled=maybe", "collision=maybe", "cameraDistance=NaN", "sensitivity=Infinity", "cameraDistance=17", "sensitivity=0.01"}) {
             byte[] bad = data.getBytes(StandardCharsets.ISO_8859_1); Files.write(file, bad);
             rejects(IllegalArgumentException.class, s::load); check(java.util.Arrays.equals(bad, Files.readAllBytes(file)));
             check(!s.values().enabled); near(8, s.values().distance); near(2, s.values().sensitivity);

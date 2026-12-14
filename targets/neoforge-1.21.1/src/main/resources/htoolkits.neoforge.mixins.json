@@ -4,6 +4,8 @@
   "package": "com.heihun.toolkits.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "HudTextMixin",
+    "ChatTextMixin",
     "BlockOutlineMixin",
     "EffectParticlesMixin",
     "IrisNightVisionMixin",

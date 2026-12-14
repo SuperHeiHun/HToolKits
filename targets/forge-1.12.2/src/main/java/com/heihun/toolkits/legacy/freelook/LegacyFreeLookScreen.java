@@ -13,7 +13,8 @@ public final class LegacyFreeLookScreen extends GuiScreen {
     private final GuiScreen parent;
     private final FreeLookSettings.Draft draft = new FreeLookSettings.Draft(LegacyFreeLook.settings().values());
     private GuiTextField distance, sensitivity;
-    private GuiButton enabled;
+    private GuiButton enabled, collision;
+    private String collisionText() { return text("collision") + ": " + I18n.format(draft.collision ? "options.on" : "options.off"); }
     private String error = "";
     public LegacyFreeLookScreen(GuiScreen parent) { this.parent = parent; }
     private static String text(String key) { return I18n.format("config.htoolkits.freelook." + key); }
@@ -28,14 +29,17 @@ public final class LegacyFreeLookScreen extends GuiScreen {
         distance = new GuiTextField(0, fontRenderer, width / 2 + 20, height / 2 - 44, 100, 20);
         sensitivity = new GuiTextField(1, fontRenderer, width / 2 + 20, height / 2 - 12, 100, 20);
         distance.setText(distanceText); sensitivity.setText(sensitivityText);
-        addButton(new GuiButton(1, width / 2 - 120, height / 2 + 26, 240, 20, text("defaults")));
+        collision = addButton(new GuiButton(4, width / 2 - 120, height / 2 + 14, 240, 20, collisionText()));
+        addButton(new GuiButton(1, width / 2 - 120, height / 2 + 36, 240, 20, text("defaults")));
         addButton(new GuiButton(2, width / 2 - 120, height / 2 + 58, 116, 20, text("save")));
         addButton(new GuiButton(3, width / 2 + 4, height / 2 + 58, 116, 20, I18n.format("gui.cancel")));
     }
     @Override protected void actionPerformed(GuiButton button) {
         if (button.id == 0) { draft.enabled = !draft.enabled; enabled.displayString = enabledText(); }
+        else if (button.id == 4) { draft.collision = !draft.collision; collision.displayString = collisionText(); }
         else if (button.id == 1) {
             draft.reset(FreeLookSettings.DEFAULTS); enabled.displayString = enabledText();
+            collision.displayString = collisionText();
             distance.setText(Double.toString(draft.distance)); sensitivity.setText(Double.toString(draft.sensitivity));
         } else if (button.id == 2) {
             try {

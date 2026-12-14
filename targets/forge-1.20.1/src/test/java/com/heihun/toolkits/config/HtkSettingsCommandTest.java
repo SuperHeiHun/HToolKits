@@ -9,6 +9,17 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void filterCommandsAllowPhrasesAndChannelSpecificClear() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("filter", "actionbar", "hello world|公告", backend).success);
+        assertFalse(HtkSettingsCommand.apply("filter", "unknown", "abc", backend).success);
+        assertEquals("hello world|公告", backend.values.get("actionbar"));
+        assertTrue(HtkSettingsCommand.apply("filter", "actionbar", "clear", backend).success);
+        assertEquals("", backend.values.get("actionbar"));
+        assertTrue(HtkSettingsCommand.apply("freelook", "collision", "on", backend).success);
+        assertEquals("true", backend.values.get("freelook.collision"));
+    }
+
     @Test void noFogRejectsInvalidValuesWithoutChangingState() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("nofog", "enabled", "on", backend).success);
@@ -89,6 +100,9 @@ class HtkSettingsCommandTest {
     }
 
     private static final class FakeBackend implements HtkSettingsCommand.Backend {
+        @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
+            values.put(channel.key(), text);
+        }
         @Override public boolean setMapSound(String id) {
             if (id.equals("other:missing")) return false;
             values.put("map.sound", id);

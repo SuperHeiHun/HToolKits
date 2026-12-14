@@ -87,8 +87,7 @@ public final class LegacyFreeLook {
     public static float pitch(float vanilla) { return active() ? CAMERA.pitch() : vanilla; }
     public static float distance(float vanilla) { return active() ? (float) settings().values().distance : vanilla; }
     public static int perspective(int requested) { return active() ? 1 : requested; }
-    /** Match the original FreeLook's unclipped camera, while leaving vanilla tracing untouched when disabled. */
     public static Object cameraRayTrace(Object world, Object from, Object to) {
-        return active() ? null : ((World) world).rayTraceBlocks((Vec3d) from, (Vec3d) to);
+        return active() && !settings().values().collision ? null : ((World) world).rayTraceBlocks((Vec3d) from, (Vec3d) to);
     }
 }

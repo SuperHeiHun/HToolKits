@@ -6,6 +6,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class ClientConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final java.util.EnumMap<com.heihun.toolkits.config.core.TextFilters.Channel, ForgeConfigSpec.ConfigValue<String>> FILTERS =
+            new java.util.EnumMap<>(com.heihun.toolkits.config.core.TextFilters.Channel.class);
     public static final ForgeConfigSpec.BooleanValue GAMMA_ENABLED;
     public static final ForgeConfigSpec.DoubleValue GAMMA_VALUE;
     public static final ForgeConfigSpec.BooleanValue ENHANCED_GAMMA_ENABLED;
@@ -48,6 +50,10 @@ public final class ClientConfig {
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")
                 .define("safemode", true);
         MAP_SOUND = builder.define("sound", "default", com.heihun.toolkits.config.core.MapSound::valid);
+        builder.pop();
+        builder.push("filters");
+        for (var channel : com.heihun.toolkits.config.core.TextFilters.Channel.values())
+            FILTERS.put(channel, builder.define(channel.key(), ""));
         builder.pop();
         SPEC = builder.build();
     }

@@ -13,7 +13,7 @@ public final class FreeLookScreen extends Screen {
     private final Screen parent;
     private final FreeLookSettings.Draft draft = new FreeLookSettings.Draft(FreeLookClient.settings().values());
     private EditBox distance, sensitivity;
-    private Button enabled;
+    private Button enabled, collision;
     private Component error = Component.empty();
 
     public FreeLookScreen(Screen parent) { super(text("title")); this.parent = parent; }
@@ -30,13 +30,18 @@ public final class FreeLookScreen extends Screen {
         addRenderableWidget(distance); addRenderableWidget(sensitivity);
         distance.setResponder(value -> { try { draft.distance = Double.parseDouble(value); } catch (NumberFormatException ignored) { } });
         sensitivity.setResponder(value -> { try { draft.sensitivity = Double.parseDouble(value); } catch (NumberFormatException ignored) { } });
+        collision = addRenderableWidget(Button.builder(collisionText(), button -> {
+            draft.collision = !draft.collision; button.setMessage(collisionText());
+        }).bounds(width / 2 - 120, height / 2 + 14, 240, 20).build());
         addRenderableWidget(Button.builder(text("defaults"), button -> {
             draft.reset(FreeLookSettings.DEFAULTS); enabled.setMessage(enabledText());
+            collision.setMessage(collisionText());
             distance.setValue(Double.toString(draft.distance)); sensitivity.setValue(Double.toString(draft.sensitivity));
-        }).bounds(width / 2 - 120, height / 2 + 26, 240, 20).build());
+        }).bounds(width / 2 - 120, height / 2 + 36, 240, 20).build());
         addRenderableWidget(Button.builder(text("save"), button -> save()).bounds(width / 2 - 120, height / 2 + 58, 116, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose()).bounds(width / 2 + 4, height / 2 + 58, 116, 20).build());
     }
+    private Component collisionText() { return text("collision").copy().append(": ").append(Component.translatable(draft.collision ? "options.on" : "options.off")); }
     private Component enabledText() { return text("enabled").copy().append(": ").append(Component.translatable(draft.enabled ? "options.on" : "options.off")); }
     private void save() {
         try {

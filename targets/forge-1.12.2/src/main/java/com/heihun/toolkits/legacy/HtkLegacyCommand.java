@@ -35,21 +35,22 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             reply(sender, String.join(", ", LegacyEffectParticles.ids()));
             return;
         }
-        if (args.length != 3) { reply(sender, HtkSettingsCommand.usage()); return; }
-        HtkSettingsCommand.Result result = HtkSettingsCommand.apply(args[0], args[1], args[2], new Backend());
+        if (args.length < 3 || (args.length > 3 && !"filter".equalsIgnoreCase(args[0]))) { reply(sender, HtkSettingsCommand.usage()); return; }
+        HtkSettingsCommand.Result result = HtkSettingsCommand.apply(args[0], args[1], buildString(args, 2), new Backend());
         reply(sender, result.message);
     }
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
             if ("nightvision".equals(category) || "nofog".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
             if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color", "rgb");
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");
-            if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity");
+            if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity", "collision");
+            if ("filter".equals(category)) return getListOfStringsMatchingLastWord(args, "actionbar", "title", "subtitle", "chat");
             if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
             if ("particles".equals(category)) {
                 List<String> entries = new java.util.ArrayList<>(LegacyEffectParticles.ids());
@@ -74,6 +75,9 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
     private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
+            LegacyState.setFilter(channel, text);
+        }
         @Override public boolean setMapSound(String id) {
             if (!MapSound.special(id) && !SoundEvent.REGISTRY.containsKey(new ResourceLocation(id))) return false;
             LegacyState.setMapSound(id);
@@ -96,9 +100,11 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
                 LegacyState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {
                 LegacyState.setMapSafeMode(value);
-            } else if ("freelook".equals(category) && "enabled".equals(key)) {
-                FreeLookSettings.Values current = LegacyFreeLook.settings().values();
-                configure(new FreeLookSettings.Values(value, current.distance, current.sensitivity));
+            } else if ("freelook".equals(category)) {
+                FreeLookSettings.Draft draft = new FreeLookSettings.Draft(LegacyFreeLook.settings().values());
+                if ("collision".equals(key)) draft.collision = value;
+                else draft.enabled = value;
+                configure(draft.validated());
             } else if ("particles".equals(category) && "enabled".equals(key)) {
                 EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(LegacyEffectParticles.settings().values());
                 draft.enabled = value;
@@ -111,8 +117,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
                 LegacyState.setGamma(value);
             } else if ("freelook".equals(category)) {
                 FreeLookSettings.Values current = LegacyFreeLook.settings().values();
-                if ("distance".equals(key)) configure(new FreeLookSettings.Values(current.enabled, value, current.sensitivity));
-                else if ("sensitivity".equals(key)) configure(new FreeLookSettings.Values(current.enabled, current.distance, value));
+                if ("distance".equals(key)) configure(new FreeLookSettings.Values(current.enabled, value, current.sensitivity, current.collision));
+                else if ("sensitivity".equals(key)) configure(new FreeLookSettings.Values(current.enabled, current.distance, value, current.collision));
                 else throw new IllegalArgumentException("Unknown FreeLook setting");
             } else throw new IllegalArgumentException("Unknown numeric setting");
         }

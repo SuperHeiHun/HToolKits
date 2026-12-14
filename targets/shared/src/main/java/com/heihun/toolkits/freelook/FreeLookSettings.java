@@ -17,10 +17,11 @@ public final class FreeLookSettings {
     public static final double MIN_SENSITIVITY = ConfigKeys.MIN_FREELOOK_SENSITIVITY, MAX_SENSITIVITY = ConfigKeys.MAX_FREELOOK_SENSITIVITY;
     public static final Values DEFAULTS = new Values(true, ConfigKeys.DEFAULT_FREELOOK_DISTANCE, ConfigKeys.DEFAULT_FREELOOK_SENSITIVITY);
     private static final ConfigKey<Boolean> CONFIG_ENABLED = ConfigKeys.FREELOOK_ENABLED;
+    private static final ConfigKey<Boolean> COLLISION = ConfigKey.of("htk:freelook.collision", Boolean.class, false);
     private static final ConfigKey<Double> CONFIG_DISTANCE = ConfigKeys.FREELOOK_DISTANCE;
     private static final ConfigKey<Double> CONFIG_SENSITIVITY = ConfigKeys.FREELOOK_SENSITIVITY;
     private static final ConfigSchema CONFIG_SCHEMA = ConfigSchema.builder().add(CONFIG_ENABLED)
-            .add(CONFIG_DISTANCE).add(CONFIG_SENSITIVITY).build();
+            .add(CONFIG_DISTANCE).add(CONFIG_SENSITIVITY).add(COLLISION).build();
     private final Path file;
     private Properties properties = new Properties();
     private Values values = DEFAULTS;
@@ -36,9 +37,12 @@ public final class FreeLookSettings {
         String enabled = loaded.getProperty("enabled", "true").trim();
         if (!"true".equalsIgnoreCase(enabled) && !"false".equalsIgnoreCase(enabled))
             throw new IllegalArgumentException("FreeLook enabled must be true/false");
+        String collision = loaded.getProperty("collision", "false").trim();
+        if (!"true".equalsIgnoreCase(collision) && !"false".equalsIgnoreCase(collision))
+            throw new IllegalArgumentException("FreeLook collision must be true/false");
         Values next = new Values(Boolean.parseBoolean(enabled),
                 Double.parseDouble(loaded.getProperty("cameraDistance", "4").trim()),
-                Double.parseDouble(loaded.getProperty("sensitivity", "1").trim()));
+                Double.parseDouble(loaded.getProperty("sensitivity", "1").trim()), Boolean.parseBoolean(collision));
         properties = loaded; values = next;
     }
 
@@ -48,19 +52,21 @@ public final class FreeLookSettings {
             @Override public java.util.Map<String, ?> read() {
                 java.util.Map<String, Object> values = new java.util.LinkedHashMap<String, Object>();
                 values.put(CONFIG_ENABLED.id(), FreeLookSettings.this.values.enabled);
+                values.put(COLLISION.id(), FreeLookSettings.this.values.collision);
                 values.put(CONFIG_DISTANCE.id(), FreeLookSettings.this.values.distance);
                 values.put(CONFIG_SENSITIVITY.id(), FreeLookSettings.this.values.sensitivity);
                 return values;
             }
 
             @Override public void write(ConfigSnapshot snapshot) throws IOException {
-                applyStored(new Values(snapshot.get(CONFIG_ENABLED), snapshot.get(CONFIG_DISTANCE), snapshot.get(CONFIG_SENSITIVITY)));
+                applyStored(new Values(snapshot.get(CONFIG_ENABLED), snapshot.get(CONFIG_DISTANCE), snapshot.get(CONFIG_SENSITIVITY), snapshot.get(COLLISION)));
             }
         });
         try {
             manager.load();
             ConfigDraft draft = manager.draft();
             draft.set(CONFIG_ENABLED, next.enabled);
+            draft.set(COLLISION, next.collision);
             draft.set(CONFIG_DISTANCE, next.distance);
             draft.set(CONFIG_SENSITIVITY, next.sensitivity);
             manager.commit(draft);
@@ -76,6 +82,7 @@ public final class FreeLookSettings {
     private void applyStored(Values next) throws IOException {
         Properties saved = new Properties(); saved.putAll(properties);
         saved.setProperty("enabled", Boolean.toString(next.enabled));
+        saved.setProperty("collision", Boolean.toString(next.collision));
         saved.setProperty("cameraDistance", Double.toString(next.distance));
         saved.setProperty("sensitivity", Double.toString(next.sensitivity));
         Path absolute = file.toAbsolutePath();
@@ -91,8 +98,13 @@ public final class FreeLookSettings {
 
     public static final class Values {
         public final boolean enabled;
+        public final boolean collision;
         public final double distance, sensitivity;
         public Values(boolean enabled, double distance, double sensitivity) {
+            this(enabled, distance, sensitivity, false);
+        }
+        public Values(boolean enabled, double distance, double sensitivity, boolean collision) {
+            this.collision = collision;
             if (!Double.isFinite(distance) || distance < MIN_DISTANCE || distance > MAX_DISTANCE)
                 throw new IllegalArgumentException("FreeLook camera distance must be between 0.5 and 16");
             if (!Double.isFinite(sensitivity) || sensitivity < MIN_SENSITIVITY || sensitivity > MAX_SENSITIVITY)
@@ -103,9 +115,10 @@ public final class FreeLookSettings {
 
     public static final class Draft {
         public boolean enabled;
+        public boolean collision;
         public double distance, sensitivity;
         public Draft(Values values) { reset(values); }
-        public void reset(Values values) { enabled = values.enabled; distance = values.distance; sensitivity = values.sensitivity; }
-        public Values validated() { return new Values(enabled, distance, sensitivity); }
+        public void reset(Values values) { enabled = values.enabled; distance = values.distance; sensitivity = values.sensitivity; collision = values.collision; }
+        public Values validated() { return new Values(enabled, distance, sensitivity, collision); }
     }
 }

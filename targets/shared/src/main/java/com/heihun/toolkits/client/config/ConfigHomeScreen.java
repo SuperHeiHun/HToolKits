@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 final class ConfigHomeScreen extends Screen {
     enum Page {
         VISUALS("visuals"), TPS(null), CAMERA(null), PROTECTION(null), STATUS("home.status"),
-        MAP("home.map"), PARTICLES("home.particles");
+        MAP("home.map"), PARTICLES("home.particles"), MISC("home.misc");
 
         private final String key;
         Page(String key) { this.key = key; }
@@ -47,7 +47,8 @@ final class ConfigHomeScreen extends Screen {
         int small = Math.max(57, w / 8);
         tile(Page.MAP, margin, bottom, small, 20);
         tile(Page.PARTICLES, margin + small + gap, bottom, small, 20);
-        tile(null, margin + 2 * (small + gap), bottom, w - 2 * (small + gap), 20);
+        tile(Page.MISC, margin + 2 * (small + gap), bottom, small, 20);
+        tile(null, margin + 3 * (small + gap), bottom, w - 3 * (small + gap), 20);
     }
 
     private void tile(Page page, int x, int y, int w, int h) {
@@ -78,10 +79,10 @@ final class ConfigHomeScreen extends Screen {
             boolean hot = isHoveredOrFocused();
             g.fill(x, y, x + w, y + h, hot ? 0xCE000000 : 0x77000000);
             g.renderOutline(x, y, w, h, isFocused() ? 0xCCFFFFFF : 0x44BBBBBB);
-            int tint = page == Page.MAP ? 0xFFB323 : page == Page.PARTICLES ? 0x34EEFF : 0xFFFFFF;
+            int tint = page == Page.MAP ? 0xFFB323 : page == Page.PARTICLES ? 0x34EEFF : page == Page.MISC ? 0xCFACFF : 0xFFFFFF;
             int cx = x + w / 2, cy = y + h / 2;
             int labelWidth = font.width(getMessage());
-            if (page != null && page != Page.MAP && page != Page.PARTICLES) {
+            if (page != null && page != Page.MAP && page != Page.PARTICLES && page != Page.MISC) {
                 boolean horizontal = w > h * 2 && w >= labelWidth + 44;
                 int size = Math.min(30, horizontal ? h - 8 : h - 21);
                 if (size >= 12) {

@@ -13,6 +13,7 @@ message.htoolkits.freelook.on=FreeLook: ON
 message.htoolkits.freelook.off=FreeLook: OFF
 config.htoolkits.freelook.title=HToolKits - FreeLook
 config.htoolkits.freelook.enabled=Enable FreeLook
+config.htoolkits.freelook.collision=Camera collision
 config.htoolkits.freelook.distance=Camera distance
 config.htoolkits.freelook.sensitivity=Camera sensitivity
 config.htoolkits.freelook.defaults=Reset to defaults

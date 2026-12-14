@@ -39,7 +39,8 @@ public final class HtkCommands {
         addCategory(root, "nofog", "enabled");
         addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode", "sound");
-        addCategory(root, "freelook", "enabled", "distance", "sensitivity");
+        addCategory(root, "freelook", "enabled", "distance", "sensitivity", "collision");
+        addCategory(root, "filter", "actionbar", "title", "subtitle", "chat");
         addCategory(root, "tabtps", "tab", "bossbar", "actionbar", "source");
         root.then(Commands.literal("particles")
                 .then(Commands.literal("list").executes(context -> {
@@ -59,7 +60,7 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> categoryNode = Commands.literal(category);
         for (String key : keys) {
             com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> value =
-                    Commands.argument("value", ("outline".equals(category) && "color".equals(key)) || "sound".equals(key)
+                    Commands.argument("value", "filter".equals(category) || ("outline".equals(category) && "color".equals(key)) || "sound".equals(key)
                             ? StringArgumentType.greedyString() : StringArgumentType.word());
             if (HtkSettingsCommand.usesBooleanValue(category, key)) value.suggests(VALUES);
             if ("sound".equals(key)) value.suggests((context, builder) -> SharedSuggestionProvider.suggest(XaeroMapClient.soundIds(), builder));
@@ -76,6 +77,11 @@ public final class HtkCommands {
     }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
+        @Override public void setFilter(com.heihun.toolkits.config.core.TextFilters.Channel channel, String text) {
+            var draft = ClientState.getFilters().draft();
+            draft.put(channel, text);
+            ClientState.saveFilters(draft);
+        }
         @Override public boolean setMapSound(String id) {
             if (!XaeroMapClient.hasSound(id)) return false;
             ClientState.applyMapSettings(ClientState.isMapSafeMode(), id);
@@ -101,9 +107,11 @@ public final class HtkCommands {
                 ClientState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {
                 ClientState.setMapSafeMode(value);
-            } else if ("freelook".equals(category) && "enabled".equals(key)) {
-                FreeLookSettings.Values current = FreeLookClient.settings().values();
-                FreeLookClient.configure(new FreeLookSettings.Values(value, current.distance, current.sensitivity));
+            } else if ("freelook".equals(category)) {
+                FreeLookSettings.Draft draft = new FreeLookSettings.Draft(FreeLookClient.settings().values());
+                if ("collision".equals(key)) draft.collision = value;
+                else draft.enabled = value;
+                FreeLookClient.configure(draft.validated());
             } else if ("particles".equals(category) && "enabled".equals(key)) {
                 EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(EffectParticlesClient.settings().values());
                 draft.enabled = value;
@@ -116,8 +124,8 @@ public final class HtkCommands {
                 ClientState.setGamma(value);
             } else if ("freelook".equals(category)) {
                 FreeLookSettings.Values current = FreeLookClient.settings().values();
-                if ("distance".equals(key)) FreeLookClient.configure(new FreeLookSettings.Values(current.enabled, value, current.sensitivity));
-                else if ("sensitivity".equals(key)) FreeLookClient.configure(new FreeLookSettings.Values(current.enabled, current.distance, value));
+                if ("distance".equals(key)) FreeLookClient.configure(new FreeLookSettings.Values(current.enabled, value, current.sensitivity, current.collision));
+                else if ("sensitivity".equals(key)) FreeLookClient.configure(new FreeLookSettings.Values(current.enabled, current.distance, value, current.collision));
                 else throw new IllegalArgumentException("Unknown FreeLook setting");
             } else throw new IllegalArgumentException("Unknown numeric setting");
         }

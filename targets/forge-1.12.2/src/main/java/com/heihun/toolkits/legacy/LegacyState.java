@@ -4,6 +4,8 @@ import com.heihun.toolkits.module.BuiltinModuleRuntime;
 import com.heihun.toolkits.module.BlockOutlineModule;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
+import com.heihun.toolkits.config.core.TextFilters;
+import com.heihun.toolkits.config.core.TextFilters.Channel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -24,6 +26,7 @@ public final class LegacyState {
     private static boolean noFogEnabled;
     private static boolean mapSafeMode = true;
     private static String mapSound = MapSound.DEFAULT;
+    private static volatile TextFilters filters = new TextFilters(java.util.Collections.emptyMap());
     private static boolean outlineEnabled;
     private static boolean outlineRgb;
     private static int outlineColor = OutlineColor.DEFAULT;
@@ -34,6 +37,10 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        java.util.EnumMap<Channel, String> rules = new java.util.EnumMap<>(Channel.class);
+        for (Channel channel : Channel.values())
+            rules.put(channel, config.getString(channel.key(), "filters", "", "屏蔽包含指定文字的消息，多个关键词用 | 分隔"));
+        filters = new TextFilters(rules);
         noFogEnabled = config.getBoolean("noFogEnabled", CATEGORY, false, "移除客户端渲染迷雾");
         String sound = config.getString("sound", "map", MapSound.DEFAULT, "传送不可用提示音：音效 ID、default 或 off");
         mapSound = MapSound.valid(sound) ? sound : MapSound.DEFAULT;
@@ -84,6 +91,21 @@ public final class LegacyState {
 
     public static boolean isNightVisionRuntimeEnabled() {
         return nightVisionEnabled && BuiltinModuleRuntime.isEnabled("htk:night_vision");
+    }
+
+    public static void setFilter(Channel channel, String text) {
+        java.util.EnumMap<Channel, String> draft = filters.draft();
+        draft.put(channel, text);
+        config.get("filters", channel.key(), "").set(text);
+        config.save();
+        filters = new TextFilters(draft);
+    }
+
+    public static String filterTitle(String text) { return filters.blocks(Channel.TITLE, text) ? "" : text; }
+    public static String filterSubtitle(String text) { return filters.blocks(Channel.SUBTITLE, text) ? "" : text; }
+    public static boolean blockOverlay(String text) { return filters.blocks(Channel.ACTIONBAR, text); }
+    public static boolean blockChat(net.minecraft.util.text.ITextComponent text) {
+        return text != null && filters.blocks(Channel.CHAT, text.getUnformattedText());
     }
 
     public static boolean isMapSafeMode() { return mapSafeMode; }

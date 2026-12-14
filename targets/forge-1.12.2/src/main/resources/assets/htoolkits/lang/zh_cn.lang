@@ -13,6 +13,7 @@ message.htoolkits.freelook.on=自由视角：已开启
 message.htoolkits.freelook.off=自由视角：已关闭
 config.htoolkits.freelook.title=HToolKits - 自由视角
 config.htoolkits.freelook.enabled=启用自由视角
+config.htoolkits.freelook.collision=禁用摄像机穿墙
 config.htoolkits.freelook.distance=镜头距离
 config.htoolkits.freelook.sensitivity=镜头灵敏度
 config.htoolkits.freelook.defaults=恢复默认值

@@ -3,6 +3,7 @@ package com.heihun.toolkits.config;
 import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.config.core.OutlineColor;
 import com.heihun.toolkits.config.core.MapSound;
+import com.heihun.toolkits.config.core.TextFilters.Channel;
 import java.util.Locale;
 
 /** Loader-independent parser for the public /htk configuration command. */
@@ -10,6 +11,7 @@ public final class HtkSettingsCommand {
     private HtkSettingsCommand() {}
 
     public interface Backend {
+        default void setFilter(Channel channel, String text) { throw new IllegalArgumentException("文本屏蔽不可用"); }
         default boolean setMapSound(String id) { return false; }
         void setBoolean(String category, String key, boolean value);
         void setNumber(String category, String key, double value);
@@ -42,7 +44,7 @@ public final class HtkSettingsCommand {
                 || ("nofog".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("outline".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "rgb".equals(normalizedKey)))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
-                || ("freelook".equals(normalizedCategory) && "enabled".equals(normalizedKey));
+                || ("freelook".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "collision".equals(normalizedKey)));
     }
 
     public static Result apply(String category, String key, String value, Backend backend) {
@@ -64,6 +66,15 @@ public final class HtkSettingsCommand {
             } catch (RuntimeException error) {
                 return Result.failure(error.getMessage());
             }
+        }
+        if ("filter".equals(normalizedCategory)) {
+            try {
+                Channel channel = Channel.valueOf(normalizedKey.toUpperCase(Locale.ROOT));
+                String rules = value.trim();
+                if (rules.isEmpty()) return failure();
+                backend.setFilter(channel, "clear".equalsIgnoreCase(rules) ? "" : rules);
+                return Result.success("HTK filter." + channel.key() + " 已更新");
+            } catch (RuntimeException error) { return Result.failure("无法设置文本屏蔽：" + error.getMessage()); }
         }
         if ("map".equals(normalizedCategory) && "sound".equals(normalizedKey)) {
             if (!MapSound.valid(value) || !backend.setMapSound(value))
@@ -98,7 +109,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>";
+        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>";
     }
 
     private static boolean isNumber(String category, String key) {

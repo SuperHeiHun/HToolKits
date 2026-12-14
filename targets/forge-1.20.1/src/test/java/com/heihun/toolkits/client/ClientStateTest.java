@@ -2,6 +2,7 @@ package com.heihun.toolkits.client;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.heihun.toolkits.config.ClientConfig;
+import com.heihun.toolkits.config.core.TextFilters.Channel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,24 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void filtersAreIndependentAndMatchFormattedLiteralTextAfterReload() {
+        var draft = ClientState.getFilters().draft();
+        draft.put(Channel.TITLE, " | 欢迎回来 |[VIP]||");
+        draft.put(Channel.CHAT, "Daily bonus");
+        assertFalse(ClientState.getFilters().blocks(Channel.CHAT, "Daily bonus"));
+        ClientState.saveFilters(draft);
+        draft.clear();
+        ClientState.loadConfig();
+        var filters = ClientState.getFilters();
+        assertTrue(filters.blocks(Channel.TITLE, "§a欢迎§b回来！"));
+        assertTrue(filters.blocks(Channel.TITLE, "hello [vip]"));
+        assertFalse(filters.blocks(Channel.TITLE, "VIP"));
+        assertFalse(filters.blocks(Channel.TITLE, null));
+        assertFalse(filters.blocks(Channel.SUBTITLE, "欢迎回来"));
+        assertTrue(filters.blocks(Channel.CHAT, "DAILY BONUS!"));
+        assertFalse(filters.blocks(Channel.ACTIONBAR, "DAILY BONUS!"));
+    }
+
     @Test void fogRemovalPersistsIndependentlyOfNightVision() {
         assertFalse(ClientState.isNoFogRuntimeEnabled());
         ClientState.setNoFogEnabled(true);
