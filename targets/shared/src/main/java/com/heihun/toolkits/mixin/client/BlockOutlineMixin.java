@@ -5,20 +5,32 @@ import com.heihun.toolkits.config.core.OutlineColor;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(LevelRenderer.class)
 public abstract class BlockOutlineMixin {
-    // 仅替换选中方块的颜色，沿用原版形状、相机偏移和深度测试。
-    @ModifyArgs(method = "renderHitOutline", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderShape(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/shapes/VoxelShape;DDDFFFF)V"))
-    private void htk$outlineColor(Args args) {
-        if (!ClientState.useOutlineColor()) return;
-        int color = ClientState.getOutlineColor();
-        args.set(6, OutlineColor.red(color));
-        args.set(7, OutlineColor.green(color));
-        args.set(8, OutlineColor.blue(color));
-        args.set(9, OutlineColor.alpha(color));
+    // 分通道注入，避免部分整合包无法加载 ModifyArgs 动态生成的 Args 类。
+    private static final String HTK_RENDER_SHAPE = "Lnet/minecraft/client/renderer/LevelRenderer;renderShape("
+            + "Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;"
+            + "Lnet/minecraft/world/phys/shapes/VoxelShape;DDDFFFF)V";
+
+    @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 6)
+    private float htk$outlineRed(float original) {
+        return ClientState.useOutlineColor() ? OutlineColor.red(ClientState.getOutlineColor()) : original;
+    }
+
+    @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 7)
+    private float htk$outlineGreen(float original) {
+        return ClientState.useOutlineColor() ? OutlineColor.green(ClientState.getOutlineColor()) : original;
+    }
+
+    @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 8)
+    private float htk$outlineBlue(float original) {
+        return ClientState.useOutlineColor() ? OutlineColor.blue(ClientState.getOutlineColor()) : original;
+    }
+
+    @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 9)
+    private float htk$outlineAlpha(float original) {
+        return ClientState.useOutlineColor() ? OutlineColor.alpha(ClientState.getOutlineColor()) : original;
     }
 }
