@@ -1,6 +1,8 @@
 # 分阶段验证记录
 
-所有命令均在本地运行；版本保持 **1.0.2**。未启动 Minecraft、服务器、游戏 smoke 或真实 Attach，未 Push、创建标签或发布 Release。
+所有命令均在本地运行。未启动 Minecraft、服务器、游戏 smoke 或真实 Attach，未 Push、创建标签或发布 Release。
+
+**2.0.0**：三目标离线构建及产物检查通过，JUnit 142 / 250 / 118 项全部通过。已核对旧版 Mod 注解和现代版扩展运行时的版本。下方分阶段记录及对应哈希来自此前的 1.0.2 构建。
 
 每阶段构建：`./build.ps1 -Target all -Tasks @('--offline','build','--max-workers=1','-Dorg.gradle.jvmargs=-Xmx768m')`。产物门槛：`python .github/scripts/verify_artifacts.py`（JUnit XML、字节码、版本、元数据、许可证、禁止条目、output/build 一致性及 SHA-256）。
 

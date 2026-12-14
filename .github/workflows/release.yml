@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing Mod version prefixed with v (for example v1.0.2)'
+        description: '当前 Mod 版本号加 v 前缀（例如 v2.0.0）'
         required: true
         type: string
       draft:

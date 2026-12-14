@@ -2,7 +2,7 @@
 
 ## 功能列表及描述
 
-HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、地图增强和防爆工具集，当前维护 Forge 1.12.2、Forge 1.20.1 与 NeoForge 1.21.1 三个版本，统一版本号为 **1.0.2**。
+HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、地图增强和防爆工具集，当前维护 Forge 1.12.2、Forge 1.20.1 与 NeoForge 1.21.1 三个版本，统一版本号为 **2.0.0**。
 
 | 功能 | Forge 1.12.2 | Forge 1.20.1 | NeoForge 1.21.1 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -105,14 +105,14 @@ Windows PowerShell：
 
 ### Actions 发布 Release
 
-在 GitHub 仓库的 **Actions → Release → Run workflow** 中选择 `main`，填写当前版本对应的标签 `v1.0.2`。正式发布时将 `draft` 设为 `false`；需要先审阅资产时保持草稿，预发布版本可开启 `prerelease`。
+在 GitHub 仓库的 **Actions → Release → Run workflow** 中选择 `main`，填写当前版本对应的标签 `v2.0.0`。正式发布时将 `draft` 设为 `false`；需要先审阅资产时保持草稿，预发布版本可开启 `prerelease`。
 
 Release 工作流会依次验证标签和版本、确认标签及 Release 不会覆盖其他提交、调用三版本 Build 工作流、重新校验三个 JAR，然后发布：
 
 ```text
-HToolKits-forge-1.12.2-1.0.2.jar
-HToolKits-forge-1.20.1-1.0.2.jar
-HToolKits-neoforge-1.21.1-1.0.2.jar
+HToolKits-forge-1.12.2-2.0.0.jar
+HToolKits-forge-1.20.1-2.0.0.jar
+HToolKits-neoforge-1.21.1-2.0.0.jar
 ```
 
 Release 只会使用本次 Actions 运行产生并再次校验的资产，不读取本机 `output/`。AntiBoom 已取得作者直接授权；用户于 2026-12-13 确认 FreeLook 与 No Unicode 为其原创并持有相关权利。自动化构建通过不代表完成游戏内验收或取得所有第三方授权。

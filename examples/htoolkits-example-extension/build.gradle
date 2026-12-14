@@ -21,10 +21,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 repositories { mavenCentral() }
 
 // The example is intentionally independent from the three production Gradle projects.
-// Build it after producing output/HToolKits-forge-1.20.1-1.0.2.jar.
+// 先构建 output/HToolKits-forge-1.20.1-2.0.0.jar。
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
-    compileOnly files('../../output/HToolKits-forge-1.20.1-1.0.2.jar')
+    compileOnly files('../../output/HToolKits-forge-1.20.1-2.0.0.jar')
 }
 
 minecraft {

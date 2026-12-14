@@ -4,6 +4,6 @@ license="MIT"
 
 [[mods]]
 modId="htoolkitssmoke"
-version="1.0.2"
+version="2.0.0"
 displayName="HToolKits development smoke test"
 description="Development only. Tests Gamma at the title screen and closes the client."

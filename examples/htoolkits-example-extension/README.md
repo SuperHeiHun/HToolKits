@@ -13,5 +13,5 @@ HToolKits 在 common setup 阶段解析注册。HToolKits 不扫描或动态加�
 .\gradlew.bat -p examples/htoolkits-example-extension build --max-workers=1
 ```
 
-示例通过 `compileOnly` 依赖 `output/HToolKits-forge-1.20.1-1.0.2.jar`。首次构建需要联网解析 ForgeGradle 依赖；
+示例通过 `compileOnly` 依赖 `output/HToolKits-forge-1.20.1-2.0.0.jar`。首次构建需要联网解析 ForgeGradle 依赖；
 所需依赖已缓存后才适合使用 `--offline`。SPI 仍为实验性接口，不是稳定 SDK。

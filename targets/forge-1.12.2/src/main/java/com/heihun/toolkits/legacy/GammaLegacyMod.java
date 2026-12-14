@@ -11,7 +11,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.Map;
 
-@Mod(modid = GammaLegacyMod.MOD_ID, name = "HToolKits", version = "1.0.2", acceptableRemoteVersions = "*",
+@Mod(modid = GammaLegacyMod.MOD_ID, name = "HToolKits", version = "2.0.0", acceptableRemoteVersions = "*",
         dependencies = "after:xaeroworldmap")
 public final class GammaLegacyMod {
     public static final String MOD_ID = "htoolkits";

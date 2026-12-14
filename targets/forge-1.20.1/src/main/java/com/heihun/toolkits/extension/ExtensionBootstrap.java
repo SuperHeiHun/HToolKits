@@ -18,7 +18,7 @@ public final class ExtensionBootstrap {
     }
 
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        ExtensionRuntime.initialize("1.0.2", FMLEnvironment.dist == Dist.CLIENT ? ExtensionSide.CLIENT : ExtensionSide.SERVER, LOGGER);
+        ExtensionRuntime.initialize("2.0.0", FMLEnvironment.dist == Dist.CLIENT ? ExtensionSide.CLIENT : ExtensionSide.SERVER, LOGGER);
     }
 
     public static void onGameShuttingDown(GameShuttingDownEvent event) {

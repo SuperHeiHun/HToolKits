@@ -1,12 +1,12 @@
-## HToolKits 1.0.2
+## HToolKits 2.0.0
 
 按 Minecraft / 加载器版本选择对应的一份 JAR，放入 `mods`；不要混装三种版本。
 
 | Minecraft | 加载器 | 附件 |
 | --- | --- | --- |
-| 1.12.2 | Forge | `HToolKits-forge-1.12.2-1.0.2.jar` |
-| 1.20.1 | Forge | `HToolKits-forge-1.20.1-1.0.2.jar` |
-| 1.21.1 | NeoForge | `HToolKits-neoforge-1.21.1-1.0.2.jar` |
+| 1.12.2 | Forge | `HToolKits-forge-1.12.2-2.0.0.jar` |
+| 1.20.1 | Forge | `HToolKits-forge-1.20.1-2.0.0.jar` |
+| 1.21.1 | NeoForge | `HToolKits-neoforge-1.21.1-2.0.0.jar` |
 
 包括 Gamma 调整、纯视觉夜视、仅自己指定状态效果粒子隐藏、FreeLook、TabTPS、可选 Xaero 地图增强和 AntiBoom。现代版支持可选 YACL；1.12.2 另有 No Unicode 中文字体修复。功能支持范围、依赖与指令以本次标签内的 README 为准。
 
