@@ -37,6 +37,12 @@
 
 游戏内待验收：对准楼梯，分别用 `/htk outline color FF0000`、`/htk outline color 00FFFF80` 检查红色与半透明青色，确认轮廓贴合原形状。用 `/htk outline enabled off` 恢复原版，重启后用 `on` 检查颜色保留。现代版另检查 YACL 选色后取消和保存的效果。
 
+## 动态 RGB 与 YACL 卡片首页
+
+三目标离线构建通过，JUnit 142 / 250 / 118，失败、错误、跳过均为 0。已检查生产包中的动态颜色逻辑、现代版首页和双语资源。测试覆盖颜色周期、不透明度、命令解析、开关保留及草稿回滚。
+
+游戏内待验收：设置 `00FFFF80` 后执行 `/htk outline rgb on`，检查六秒循环与半透明效果；执行 `/htk outline rgb off` 检查恢复固定青色。现代版安装 YACL 后检查 F8 各卡片和底部按钮、视觉两组独立折叠、保存与取消、返回首页及不同 GUI 缩放下的布局。
+
 ## 待用户验收
 
 **WAITING_FOR_USER_ACCEPTANCE**：三版本游戏启动、所有原按键/命令/UI 保存取消、Gamma/夜视/粒子/FreeLook 真实视觉、Xaero 原生交互及权限、光影兼容、TabTPS 双端连接/过期、AntiBoom 保护与 No Unicode。静态接线和假 API 测试不替代这些项目。

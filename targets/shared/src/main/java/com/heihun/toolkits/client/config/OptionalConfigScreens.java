@@ -15,8 +15,12 @@ public final class OptionalConfigScreens {
     private OptionalConfigScreens() {}
 
     public static Screen create(Screen parent) {
+        return new ConfigHomeScreen(parent);
+    }
+
+    static Screen editor(Screen parent, ConfigHomeScreen.Page page) {
         try {
-            return YaclConfigScreen.create(parent);
+            return YaclConfigScreen.create(parent, page);
         } catch (LinkageError | RuntimeException error) {
             Logger.getLogger("HToolKits.YACL").log(Level.WARNING, "Could not open the optional YACL configuration screen", error);
             return new ErrorScreen(parent);

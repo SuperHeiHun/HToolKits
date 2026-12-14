@@ -8,6 +8,12 @@ public final class OutlineColor {
 
     private OutlineColor() {}
 
+    /** 六秒一圈，仅替换 RGB，保留选色器设置的不透明度。 */
+    public static int rainbow(int color, long millis) {
+        float hue = Math.floorMod(millis, 6000L) / 6000F;
+        return (color & 0xFF000000) | (java.awt.Color.HSBtoRGB(hue, 1F, 1F) & 0xFFFFFF);
+    }
+
     public static boolean valid(Object value) {
         return value instanceof String && ((String) value).matches("#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?");
     }

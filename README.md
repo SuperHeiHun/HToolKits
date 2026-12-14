@@ -11,10 +11,11 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | 纯视觉夜视 | ✅ | ✅ | ✅ | 只修改本地视觉，不添加真实药水、状态图标或粒子。 |
 | 方块选中轮廓颜色 | ✅ | ✅ | ✅ | 默认保留原版。`/htk outline color FF0000` 启用红色，`/htk outline color 00FFFF80` 设为半透明青色。末两位为不透明度（`00` 全透明，`FF` 不透明）。`/htk outline enabled off` 恢复原版，`on` 重新使用已保存的颜色。现代版安装 YACL 后可在 F8 → 视觉设置中开启并选色。 |
 | Iris / Oculus 夜视兼容 | ➖ | 可选 Oculus | 可选 Iris | 对接支持 `nightVision` 的光影包；需要另外安装对应光影 Mod。 |
+| 方块轮廓动态 RGB | ✅ | ✅ | ✅ | `/htk outline rgb on` 自动开启轮廓并每 6 秒循环一圈，保留选定的不透明度。`/htk outline rgb off` 恢复固定颜色。直接指定 `color` 也会退出动态模式。 |
 | 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家看到的指定效果粒子；通过效果注册表 ID 动态发现，不移除效果本身。 |
 | FreeLook 自由视角 | ✅ | ✅ | ✅ | 默认 V 键切换独立镜头；玩家朝向、移动、交互和网络行为保持独立。 |
 | F8 配置入口 | 原生界面 | YACL / 原生界面 | YACL / 原生界面 | 现代版本安装 YACL 后使用图形配置，未安装时保留原生 FreeLook 配置页。 |
-| YACL 图形配置 | ➖ | 可选 YACL v3 | 可选 YACL v3 | 配置 Gamma、夜视、TabTPS、Xaero、FreeLook、AntiBoom 和粒子隐藏。 |
+| YACL 图形配置 | ➖ | 可选 YACL v3 | 可选 YACL v3 | F8 卡片首页提供视觉设置、TabTPS、FreeLook、AntiBoom 和模块与集成入口，底部可进入地图和粒子设置。视觉页的“亮度与夜视”和“方块轮廓”可独立折叠。在“方块轮廓”中同时开启自定义轮廓和动态 RGB 后保存。 |
 | `/htk` 配置命令 | ✅ | ✅ | ✅ | 修改常用客户端设置、TabTPS、Gamma、夜视、地图和 FreeLook 参数；不要求 OP。 |
 | TabTPS 客户端估算 | ✅ | ✅ | ✅ | 仅客户端安装即可估算 TPS；无法取得服务端数据时显示相应的 `N/A`。 |
 | TabTPS 服务端实测 | ✅ | ✅ | ✅ | 双端安装后提供 TPS、MSPT、堆内存和 CPU 等实测数据。 |

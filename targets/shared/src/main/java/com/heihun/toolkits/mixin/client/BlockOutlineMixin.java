@@ -16,17 +16,17 @@ public abstract class BlockOutlineMixin {
 
     @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 6)
     private float htk$outlineRed(float original) {
-        return ClientState.useOutlineColor() ? OutlineColor.red(ClientState.getOutlineColor()) : original;
+        return ClientState.useOutlineColor() ? OutlineColor.red(ClientState.renderOutlineColor()) : original;
     }
 
     @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 7)
     private float htk$outlineGreen(float original) {
-        return ClientState.useOutlineColor() ? OutlineColor.green(ClientState.getOutlineColor()) : original;
+        return ClientState.useOutlineColor() ? OutlineColor.green(ClientState.renderOutlineColor()) : original;
     }
 
     @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 8)
     private float htk$outlineBlue(float original) {
-        return ClientState.useOutlineColor() ? OutlineColor.blue(ClientState.getOutlineColor()) : original;
+        return ClientState.useOutlineColor() ? OutlineColor.blue(ClientState.renderOutlineColor()) : original;
     }
 
     @ModifyArg(method = "renderHitOutline", at = @At(value = "INVOKE", target = HTK_RENDER_SHAPE), index = 9)

@@ -59,6 +59,7 @@ class ClientConfigDraftTest {
         draft.gammaValue = -500;
         draft.outlineEnabled = true;
         draft.outlineColor = 0x00123456;
+        draft.outlineRgb = true;
         draft.nightVision = true;
         draft.mapSafeMode = false;
         draft.setEnabled("tab.enabled", true);
@@ -70,7 +71,7 @@ class ClientConfigDraftTest {
             assertNull(saved.get());
             saved.set(values);
         }, settings);
-        assertEquals(new ClientConfigDraft.VisualSettings(false, -500, true, true, true, false, true, 0x00123456), saved.get());
+        assertEquals(new ClientConfigDraft.VisualSettings(false, -500, true, true, true, false, true, 0x00123456, true), saved.get());
         TpsSettings reloaded = new TpsSettings(file);
         assertTrue(reloaded.enabled(TpsSettings.Display.TAB));
         assertFalse(reloaded.sourceEnabled());
@@ -116,6 +117,7 @@ class ClientConfigDraftTest {
         draft.gammaEnabled = true;
         draft.outlineEnabled = true;
         draft.outlineColor = 0x80402010;
+        draft.outlineRgb = true;
         AtomicReference<ClientConfigDraft.VisualSettings> live = new AtomicReference<>(VISUALS);
         assertThrows(IllegalStateException.class, () -> draft.apply(live::set, settings));
         assertEquals(VISUALS, live.get());

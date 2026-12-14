@@ -30,6 +30,21 @@ class ClientStateTest {
     }
 
     @Test
+    void rgbEnablesOutlineAndPreservesStaticColorAcrossReloadAndToggle() {
+        ClientState.setOutline(false, 0x80665544);
+        ClientState.setOutlineRgb(true);
+        assertTrue(ClientState.isOutlineEnabled());
+        ClientState.setOutlineEnabled(false);
+        ClientState.loadConfig();
+        assertTrue(ClientState.isOutlineRgb());
+        assertFalse(ClientState.isOutlineEnabled());
+        ClientState.setOutlineEnabled(true);
+        assertEquals(128, ClientState.renderOutlineColor() >>> 24);
+        ClientState.setOutlineRgb(false);
+        assertEquals(0x80665544, ClientState.renderOutlineColor());
+    }
+
+    @Test
     void outlineDefaultsToVanillaAndRetainsColorWhenDisabled() {
         assertFalse(ClientState.useOutlineColor());
         ClientState.setOutline(true, 0x80123456);

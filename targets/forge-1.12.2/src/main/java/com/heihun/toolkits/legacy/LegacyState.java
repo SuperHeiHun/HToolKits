@@ -22,6 +22,7 @@ public final class LegacyState {
     private static boolean nightVisionEnabled;
     private static boolean mapSafeMode = true;
     private static boolean outlineEnabled;
+    private static boolean outlineRgb;
     private static int outlineColor = OutlineColor.DEFAULT;
 
     private LegacyState() {}
@@ -30,6 +31,7 @@ public final class LegacyState {
         File file = suggestedFile.toFile();
         config = new Configuration(file);
         config.load();
+        outlineRgb = config.getBoolean("blockOutlineRgb", CATEGORY, false, "方块轮廓动态 RGB");
         String color = config.getString("blockOutlineColor", CATEGORY, OutlineColor.format(OutlineColor.DEFAULT),
                 "方块选中轮廓：RRGGBB 或 RRGGBBAA");
         outlineColor = OutlineColor.valid(color) ? OutlineColor.parse(color) : OutlineColor.DEFAULT;
@@ -73,7 +75,7 @@ public final class LegacyState {
 
     public static void drawBlockOutline(AxisAlignedBB box, float red, float green, float blue, float alpha) {
         if (useOutlineColor()) {
-            int color = outlineColor;
+            int color = outlineRgb ? OutlineColor.rainbow(outlineColor, System.nanoTime() / 1000000L) : outlineColor;
             RenderGlobal.drawSelectionBoundingBox(box, OutlineColor.red(color), OutlineColor.green(color),
                     OutlineColor.blue(color), OutlineColor.alpha(color));
         } else {
@@ -86,7 +88,12 @@ public final class LegacyState {
         return outlineEnabled && BuiltinModuleRuntime.isEnabled(BlockOutlineModule.ID);
     }
 
-    public static void setOutline(boolean enabled, int color) {
+    public static void setOutlineEnabled(boolean enabled) { setOutline(enabled, outlineColor, outlineRgb); }
+    public static void setOutlineRgb(boolean rgb) { setOutline(rgb || outlineEnabled, outlineColor, rgb); }
+
+    public static void setOutline(boolean enabled, int color, boolean rgb) {
+        outlineRgb = rgb;
+        config.get(CATEGORY, "blockOutlineRgb", false).set(rgb);
         outlineEnabled = enabled;
         outlineColor = color;
         config.get(CATEGORY, "blockOutlineEnabled", false).set(enabled);

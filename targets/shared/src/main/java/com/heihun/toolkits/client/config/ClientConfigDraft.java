@@ -22,6 +22,7 @@ public final class ClientConfigDraft {
     public boolean nightVision;
     public boolean mapSafeMode;
     public boolean outlineEnabled;
+    public boolean outlineRgb;
     public int outlineColor;
     private final Properties tabTps;
     private final VisualSettings originalVisuals;
@@ -35,6 +36,7 @@ public final class ClientConfigDraft {
         nightVision = visuals.nightVision();
         mapSafeMode = visuals.mapSafeMode();
         outlineEnabled = visuals.outlineEnabled();
+        outlineRgb = visuals.outlineRgb();
         outlineColor = visuals.outlineColor();
         tabTps = settings.snapshot();
     }
@@ -80,6 +82,7 @@ public final class ClientConfigDraft {
                 values.put(ConfigKeys.NIGHT_VISION.id(), nightVision);
                 values.put(ConfigKeys.MAP_SAFE_MODE.id(), mapSafeMode);
                 values.put(ConfigKeys.OUTLINE_ENABLED.id(), outlineEnabled);
+                values.put(ConfigKeys.OUTLINE_RGB.id(), outlineRgb);
                 values.put(ConfigKeys.OUTLINE_COLOR.id(), outlineColor);
                 values.put(ConfigKeys.TAB_TPS_TAB.id(), enabled("tab.enabled"));
                 values.put(ConfigKeys.TAB_TPS_BOSSBAR.id(), enabled("bossbar.enabled"));
@@ -93,7 +96,7 @@ public final class ClientConfigDraft {
                         snapshot.get(ConfigKeys.GAMMA_VALUE), snapshot.get(ConfigKeys.GAMMA_ENHANCED),
                         snapshot.get(ConfigKeys.GAMMA_LOCK), snapshot.get(ConfigKeys.NIGHT_VISION),
                         snapshot.get(ConfigKeys.MAP_SAFE_MODE), snapshot.get(ConfigKeys.OUTLINE_ENABLED),
-                        snapshot.get(ConfigKeys.OUTLINE_COLOR));
+                        snapshot.get(ConfigKeys.OUTLINE_COLOR), snapshot.get(ConfigKeys.OUTLINE_RGB));
                 Properties savedTabTps = new Properties();
                 savedTabTps.putAll(tabTps);
                 savedTabTps.setProperty("tab.enabled", Boolean.toString(snapshot.get(ConfigKeys.TAB_TPS_TAB)));
@@ -130,6 +133,7 @@ public final class ClientConfigDraft {
             transaction.set(ConfigKeys.NIGHT_VISION, nightVision);
             transaction.set(ConfigKeys.MAP_SAFE_MODE, mapSafeMode);
             transaction.set(ConfigKeys.OUTLINE_ENABLED, outlineEnabled);
+            transaction.set(ConfigKeys.OUTLINE_RGB, outlineRgb);
             transaction.set(ConfigKeys.OUTLINE_COLOR, outlineColor);
             transaction.set(ConfigKeys.TAB_TPS_TAB, enabled("tab.enabled"));
             transaction.set(ConfigKeys.TAB_TPS_BOSSBAR, enabled("bossbar.enabled"));
@@ -144,11 +148,11 @@ public final class ClientConfigDraft {
     }
 
     public record VisualSettings(boolean gammaEnabled, double gammaValue, boolean enhancedGamma, boolean gammaLock,
-                                 boolean nightVision, boolean mapSafeMode, boolean outlineEnabled, int outlineColor) {
+                                 boolean nightVision, boolean mapSafeMode, boolean outlineEnabled, int outlineColor, boolean outlineRgb) {
         public VisualSettings(boolean gammaEnabled, double gammaValue, boolean enhancedGamma, boolean gammaLock,
                               boolean nightVision, boolean mapSafeMode) {
             this(gammaEnabled, gammaValue, enhancedGamma, gammaLock, nightVision, mapSafeMode, false,
-                    com.heihun.toolkits.config.core.OutlineColor.DEFAULT);
+                    com.heihun.toolkits.config.core.OutlineColor.DEFAULT, false);
         }
     }
     public enum BossFill { MSPT, TPS, REVERSE_MSPT, REVERSE_TPS }

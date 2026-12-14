@@ -40,25 +40,28 @@ import java.util.function.Supplier;
 public final class YaclConfigScreen {
     private YaclConfigScreen() {}
 
-    public static Screen create(Screen parent) {
+    static Screen create(Screen parent, ConfigHomeScreen.Page page) {
         TpsSettings settings = TabTpsClient.settings();
         ClientConfigDraft draft = new ClientConfigDraft(new ClientConfigDraft.VisualSettings(ClientState.isGammaEnabled(),
                 ClientState.getGammaValue(), ClientState.isEnhancedGammaEnabled(), ClientState.isGammaLockEnabled(),
                 ClientState.isNightVisionEnabled(), ClientState.isMapSafeMode(), ClientState.isOutlineEnabled(),
-                ClientState.getOutlineColor()), settings);
-        ConfigCategory visuals = ConfigCategory.createBuilder().name(text("visuals"))
+                ClientState.getOutlineColor(), ClientState.isOutlineRgb()), settings);
+        OptionGroup lighting = OptionGroup.createBuilder().name(text("lighting"))
                 .option(toggle("gamma.enabled", false, () -> draft.gammaEnabled, value -> draft.gammaEnabled = value))
                 .option(Option.<Double>createBuilder().name(text("gamma.value")).description(description("gamma.value"))
                         .binding(GammaValues.DEFAULT_GAMMA, () -> draft.gammaValue, value -> draft.gammaValue = value)
                         .controller(option -> DoubleFieldControllerBuilder.create(option).range(GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA)).build())
                 .option(toggle("gamma.enhanced", false, () -> draft.enhancedGamma, value -> draft.enhancedGamma = value))
                 .option(toggle("gamma.lock", false, () -> draft.gammaLock, value -> draft.gammaLock = value))
-                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value))
+                .option(toggle("nightvision", false, () -> draft.nightVision, value -> draft.nightVision = value)).build();
+        OptionGroup outline = OptionGroup.createBuilder().name(text("modules.block.outline"))
                 .option(toggle("outline.enabled", false, () -> draft.outlineEnabled, value -> draft.outlineEnabled = value))
+                .option(toggle("outline.rgb", false, () -> draft.outlineRgb, value -> draft.outlineRgb = value))
                 .option(Option.<Color>createBuilder().name(text("outline.color")).description(description("outline.color"))
                         .binding(new Color(OutlineColor.DEFAULT, true), () -> new Color(draft.outlineColor, true),
                                 value -> draft.outlineColor = value.getRGB())
                         .controller(option -> ColorControllerBuilder.create(option).allowAlpha(true)).build()).build();
+        ConfigCategory visuals = ConfigCategory.createBuilder().name(text("visuals")).group(lighting).group(outline).build();
         ConfigCategory.Builder tabTps = ConfigCategory.createBuilder().name(Component.literal("TabTPS"))
                 .tooltip(text("tabtps.desc"))
                 .option(toggle("source.enabled", true, () -> draft.enabled("source.enabled"), value -> draft.setEnabled("source.enabled", value)));
@@ -126,7 +129,7 @@ public final class YaclConfigScreen {
         ConfigCategory.Builder particleCategory = ConfigCategory.createBuilder().name(text("particles"))
                 .tooltip(text("particles.desc"))
                 .option(toggle("particles.enabled", true, () -> particles.enabled, value -> particles.enabled = value));
-        for (String id : EffectRegistry.ids()) {
+        if (page == ConfigHomeScreen.Page.PARTICLES) for (String id : EffectRegistry.ids()) {
             particleCategory.option(Option.<Boolean>createBuilder()
                     .name(EffectRegistry.name(id).copy().append(" (" + id + ")"))
                     .description(OptionDescription.of(Component.translatable("config.htoolkits.particles.effect.desc", id)))
@@ -148,20 +151,30 @@ public final class YaclConfigScreen {
         ConfigCategory extensions = ConfigCategory.createBuilder().name(text("extensions"))
                 .tooltip(text("extensions.desc"))
                 .option(statusOption("extensions.spi", () -> "EXPERIMENTAL")).build();
-        return YetAnotherConfigLib.createBuilder().title(Component.literal("HToolKits"))
-                .category(visuals).category(tabTps.build()).category(map).category(freeLookCategory).category(antiBoomCategory.build())
-                .category(particleCategory.build()).category(modules.build()).category(integrations.build()).category(extensions)
-                .save(() -> {
-                    FreeLookSettings.Values validatedFreeLook = freeLook.validated();
-                    EffectParticleSettings.Values validatedParticles = particles.validated();
+        var editor = YetAnotherConfigLib.createBuilder().title(page.label());
+        switch (page) {
+            case VISUALS -> editor.category(visuals);
+            case TPS -> editor.category(tabTps.build());
+            case MAP -> editor.category(map);
+            case CAMERA -> editor.category(freeLookCategory);
+            case PROTECTION -> editor.category(antiBoomCategory.build());
+            case PARTICLES -> editor.category(particleCategory.build());
+            case STATUS -> editor.category(modules.build()).category(integrations.build()).category(extensions);
+        }
+        return editor.save(() -> {
+            switch (page) {
+                case VISUALS, MAP, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
                             values.gammaLock(), values.nightVision(), values.mapSafeMode(), values.outlineEnabled(),
-                            values.outlineColor()), settings);
-                    FreeLookClient.configure(validatedFreeLook);
-                    TabTpsClient.settingsChanged();
-                    antiBoom.apply();
-                    EffectParticlesClient.configure(validatedParticles);
-                }).build().generateScreen(parent);
+                            values.outlineColor(), values.outlineRgb()), settings);
+                    if (page == ConfigHomeScreen.Page.TPS) TabTpsClient.settingsChanged();
+                }
+                case CAMERA -> FreeLookClient.configure(freeLook.validated());
+                case PROTECTION -> antiBoom.apply();
+                case PARTICLES -> EffectParticlesClient.configure(particles.validated());
+                case STATUS -> { }
+            }
+        }).build().generateScreen(parent);
     }
 
     private static Option<Boolean> toggle(String key, boolean defaultValue, Supplier<Boolean> getter, Consumer<Boolean> setter) {

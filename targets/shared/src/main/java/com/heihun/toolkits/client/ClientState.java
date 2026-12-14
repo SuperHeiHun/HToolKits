@@ -15,6 +15,7 @@ public final class ClientState {
     private static volatile boolean nightVisionEnabled;
     private static volatile boolean mapSafeMode = true;
     private static volatile boolean outlineEnabled;
+    private static volatile boolean outlineRgb;
     private static volatile int outlineColor = OutlineColor.DEFAULT;
 
     private ClientState() {}
@@ -33,6 +34,7 @@ public final class ClientState {
         mapSafeMode = ClientConfig.MAP_SAFE_MODE.get();
         outlineColor = OutlineColor.parse(ClientConfig.OUTLINE_COLOR.get());
         outlineEnabled = ClientConfig.OUTLINE_ENABLED.get();
+        outlineRgb = ClientConfig.OUTLINE_RGB.get();
     }
 
     public static boolean isGammaEnabled() {
@@ -76,12 +78,17 @@ public final class ClientState {
     public static boolean isMapSafeMode() { return mapSafeMode; }
 
     public static boolean isOutlineEnabled() { return outlineEnabled; }
+    public static boolean isOutlineRgb() { return outlineRgb; }
+    public static int renderOutlineColor() {
+        return outlineRgb ? OutlineColor.rainbow(outlineColor, System.nanoTime() / 1000000L) : outlineColor;
+    }
     public static int getOutlineColor() { return outlineColor; }
     public static boolean useOutlineColor() {
         return outlineEnabled && BuiltinModuleRuntime.isEnabled(BlockOutlineModule.ID);
     }
 
     public static void setOutline(boolean enabled, int color) {
+        outlineRgb = false;
         outlineColor = color;
         outlineEnabled = enabled;
         save();
@@ -103,11 +110,21 @@ public final class ClientState {
 
     /** Apply a configuration-screen draft once; editing the value must not implicitly enable gamma. */
     public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision, boolean safeMode) {
-        applySettings(enabled, value, enhanced, lock, nightVision, safeMode, outlineEnabled, outlineColor);
+        applySettings(enabled, value, enhanced, lock, nightVision, safeMode, outlineEnabled, outlineColor, outlineRgb);
+    }
+
+    public static void setOutlineEnabled(boolean enabled) {
+        outlineEnabled = enabled;
+        save();
+    }
+
+    public static void setOutlineRgb(boolean rgb) {
+        outlineRgb = rgb;
+        setOutlineEnabled(rgb || outlineEnabled);
     }
 
     public static void applySettings(boolean enabled, double value, boolean enhanced, boolean lock, boolean nightVision,
-                                     boolean safeMode, boolean customOutline, int color) {
+                                     boolean safeMode, boolean customOutline, int color, boolean rgb) {
         if (!GammaValues.isValid(value)) {
             throw new IllegalArgumentException("Gamma must be finite and between -500 and 500.");
         }
@@ -119,6 +136,7 @@ public final class ClientState {
         mapSafeMode = safeMode;
         outlineColor = color;
         outlineEnabled = customOutline;
+        outlineRgb = rgb;
         save();
     }
 
@@ -182,6 +200,7 @@ public final class ClientState {
         ClientConfig.NIGHT_VISION_ENABLED.set(nightVisionEnabled);
         ClientConfig.MAP_SAFE_MODE.set(mapSafeMode);
         ClientConfig.OUTLINE_ENABLED.set(outlineEnabled);
+        ClientConfig.OUTLINE_RGB.set(outlineRgb);
         ClientConfig.OUTLINE_COLOR.set(OutlineColor.format(outlineColor));
         ClientConfig.SPEC.save();
     }

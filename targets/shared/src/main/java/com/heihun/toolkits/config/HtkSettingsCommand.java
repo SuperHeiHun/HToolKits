@@ -37,7 +37,7 @@ public final class HtkSettingsCommand {
             return "enabled".equals(normalizedKey) || "enhanced".equals(normalizedKey) || "lock".equals(normalizedKey);
         }
         return ("nightvision".equals(normalizedCategory) && "enabled".equals(normalizedKey))
-                || ("outline".equals(normalizedCategory) && "enabled".equals(normalizedKey))
+                || ("outline".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "rgb".equals(normalizedKey)))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
                 || ("freelook".equals(normalizedCategory) && "enabled".equals(normalizedKey));
     }
@@ -90,7 +90,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>";
+        return "/htk <gamma|nightvision|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>";
     }
 
     private static boolean isNumber(String category, String key) {

@@ -9,6 +9,17 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void rgbCyclesThroughPrimaryColorsWithoutChangingOpacity() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("outline", "rgb", "on", backend).success);
+        assertFalse(HtkSettingsCommand.apply("outline", "rgb", "invalid", backend).success);
+        assertEquals("true", backend.values.get("outline.rgb"));
+        assertEquals(0x80FF0000, OutlineColor.rainbow(0x80123456, 0));
+        assertEquals(0x8000FF00, OutlineColor.rainbow(0x80123456, 2000));
+        assertEquals(0x800000FF, OutlineColor.rainbow(0x80123456, 4000));
+        assertEquals(0x80FF0000, OutlineColor.rainbow(0x80123456, 6000));
+    }
+
     @Test void outlineAcceptsRgbAndRgbaWithoutOverwritingOnInvalidInput() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("outline", "color", "ff0000", backend).success);

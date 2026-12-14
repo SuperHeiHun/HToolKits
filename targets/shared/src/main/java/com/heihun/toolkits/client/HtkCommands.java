@@ -36,7 +36,7 @@ public final class HtkCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("htk");
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
-        addCategory(root, "outline", "enabled", "color");
+        addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity");
         addCategory(root, "tabtps", "tab", "bossbar", "actionbar", "source");
@@ -86,7 +86,8 @@ public final class HtkCommands {
                 else if ("lock".equals(key)) ClientState.setGammaLockEnabled(value);
                 else throw new IllegalArgumentException("Unknown gamma setting");
             } else if ("outline".equals(category)) {
-                ClientState.setOutline(value, ClientState.getOutlineColor());
+                if ("rgb".equals(key)) ClientState.setOutlineRgb(value);
+                else ClientState.setOutlineEnabled(value);
             } else if ("nightvision".equals(category) && "enabled".equals(key)) {
                 ClientState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {

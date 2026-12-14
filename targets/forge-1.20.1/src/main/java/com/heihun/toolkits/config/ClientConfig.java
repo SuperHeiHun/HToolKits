@@ -15,6 +15,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue NIGHT_VISION_ENABLED;
     public static final ForgeConfigSpec.BooleanValue MAP_SAFE_MODE;
     public static final ForgeConfigSpec.BooleanValue OUTLINE_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue OUTLINE_RGB;
     public static final ForgeConfigSpec.ConfigValue<String> OUTLINE_COLOR;
 
     static {
@@ -36,6 +37,7 @@ public final class ClientConfig {
         NIGHT_VISION_ENABLED = builder.comment("Render permanent night vision without adding a potion effect.")
                 .define("nightVisionEnabled", false);
         OUTLINE_ENABLED = builder.define("blockOutlineEnabled", false);
+        OUTLINE_RGB = builder.define("blockOutlineRgb", false);
         OUTLINE_COLOR = builder.comment("方块选中轮廓：RRGGBB 或 RRGGBBAA")
                 .define("blockOutlineColor", OutlineColor.format(OutlineColor.DEFAULT), OutlineColor::valid);
         builder.pop();
