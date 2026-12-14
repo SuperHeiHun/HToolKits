@@ -1,7 +1,7 @@
-"""Validate the requested release tag and the six artifacts from this workflow run."""
+"""验证发布标签和本次构建的三个 JAR。"""
 
 import argparse
-import hashlib
+from zipfile import BadZipFile
 from pathlib import Path
 import sys
 
@@ -16,18 +16,16 @@ def validate_tag(root, tag):
 
 def verify_assets(root, directory, tag):
     version = validate_tag(root, tag)
-    expected = {f'HToolKits-{target}-{version}.jar{suffix}'
-                for target in TARGETS for suffix in ('', '.sha256')}
+    expected = {f'HToolKits-{target}-{version}.jar' for target in TARGETS}
     actual = {file.name for file in directory.iterdir()}
-    require(actual == expected, f'Release must contain exactly three JARs and three SHA-256 files: {actual}')
+    require(actual == expected, f'Release must contain exactly three JARs: {actual}')
     for target in TARGETS:
         jar = directory / f'HToolKits-{target}-{version}.jar'
         require(jar.is_file(), f'Missing release JAR: {jar.name}')
-        digest = hashlib.sha256(jar.read_bytes()).hexdigest()
-        checksum = jar.with_suffix('.jar.sha256')
-        require(checksum.read_text(encoding='ascii').strip() == f'{digest}  {jar.name}',
-                f'SHA-256 mismatch: {jar.name}')
-        verify_archive(root, target, version, jar)
+        try:
+            verify_archive(root, target, version, jar)
+        except BadZipFile as error:
+            raise ValueError(f'Invalid JAR: {jar.name}') from error
     return sorted(expected)
 
 

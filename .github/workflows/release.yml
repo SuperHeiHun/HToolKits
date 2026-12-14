@@ -87,7 +87,7 @@ jobs:
           pattern: HToolKits-*
           path: release-assets
           merge-multiple: true
-      - name: Verify all three JARs, original notices and SHA-256 files again
+      - name: Verify all three JARs and original notices again
         run: python3 .github/scripts/release_assets.py --tag "$RELEASE_TAG" --directory release-assets
       - name: Create Release with all assets, then publish if requested
         shell: bash

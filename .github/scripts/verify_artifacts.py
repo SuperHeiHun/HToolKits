@@ -98,7 +98,6 @@ def verify_target(root, target, version):
     require(totals['tests'] > totals['skipped'] and totals['failures'] == totals['errors'] == 0,
             f'{target}: unsuccessful JUnit results: {totals}')
     sha256 = hashlib.sha256(contents).hexdigest()
-    released.with_suffix('.jar.sha256').write_text(f'{sha256}  {released.name}\n', encoding='ascii')
     return {'file': released.name, 'sha256': sha256, 'classes': classes, 'junit': totals}
 
 

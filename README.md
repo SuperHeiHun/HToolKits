@@ -98,7 +98,7 @@ Windows PowerShell：
 - [`Build`](.github/workflows/build.yml) 在 `main` 推送、Pull Request 和手动触发时运行，使用 Ubuntu runner 和 Java 8/17/21 矩阵分别构建三个 target。
 - CI 会先删除工作区中仅供本地使用的 Gradle 代理属性，再下载 Wrapper 和依赖；不会使用 `127.0.0.1:9090`，不会启动游戏、服务器或执行真实 Attach。
 - CI 执行 `build`、JUnit 测试和生产 JAR 审计，校验版本、Java 字节码级别、许可证原文、测试报告、`output/` 与 `build/libs/` 一致性，并拒绝测试类、第三方实现、嵌套 JAR 和本地私有文件混入。
-- 每个 target 上传正式 JAR、SHA-256 文件和测试报告到 Actions Artifacts；构建流程本身不会自动创建标签或 Release。
+- 每个 target 上传正式 JAR 和测试报告到 Actions Artifacts；SHA-256 仅在检查日志中显示。构建流程本身不会自动创建标签或 Release。
 
 独立示例扩展位于 `examples/htoolkits-example-extension/`，不属于根构建流程，也不会进入正式 JAR。其离线构建需要本机缓存 ForgeGradle 及其传递依赖；缺少缓存时应在联网环境单独构建，不要把示例依赖加入生产 target。
 
@@ -106,12 +106,12 @@ Windows PowerShell：
 
 在 GitHub 仓库的 **Actions → Release → Run workflow** 中选择 `main`，填写当前版本对应的标签 `v1.0.2`。正式发布时将 `draft` 设为 `false`；需要先审阅资产时保持草稿，预发布版本可开启 `prerelease`。
 
-Release 工作流会依次验证标签和版本、确认标签及 Release 不会覆盖其他提交、调用三版本 Build 工作流、重新校验六个发布资产，然后发布：
+Release 工作流会依次验证标签和版本、确认标签及 Release 不会覆盖其他提交、调用三版本 Build 工作流、重新校验三个 JAR，然后发布：
 
 ```text
-HToolKits-forge-1.12.2-1.0.2.jar       + .sha256
-HToolKits-forge-1.20.1-1.0.2.jar       + .sha256
-HToolKits-neoforge-1.21.1-1.0.2.jar    + .sha256
+HToolKits-forge-1.12.2-1.0.2.jar
+HToolKits-forge-1.20.1-1.0.2.jar
+HToolKits-neoforge-1.21.1-1.0.2.jar
 ```
 
 Release 只会使用本次 Actions 运行产生并再次校验的资产，不读取本机 `output/`。AntiBoom 已取得作者直接授权；用户于 2026-12-13 确认 FreeLook 与 No Unicode 为其原创并持有相关权利。自动化构建通过不代表完成游戏内验收或取得所有第三方授权。

@@ -10,7 +10,7 @@
 
 包括 Gamma 调整、纯视觉夜视、仅自己指定状态效果粒子隐藏、FreeLook、TabTPS、可选 Xaero 地图增强和 AntiBoom。现代版支持可选 YACL；1.12.2 另有 No Unicode 中文字体修复。功能支持范围、依赖与指令以本次标签内的 README 为准。
 
-三个正式 JAR 由本次 GitHub Actions 使用 Java 8 / 17 / 21 分别构建，单元测试与静态产物检查通过后才发布；每个 JAR 都附有 SHA-256 校验文件。**没有启动 Minecraft 或服务器，构建通过不等于游戏内或整合包兼容性验收通过。**
+三个正式 JAR 由本次 GitHub Actions 使用 Java 8 / 17 / 21 分别构建，单元测试与静态产物检查通过后才发布。**没有启动 Minecraft 或服务器，构建通过不等于游戏内或整合包兼容性验收通过。**
 
 ### 来源与许可
 

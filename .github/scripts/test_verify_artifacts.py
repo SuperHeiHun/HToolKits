@@ -49,7 +49,7 @@ class ArtifactVerificationTest(unittest.TestCase):
                           encoding='utf-8')
         return released
 
-    def test_accepts_all_three_targets_and_writes_checksums(self):
+    def test_reports_hashes_without_writing_checksum_files(self):
         self.assertEqual('1.0.2', read_version(self.root))
         for target in TARGETS:
             with self.subTest(target=target):
@@ -57,8 +57,7 @@ class ArtifactVerificationTest(unittest.TestCase):
                 result = verify_target(self.root, target, '1.0.2')
                 expected = hashlib.sha256(released.read_bytes()).hexdigest()
                 self.assertEqual(expected, result['sha256'])
-                self.assertEqual(f'{expected}  {released.name}\n',
-                                 released.with_suffix('.jar.sha256').read_text(encoding='ascii'))
+                self.assertFalse(released.with_suffix('.jar.sha256').exists())
 
     def test_rejects_mismatched_versions(self):
         file = self.root / 'targets/forge-1.12.2/gradle.properties'

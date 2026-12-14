@@ -17,9 +17,9 @@ class ReleaseAssetsTest(unittest.TestCase):
             fixture.fixture(target)
             verify_target(self.root, target, '1.0.2')
 
-    def test_accepts_exactly_six_validated_assets(self):
+    def test_accepts_exactly_three_validated_jars(self):
         result = verify_assets(self.root, self.root / 'output', 'v1.0.2')
-        self.assertEqual(6, len(result))
+        self.assertEqual(3, len(result))
 
     def test_rejects_wrong_tag_and_output_injection(self):
         for tag in ('1.0.2', 'v9.0.0', 'v1.0.2\nother=value', '../v1.0.2'):
@@ -36,9 +36,9 @@ class ReleaseAssetsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exactly'):
             verify_assets(self.root, self.root / 'output', 'v1.0.2')
 
-    def test_rejects_modified_download(self):
+    def test_rejects_corrupt_archive(self):
         (self.root / 'output/HToolKits-forge-1.12.2-1.0.2.jar').write_bytes(b'tampered')
-        with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
+        with self.assertRaisesRegex(ValueError, 'Invalid JAR'):
             verify_assets(self.root, self.root / 'output', 'v1.0.2')
 
 
