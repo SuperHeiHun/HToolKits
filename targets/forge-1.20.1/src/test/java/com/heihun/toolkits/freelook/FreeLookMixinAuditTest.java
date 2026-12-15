@@ -56,6 +56,23 @@ class FreeLookMixinAuditTest {
         assertEquals(1, turns, "one vanilla LocalPlayer.turn target");
         assertTrue(drains >= 2, "vanilla clears DX/DY (inside turnPlayer on 1.20.1, its caller on 1.21.1)");
     }
+    @Test void freeLookDoesNotCompeteForMouseRedirect() throws Exception {
+        method(read("net.minecraft.world.entity.Entity"), "turn", "(DD)V");
+        ClassNode mixin = read("com.heihun.toolkits.mixin.client.FreeLookMouseMixin");
+        boolean captures = false;
+        for (MethodNode handler : mixin.methods) {
+            if (handler.visibleAnnotations != null) for (AnnotationNode annotation : handler.visibleAnnotations)
+                assertNotEquals("Lorg/spongepowered/asm/mixin/injection/Redirect;", annotation.desc);
+            for (AbstractInsnNode insn : handler.instructions.toArray()) {
+                if (insn instanceof MethodInsnNode call) {
+                    assertNotEquals("turn", call.name, "avoid recursive rotation");
+                    if (call.name.equals("captureMouse")) captures = true;
+                }
+            }
+        }
+        assertTrue(captures);
+    }
+
     @Test void perspectiveGuardTargetExistsAndNewMixinsDoNotWritePlayerAngles() throws Exception {
         method(read("net.minecraft.client.Options"), "setCameraType", "(Lnet/minecraft/client/CameraType;)V");
         for (String type : new String[]{"FreeLookCameraMixin", "FreeLookMouseMixin", "FreeLookPerspectiveMixin"}) {
