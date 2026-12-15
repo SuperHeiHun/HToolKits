@@ -57,7 +57,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
             if ("particles".equals(category)) {
                 List<String> entries = new java.util.ArrayList<>(LegacyEffectParticles.ids());
-                entries.add("enabled"); entries.add("list");
+                entries.add("enabled"); entries.add("list"); entries.add("all");
                 return getListOfStringsMatchingLastWord(args, entries.toArray(new String[0]));
             }
         }
@@ -117,9 +117,10 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
                 if ("collision".equals(key)) draft.collision = value;
                 else draft.enabled = value;
                 configure(draft.validated());
-            } else if ("particles".equals(category) && "enabled".equals(key)) {
+            } else if ("particles".equals(category) && ("enabled".equals(key) || "all".equals(key))) {
                 EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(LegacyEffectParticles.settings().values());
-                draft.enabled = value;
+                if ("all".equals(key)) draft.setAllHidden(LegacyEffectParticles.ids(), value);
+                else draft.enabled = value;
                 LegacyEffectParticles.configure(draft.validated());
             } else throw new IllegalArgumentException("Unknown setting");
         }

@@ -35,7 +35,7 @@ public final class HtkSettingsCommand {
         if (category == null || key == null) return false;
         String normalizedCategory = category.toLowerCase(Locale.ROOT);
         String normalizedKey = key.toLowerCase(Locale.ROOT);
-        if ("particles".equals(normalizedCategory)) return "enabled".equals(normalizedKey) || normalizedKey.contains(":");
+        if ("particles".equals(normalizedCategory)) return "enabled".equals(normalizedKey) || "all".equals(normalizedKey) || normalizedKey.contains(":");
         if ("tabtps".equals(normalizedCategory)) {
             return "tab".equals(normalizedKey) || "bossbar".equals(normalizedKey)
                     || "actionbar".equals(normalizedKey) || "source".equals(normalizedKey);
@@ -70,7 +70,7 @@ public final class HtkSettingsCommand {
             if (!"on".equalsIgnoreCase(value) && !"off".equalsIgnoreCase(value)) return failure();
             try {
                 boolean enabled = "on".equalsIgnoreCase(value);
-                if ("particles".equals(normalizedCategory) && !"enabled".equals(normalizedKey)) {
+                if ("particles".equals(normalizedCategory) && normalizedKey.contains(":")) {
                     String id = EffectParticleSettings.normalizeId(normalizedKey);
                     if (!backend.isEffectRegistered(id)) return Result.failure("Unknown effect registry ID: " + id);
                     backend.setEffectHidden(id, enabled);

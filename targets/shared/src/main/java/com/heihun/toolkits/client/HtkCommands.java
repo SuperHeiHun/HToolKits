@@ -50,6 +50,8 @@ public final class HtkCommands {
                     context.getSource().sendSuccess(() -> Component.literal(String.join(", ", EffectRegistry.ids())), false);
                     return 1;
                 }))
+                .then(Commands.literal("all").then(Commands.argument("value", StringArgumentType.word())
+                        .suggests(VALUES).executes(context -> execute(context, "particles", "all"))))
                 .then(Commands.literal("enabled").then(Commands.argument("value", StringArgumentType.word())
                         .suggests(VALUES).executes(context -> execute(context, "particles", "enabled"))))
                 .then(Commands.argument("effect", ResourceLocationArgument.id())
@@ -124,9 +126,10 @@ public final class HtkCommands {
                 if ("collision".equals(key)) draft.collision = value;
                 else draft.enabled = value;
                 FreeLookClient.configure(draft.validated());
-            } else if ("particles".equals(category) && "enabled".equals(key)) {
+            } else if ("particles".equals(category) && ("enabled".equals(key) || "all".equals(key))) {
                 EffectParticleSettings.Draft draft = new EffectParticleSettings.Draft(EffectParticlesClient.settings().values());
-                draft.enabled = value;
+                if ("all".equals(key)) draft.setAllHidden(EffectRegistry.ids(), value);
+                else draft.enabled = value;
                 EffectParticlesClient.configure(draft.validated());
             } else throw new IllegalArgumentException("Unknown setting");
         }

@@ -147,6 +147,21 @@ public final class EffectParticleContracts {
         check(HtkSettingsCommand.apply("PARTICLES", "ENABLED", "off", backend).success);
         check(HtkSettingsCommand.apply("particles", "newmod:custom/effect", "off", backend).success);
         check(writes.equals(Arrays.asList("newmod:custom/effect=true", "particles.enabled=false", "newmod:custom/effect=false")));
+        writes.clear();
+        check(HtkSettingsCommand.apply("particles", "all", "on", backend).success);
+        check(!HtkSettingsCommand.apply("particles", "all", "invalid", backend).success);
+        check(HtkSettingsCommand.apply("particles", "all", "off", backend).success);
+        check(writes.equals(Arrays.asList("particles.all=true", "particles.all=false")));
+
+        EffectParticleSettings.Draft bulk = new EffectParticleSettings.Draft(
+                new EffectParticleSettings.Values(false, Collections.singleton("absent:effect")));
+        List<String> registered = Arrays.asList("minecraft:speed", "newmod:custom/effect");
+        bulk.setAllHidden(registered, true);
+        check(bulk.validated().hides("minecraft:speed") && bulk.validated().hides("newmod:custom/effect"));
+        bulk.setHidden("minecraft:speed", false);
+        check(!bulk.hidden("minecraft:speed") && bulk.hidden("newmod:custom/effect"));
+        bulk.setAllHidden(registered, false);
+        check(bulk.enabled && bulk.validated().hiddenEffects.equals(Collections.singleton("absent:effect")));
     }
 
     private static void rejects(Runnable action) {

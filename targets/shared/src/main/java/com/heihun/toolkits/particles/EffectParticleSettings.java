@@ -93,6 +93,10 @@ public final class EffectParticleSettings {
             hiddenEffects = new LinkedHashSet<>(values.hiddenEffects);
         }
         public boolean hidden(String id) { return hiddenEffects.contains(normalizeId(id)); }
+        public void setAllHidden(Collection<String> ids, boolean hidden) {
+            for (String id : ids) setHidden(id, hidden);
+            if (hidden) enabled = true;
+        }
         public void setHidden(String id, boolean hidden) {
             String normalized = normalizeId(id);
             if (hidden) hiddenEffects.add(normalized);

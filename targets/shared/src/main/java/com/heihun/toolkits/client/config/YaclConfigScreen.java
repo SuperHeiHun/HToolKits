@@ -30,6 +30,7 @@ import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 import dev.isxander.yacl3.api.controller.DoubleFieldControllerBuilder;
+import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
 import com.heihun.toolkits.config.core.ReconnectSettings;
 import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
@@ -143,21 +144,30 @@ public final class YaclConfigScreen {
             antiBoomCategory.group(group.build());
         }
         EffectParticleSettings.Draft particles = new EffectParticleSettings.Draft(EffectParticlesClient.settings().values());
+        var master = toggle("particles.enabled", true, () -> particles.enabled, value -> particles.enabled = value);
         ConfigCategory.Builder particleCategory = ConfigCategory.createBuilder().name(text("particles"))
-                .tooltip(text("particles.desc"))
-                .option(toggle("particles.enabled", true, () -> particles.enabled, value -> particles.enabled = value));
+                .tooltip(text("particles.desc")).option(master);
         if (page == ConfigHomeScreen.Page.PARTICLES) {
+            var allEffects = new java.util.ArrayList<Option<Boolean>>();
+            particleCategory.option(particleButton("particles.all.on", master, allEffects, true))
+                    .option(particleButton("particles.all.off", master, allEffects, false));
             for (var entry : ClientConfigDraft.groupEffects(EffectRegistry.ids()).entrySet()) {
+                var modEffects = new java.util.ArrayList<Option<Boolean>>();
                 String name = EffectRegistry.modName(entry.getKey());
                 OptionGroup.Builder group = OptionGroup.createBuilder().collapsed(true)
-                        .name(Component.literal(name + " (" + entry.getValue().size() + ")"));
+                        .name(Component.literal(name + " (" + entry.getValue().size() + ")"))
+                        .option(particleButton("particles.group.on", master, modEffects, true))
+                        .option(particleButton("particles.group.off", master, modEffects, false));
                 for (String id : entry.getValue()) {
-                    group.option(Option.<Boolean>createBuilder()
+                    var effect = Option.<Boolean>createBuilder()
                             .name(EffectRegistry.name(id).copy().append(" (" + id + ")"))
                             .description(OptionDescription.of(Component.translatable("config.htoolkits.particles.effect.desc", id)))
                             .binding(false, () -> particles.hidden(id), value -> particles.setHidden(id, value))
-                            .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build());
+                            .controller(option -> BooleanControllerBuilder.create(option).onOffFormatter()).build();
+                    modEffects.add(effect);
+                    group.option(effect);
                 }
+                allEffects.addAll(modEffects);
                 particleCategory.group(group.build());
             }
         }
@@ -239,6 +249,14 @@ public final class YaclConfigScreen {
                 case STATUS -> { }
             }
         }).build().generateScreen(parent);
+    }
+
+    private static ButtonOption particleButton(String key, Option<Boolean> master, java.util.List<Option<Boolean>> effects, boolean hide) {
+        return ButtonOption.createBuilder().name(text(key)).text(text("particles.apply")).description(description(key))
+                .action((screen, button) -> {
+                    if (hide) master.requestSet(true);
+                    effects.forEach(effect -> effect.requestSet(hide));
+                }).build();
     }
 
     private static Option<HudPosition> position(String key, Supplier<HudPosition> getter, Consumer<HudPosition> setter) {

@@ -13,7 +13,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | 方块选中轮廓颜色 | ✅ | ✅ | ✅ | 默认保留原版。`/htk outline color FF0000` 启用红色，`/htk outline color 00FFFF80` 设为半透明青色。末两位为不透明度（`00` 全透明，`FF` 不透明）。`/htk outline enabled off` 恢复原版，`on` 重新使用已保存的颜色。现代版安装 YACL 后可在 F8 → 视觉设置中开启并选色。 |
 | Iris / Oculus 夜视兼容 | ➖ | 可选 Oculus | 可选 Iris | 对接支持 `nightVision` 的光影包；需要另外安装对应光影 Mod。 |
 | 方块轮廓动态 RGB | ✅ | ✅ | ✅ | `/htk outline rgb on` 自动开启轮廓并每 6 秒循环一圈，保留选定的不透明度。`/htk outline rgb off` 恢复固定颜色。直接指定 `color` 也会退出动态模式。 |
-| 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家看到的指定效果粒子，不移除效果本身。现代版 YACL 的 F8 → 粒子按效果 ID 的命名空间分组，显示 Mod 名和效果数量，默认折叠。 |
+| 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家的效果粒子，不移除效果本身。现代版 YACL 的 F8 → 粒子可全局或按 Mod 批量启用、禁用屏蔽，保存前可逐项调整。`/htk particles all on` 打开总开关并屏蔽所有已注册效果，`/htk particles all off` 清除当前已注册效果的屏蔽选择。仅临时暂停并保留选择用 `/htk particles enabled off`。 |
 | FreeLook 自由视角 | ✅ | ✅ | ✅ | 默认 V 键切换独立镜头。F8 的 FreeLook 页面或 `/htk freelook collision on` 可禁用摄像机穿墙，遇墙时自动缩短距离。默认 `off`。 |
 | 杂项：自动重连 | ✅ | ✅ | ✅ | 默认关闭。`/htk reconnect enabled on` 开启，`off` 关闭。`/htk reconnect attempts 3` 设置最大次数（-1 无限、0 不重试、上限 10000），`/htk reconnect delay 5` 设置每次等待秒数（1～86400）。默认 3 次、5 秒。现代版安装 YACL 后可在 F8 → 杂项设置。进入普通多人服务器后掉线才开始倒计时，返回服务器列表可取消，重新进服后重置次数。 |
 | 杂项：拔刀剑 HUD | 可选 SlashBlade | 可选 Resharped | 可选 Resharped | `/htk hud kills top_left` 显示杀敌数，`/htk hud souls top_left` 显示耀魂数。与 FPS、坐标共用四角布局，同角自动分行。两项默认 `off`，现代版也可在 F8 → 杂项中设置。优先主手，其次副手，未持刀或未安装拔刀剑时隐藏。 |
