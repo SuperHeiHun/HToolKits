@@ -1,4 +1,6 @@
 message.htoolkits.reconnect=%s 秒后自动重连（第 %s 次），返回服务器列表可取消
+hud.htoolkits.kills=杀敌数：%s
+hud.htoolkits.souls=耀魂数：%s
 key.categories.gamma=HToolKits - 亮度与夜视
 key.gamma.toggle_gamma=切换伽马开关
 key.gamma.toggle_nightvision=切换客户端夜视

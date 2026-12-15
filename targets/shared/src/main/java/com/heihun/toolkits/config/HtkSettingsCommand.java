@@ -56,7 +56,8 @@ public final class HtkSettingsCommand {
         if (category == null || key == null || value == null || backend == null) return failure();
         String normalizedCategory = category.toLowerCase(Locale.ROOT);
         String normalizedKey = key.toLowerCase(Locale.ROOT);
-        if ("hud".equals(normalizedCategory) && ("fps".equals(normalizedKey) || "coords".equals(normalizedKey))) {
+        if ("hud".equals(normalizedCategory) && ("fps".equals(normalizedKey) || "coords".equals(normalizedKey)
+                || "kills".equals(normalizedKey) || "souls".equals(normalizedKey))) {
             HudPosition position;
             try { position = HudPosition.parse(value); }
             catch (IllegalArgumentException invalid) { return Result.failure("可选位置：off、top_left、top_right、bottom_left、bottom_right"); }
@@ -132,7 +133,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords> <位置|off>; /htk reconnect <enabled|attempts|delay> <on/off|次数|秒>";
+        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords|kills|souls> <位置|off>; /htk reconnect <enabled|attempts|delay> <on/off|次数|秒>";
     }
 
     private static boolean isNumber(String category, String key) {

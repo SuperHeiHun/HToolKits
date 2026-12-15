@@ -31,6 +31,7 @@ public final class LegacyState {
     private static boolean hideWeather;
     private static ReconnectSettings reconnect = ReconnectSettings.DEFAULT;
     private static HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
+    private static HudPosition kills = HudPosition.OFF, souls = HudPosition.OFF;
     private static boolean mapSafeMode = true;
     private static String mapSound = MapSound.DEFAULT;
     private static volatile TextFilters filters = new TextFilters(java.util.Collections.emptyMap());
@@ -50,6 +51,8 @@ public final class LegacyState {
         hideWeather = config.getBoolean("hideWeather", CATEGORY, false, "隐藏雨雪和落雨粒子");
         fps = HudPosition.load(config.getString("fps", "hud", "OFF", "FPS 显示位置"));
         coords = HudPosition.load(config.getString("coords", "hud", "OFF", "坐标显示位置"));
+        kills = HudPosition.load(config.getString("kills", "hud", "OFF", "拔刀剑杀敌数位置"));
+        souls = HudPosition.load(config.getString("souls", "hud", "OFF", "拔刀剑耀魂数位置"));
         java.util.EnumMap<Channel, String> rules = new java.util.EnumMap<>(Channel.class);
         for (Channel channel : Channel.values())
             rules.put(channel, config.getString(channel.key(), "filters", "", "屏蔽包含指定文字的消息，多个关键词用 | 分隔"));
@@ -102,6 +105,8 @@ public final class LegacyState {
 
     public static HudPosition getFpsPosition() { return fps; }
     public static HudPosition getCoordsPosition() { return coords; }
+    public static HudPosition getKillsPosition() { return kills; }
+    public static HudPosition getSoulsPosition() { return souls; }
     public static boolean isWeatherHidden() { return hideWeather; }
 
     public static void setHideWeather(boolean hide) {
@@ -114,7 +119,9 @@ public final class LegacyState {
         config.get("hud", key, "OFF").set(position.name());
         config.save();
         if ("fps".equals(key)) fps = position;
-        else coords = position;
+        else if ("coords".equals(key)) coords = position;
+        else if ("kills".equals(key)) kills = position;
+        else if ("souls".equals(key)) souls = position;
     }
 
     public static void rainParticle(WorldClient world, EnumParticleTypes type, double x, double y, double z,

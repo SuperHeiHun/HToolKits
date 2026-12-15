@@ -10,6 +10,21 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HtkSettingsCommandTest {
+    @Test void bladeCommandsAndFourRowsShareCornersIndependently() {
+        var backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("hud", "kills", "bottom_right", backend).success);
+        assertTrue(HtkSettingsCommand.apply("hud", "souls", "off", backend).success);
+        assertEquals("BOTTOM_RIGHT", backend.values.get("hud.kills"));
+        assertEquals("OFF", backend.values.get("hud.souls"));
+        var rows = new HudPosition.Rows();
+        for (int i = 0; i < 4; i++) {
+            var bottom = HudPosition.BOTTOM_RIGHT;
+            var top = HudPosition.TOP_LEFT;
+            assertEquals(166 - i * 12, bottom.y(180, 9, rows.next(bottom)));
+            assertEquals(5 + i * 12, top.y(180, 9, rows.next(top)));
+        }
+    }
+
     @Test void reconnectValidatesWholeSecondsAndUnlimitedAttempts() {
         var backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("reconnect", "enabled", "on", backend).success);

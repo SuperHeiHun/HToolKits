@@ -11,7 +11,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue HIDE_WEATHER;
     public static final ModConfigSpec.BooleanValue RECONNECT;
     public static final ModConfigSpec.IntValue ATTEMPTS, DELAY;
-    public static final ModConfigSpec.EnumValue<HudPosition> FPS, COORDS;
+    public static final ModConfigSpec.EnumValue<HudPosition> FPS, COORDS, KILLS, SOULS;
     public static final java.util.EnumMap<com.heihun.toolkits.config.core.TextFilters.Channel, ModConfigSpec.ConfigValue<String>> FILTERS =
             new java.util.EnumMap<>(com.heihun.toolkits.config.core.TextFilters.Channel.class);
     public static final ModConfigSpec.BooleanValue GAMMA_ENABLED;
@@ -66,6 +66,8 @@ public final class ClientConfig {
         builder.push("hud");
         FPS = builder.defineEnum("fps", HudPosition.OFF);
         COORDS = builder.defineEnum("coords", HudPosition.OFF);
+        KILLS = builder.defineEnum("kills", HudPosition.OFF);
+        SOULS = builder.defineEnum("souls", HudPosition.OFF);
         builder.pop();
         builder.push("filters");
         for (var channel : com.heihun.toolkits.config.core.TextFilters.Channel.values())

@@ -20,8 +20,18 @@ public enum HudPosition {
     }
 
     public int y(int height, int lineHeight, boolean second) {
-        int inset = 5 + (second ? lineHeight + 3 : 0);
+        return y(height, lineHeight, second ? 1 : 0);
+    }
+
+    public int y(int height, int lineHeight, int row) {
+        int inset = 5 + row * (lineHeight + 3);
         return this == BOTTOM_LEFT || this == BOTTOM_RIGHT ? height - lineHeight - inset : inset;
+    }
+
+    /** 每帧只为实际绘制的行分配位置。 */
+    public static final class Rows {
+        private final int[] rows = new int[HudPosition.values().length];
+        public int next(HudPosition corner) { return rows[corner.ordinal()]++; }
     }
 
     public static String coordinates(double x, double y, double z) {

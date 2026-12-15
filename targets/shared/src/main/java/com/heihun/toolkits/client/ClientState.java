@@ -14,7 +14,7 @@ public final class ClientState {
     public static ReconnectSettings getReconnect() { return reconnect; }
 
     public static void setReconnect(String key, int value) {
-        saveMisc(filters.draft(), fps, coords, hideWeather, reconnect.with(key, value));
+        saveMisc(filters.draft(), fps, coords, kills, souls, hideWeather, reconnect.with(key, value));
     }
 
     private static void writeReconnect(ReconnectSettings settings) {
@@ -24,6 +24,9 @@ public final class ClientState {
     }
 
     private static volatile HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
+    private static volatile HudPosition kills = HudPosition.OFF, souls = HudPosition.OFF;
+    public static HudPosition getKillsPosition() { return kills; }
+    public static HudPosition getSoulsPosition() { return souls; }
     private static volatile boolean hideWeather;
     public static HudPosition getFpsPosition() { return fps; }
     public static HudPosition getCoordsPosition() { return coords; }
@@ -33,6 +36,8 @@ public final class ClientState {
         switch (key) {
             case "fps" -> saveMisc(filters.draft(), position, coords, hideWeather);
             case "coords" -> saveMisc(filters.draft(), fps, position, hideWeather);
+            case "kills" -> saveMisc(filters.draft(), fps, coords, position, souls, hideWeather, reconnect);
+            case "souls" -> saveMisc(filters.draft(), fps, coords, kills, position, hideWeather, reconnect);
             default -> throw new IllegalArgumentException("未知 HUD 项目");
         }
     }
@@ -48,22 +53,27 @@ public final class ClientState {
 
     public static void saveMisc(java.util.Map<TextFilters.Channel, String> draft, HudPosition nextFps,
                                 HudPosition nextCoords, boolean hide) {
-        saveMisc(draft, nextFps, nextCoords, hide, reconnect);
+        saveMisc(draft, nextFps, nextCoords, kills, souls, hide, reconnect);
     }
 
     public static void saveMisc(java.util.Map<TextFilters.Channel, String> draft, HudPosition nextFps,
-                                HudPosition nextCoords, boolean hide, ReconnectSettings nextReconnect) {
+                                HudPosition nextCoords, HudPosition nextKills, HudPosition nextSouls,
+                                boolean hide, ReconnectSettings nextReconnect) {
         var next = new TextFilters(draft);
         var previous = filters.draft();
         try {
             writeReconnect(nextReconnect);
             ClientConfig.FPS.set(nextFps);
             ClientConfig.COORDS.set(nextCoords);
+            ClientConfig.KILLS.set(nextKills);
+            ClientConfig.SOULS.set(nextSouls);
             ClientConfig.HIDE_WEATHER.set(hide);
             next.draft().forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
             ClientConfig.SPEC.save();
             fps = nextFps;
             coords = nextCoords;
+            kills = nextKills;
+            souls = nextSouls;
             hideWeather = hide;
             filters = next;
             reconnect = nextReconnect;
@@ -71,6 +81,8 @@ public final class ClientState {
             writeReconnect(reconnect);
             ClientConfig.FPS.set(fps);
             ClientConfig.COORDS.set(coords);
+            ClientConfig.KILLS.set(kills);
+            ClientConfig.SOULS.set(souls);
             ClientConfig.HIDE_WEATHER.set(hideWeather);
             previous.forEach((channel, value) -> ClientConfig.FILTERS.get(channel).set(value));
             throw error;
@@ -96,6 +108,8 @@ public final class ClientState {
         reconnect = new ReconnectSettings(ClientConfig.RECONNECT.get(), ClientConfig.ATTEMPTS.get(), ClientConfig.DELAY.get());
         fps = ClientConfig.FPS.get();
         coords = ClientConfig.COORDS.get();
+        kills = ClientConfig.KILLS.get();
+        souls = ClientConfig.SOULS.get();
         hideWeather = ClientConfig.HIDE_WEATHER.get();
         var rules = new java.util.EnumMap<TextFilters.Channel, String>(TextFilters.Channel.class);
         ClientConfig.FILTERS.forEach((channel, config) -> rules.put(channel, config.get()));

@@ -14,6 +14,17 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientStateTest {
+    @Test void bladePositionsSurviveOtherHudEditsAndReload() {
+        assertEquals(HudPosition.OFF, ClientState.getKillsPosition());
+        assertEquals(HudPosition.OFF, ClientState.getSoulsPosition());
+        ClientState.setHud("kills", HudPosition.BOTTOM_LEFT);
+        ClientState.setHud("souls", HudPosition.TOP_RIGHT);
+        ClientState.setHud("coords", HudPosition.TOP_LEFT);
+        ClientState.loadConfig();
+        assertEquals(HudPosition.BOTTOM_LEFT, ClientState.getKillsPosition());
+        assertEquals(HudPosition.TOP_RIGHT, ClientState.getSoulsPosition());
+    }
+
     @Test void reconnectSurvivesOtherMiscEditsAndReload() {
         assertFalse(ClientState.getReconnect().enabled);
         ClientState.setReconnect("enabled", 1);

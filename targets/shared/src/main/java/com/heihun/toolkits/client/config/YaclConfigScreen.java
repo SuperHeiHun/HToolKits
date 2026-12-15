@@ -196,6 +196,8 @@ public final class YaclConfigScreen {
                                 .controller(option -> IntegerFieldControllerBuilder.create(option).range(1, ReconnectSettings.MAX_DELAY)).build()).build();
                 draft.fps = ClientState.getFpsPosition();
                 draft.coords = ClientState.getCoordsPosition();
+                draft.kills = ClientState.getKillsPosition();
+                draft.souls = ClientState.getSoulsPosition();
                 draft.hideWeather = ClientState.isWeatherHidden();
                 var group = OptionGroup.createBuilder().name(text("filters"));
                 for (Channel channel : Channel.values()) {
@@ -208,6 +210,8 @@ public final class YaclConfigScreen {
                         .option(toggle("weather.hide", false, () -> draft.hideWeather, value -> draft.hideWeather = value))
                         .option(position("hud.fps", () -> draft.fps, value -> draft.fps = value))
                         .option(position("hud.coords", () -> draft.coords, value -> draft.coords = value))
+                        .option(position("hud.kills", () -> draft.kills, value -> draft.kills = value))
+                        .option(position("hud.souls", () -> draft.souls, value -> draft.souls = value))
                         .group(reconnect).group(group.build()).build());
             }
             case VISUALS -> editor.category(visuals);
@@ -220,7 +224,7 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
-                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.hideWeather,
+                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.kills, draft.souls, draft.hideWeather,
                         new ReconnectSettings(draft.reconnectEnabled, draft.reconnectAttempts, draft.reconnectDelay));
                 case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
                 case VISUALS, TPS -> {

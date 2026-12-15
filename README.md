@@ -16,6 +16,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | 指定状态效果粒子隐藏 | ✅ | ✅ | ✅ | 仅隐藏本地玩家看到的指定效果粒子，不移除效果本身。现代版 YACL 的 F8 → 粒子按效果 ID 的命名空间分组，显示 Mod 名和效果数量，默认折叠。 |
 | FreeLook 自由视角 | ✅ | ✅ | ✅ | 默认 V 键切换独立镜头。F8 的 FreeLook 页面或 `/htk freelook collision on` 可禁用摄像机穿墙，遇墙时自动缩短距离。默认 `off`。 |
 | 杂项：自动重连 | ✅ | ✅ | ✅ | 默认关闭。`/htk reconnect enabled on` 开启，`off` 关闭。`/htk reconnect attempts 3` 设置最大次数（-1 无限、0 不重试、上限 10000），`/htk reconnect delay 5` 设置每次等待秒数（1～86400）。默认 3 次、5 秒。现代版安装 YACL 后可在 F8 → 杂项设置。进入普通多人服务器后掉线才开始倒计时，返回服务器列表可取消，重新进服后重置次数。 |
+| 杂项：拔刀剑 HUD | 可选 SlashBlade | 可选 Resharped | 可选 Resharped | `/htk hud kills top_left` 显示杀敌数，`/htk hud souls top_left` 显示耀魂数。与 FPS、坐标共用四角布局，同角自动分行。两项默认 `off`，现代版也可在 F8 → 杂项中设置。优先主手，其次副手，未持刀或未安装拔刀剑时隐藏。 |
 | 杂项：隐藏雨雪 | ✅ | ✅ | ✅ | `/htk weather hide on` 隐藏客户端雨雪及落雨粒子，保留天气音效和世界天气。用 `off` 恢复。默认关闭。 |
 | 杂项：FPS 和坐标 HUD | ✅ | ✅ | ✅ | 例如 `/htk hud fps top_left`、`/htk hud coords bottom_right`。两项独立选择 `top_left`（左上）、`top_right`（右上）、`bottom_left`（左下）、`bottom_right`（右下）或 `off`（默认）。同角自动分行，F1 同步隐藏，精简调试模式下隐藏方块坐标。现代版安装 YACL 后可在 F8 → 杂项设置 HUD 和雨雪。 |
 | 杂项：指定文本屏蔽 | ✅ | ✅ | ✅ | 现代版安装 YACL 后可在 F8 → 杂项分别设置 ActionBar、主标题、副标题和聊天框。三版本均可用 `/htk filter <actionbar/title/subtitle/chat> <关键词>`。例如 `/htk filter chat 广告\|抽奖` 将替换聊天框规则，包含任一关键词就隐藏整条新消息，忽略大小写和颜色代码。留空或 `/htk filter chat clear` 清空该项。 |

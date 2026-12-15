@@ -48,7 +48,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
             if ("reconnect".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "attempts", "delay");
             if ("weather".equals(category)) return getListOfStringsMatchingLastWord(args, "hide");
-            if ("hud".equals(category)) return getListOfStringsMatchingLastWord(args, "fps", "coords");
+            if ("hud".equals(category)) return getListOfStringsMatchingLastWord(args, "fps", "coords", "kills", "souls");
             if ("nightvision".equals(category) || "nofog".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled");
             if ("outline".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "color", "rgb");
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");

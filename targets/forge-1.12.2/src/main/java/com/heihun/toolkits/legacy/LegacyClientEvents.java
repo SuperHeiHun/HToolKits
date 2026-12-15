@@ -4,6 +4,8 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import com.heihun.toolkits.config.core.HudPosition;
+import com.heihun.toolkits.config.core.BladeCounts;
+import net.minecraft.item.ItemStack;
 import com.heihun.toolkits.config.core.ReconnectTimer;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -71,17 +73,34 @@ public final class LegacyClientEvents {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player == null || mc.world == null || mc.gameSettings.hideGUI) return;
         HudPosition fps = LegacyState.getFpsPosition(), coords = LegacyState.getCoordsPosition();
+        HudPosition kills = LegacyState.getKillsPosition(), souls = LegacyState.getSoulsPosition();
+        boolean blade = kills != HudPosition.OFF || souls != HudPosition.OFF;
+        if (!blade && fps == HudPosition.OFF && coords == HudPosition.OFF) return;
+        HudPosition.Rows rows = new HudPosition.Rows();
         int w = event.getResolution().getScaledWidth(), h = event.getResolution().getScaledHeight();
         if (fps != HudPosition.OFF) {
             String text = Minecraft.getDebugFPS() + " FPS";
             mc.fontRenderer.drawStringWithShadow(text, fps.x(w, mc.fontRenderer.getStringWidth(text)),
-                    fps.y(h, mc.fontRenderer.FONT_HEIGHT, false), 0xFFFFFF);
+                    fps.y(h, mc.fontRenderer.FONT_HEIGHT, rows.next(fps)), 0xFFFFFF);
         }
         if (coords != HudPosition.OFF && !mc.isReducedDebug()) {
             String text = HudPosition.coordinates(mc.player.posX, mc.player.posY, mc.player.posZ);
             mc.fontRenderer.drawStringWithShadow(text, coords.x(w, mc.fontRenderer.getStringWidth(text)),
-                    coords.y(h, mc.fontRenderer.FONT_HEIGHT, coords == fps), 0xFFFFFF);
+                    coords.y(h, mc.fontRenderer.FONT_HEIGHT, rows.next(coords)), 0xFFFFFF);
         }
+        if (!blade) return;
+        ItemStack stack = mc.player.getHeldItemMainhand();
+        if (stack.isEmpty() || !BladeCounts.isBlade(stack.getItem())) stack = mc.player.getHeldItemOffhand();
+        if (stack.isEmpty() || !BladeCounts.isBlade(stack.getItem())) return;
+        net.minecraft.nbt.NBTTagCompound tag = stack.getTagCompound();
+        if (kills != HudPosition.OFF) drawCount(mc, rows, kills, w, h, "kills", tag == null ? 0 : tag.getInteger("killCount"));
+        if (souls != HudPosition.OFF) drawCount(mc, rows, souls, w, h, "souls", tag == null ? 0 : tag.getInteger("ProudSoul"));
+    }
+
+    private static void drawCount(Minecraft mc, HudPosition.Rows rows, HudPosition pos, int w, int h, String key, int count) {
+        String text = I18n.format("hud.htoolkits." + key, count);
+        mc.fontRenderer.drawStringWithShadow(text, pos.x(w, mc.fontRenderer.getStringWidth(text)),
+                pos.y(h, mc.fontRenderer.FONT_HEIGHT, rows.next(pos)), 0xFFFFFF);
     }
 
     public static void configureXaero() {

@@ -39,7 +39,7 @@ public final class HtkCommands {
         addCategory(root, "nofog", "enabled");
         addCategory(root, "weather", "hide");
         addCategory(root, "reconnect", "enabled", "attempts", "delay");
-        addCategory(root, "hud", "fps", "coords");
+        addCategory(root, "hud", "fps", "coords", "kills", "souls");
         addCategory(root, "outline", "enabled", "color", "rgb");
         addCategory(root, "map", "safemode", "sound");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity", "collision");
