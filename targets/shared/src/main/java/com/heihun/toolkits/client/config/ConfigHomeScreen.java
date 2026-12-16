@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** 星空导航首页；具体设置仍由 YACL 管理，打开分类时读取新的草稿。 */
+/** 深色导航首页；具体设置仍由 YACL 管理，打开分类时读取新的草稿。 */
 final class ConfigHomeScreen extends Screen {
     enum Page {
         VISUALS("visuals"), TPS(null), CAMERA(null), PROTECTION(null), STATUS("home.status"),
@@ -27,6 +27,18 @@ final class ConfigHomeScreen extends Screen {
             };
         }
         Component description() { return text("home.card." + name().toLowerCase(Locale.ROOT)); }
+        String searchPinyin() {
+            return switch (this) {
+                case VISUALS -> "shijue sj liangdu ld yeshi ys gamma wumi wm fangkuailunkuo fklk dongtairgb dtrgb";
+                case TPS -> "fuwuqixingneng fwqxn wanjialiebiao wjlb";
+                case CAMERA -> "ziyoushijiao zysj ziyoujingtou zyjt shexiangji sxj jingtou jt pengzhuang pz";
+                case PROTECTION -> "fanghu fh fangbengkui fbk baohu bh guize gz";
+                case STATUS -> "mokuai mk jicheng jc kuozhan kz zhuangtai zt";
+                case MAP -> "ditu dt chuansong cs tishiyin tsy";
+                case PARTICLES -> "lizi lz yaoshui ys zhuangtai zt xiaoguo xg pingbi pb piliang pl";
+                case MISC -> "zaxiang zx yuxue yx zuobiao zb hud chonglian cl zidongchonglian zdcl wenbenpingbi wbpb badaojian bdj shadishu sds yaohunshu yhs";
+            };
+        }
     }
 
     private static final Page[][] GROUPS = {
@@ -36,6 +48,7 @@ final class ConfigHomeScreen extends Screen {
             {Page.STATUS, Page.MISC}
     };
     private static final String[] GROUP_NAMES = {"display", "features", "tools", "system"};
+    private static final String[] GROUP_PINYIN = {"shijue hud", "shijiao baohu", "lizi ditu gongju", "xitong zaxiang"};
     private static final int[] ACCENTS = {0xAC79FF, 0x4ED5F4, 0xF8799C, 0x78D6A1};
     private final Screen parent;
     private final List<Tile> tiles = new ArrayList<>();
@@ -43,6 +56,8 @@ final class ConfigHomeScreen extends Screen {
     private EditBox search;
     private String query = "";
     private int contentX, contentWidth, found;
+    private int contentTop, contentBottom, contentHeight, cardHeight, rowHeight, maxScroll;
+    private float scroll, targetScroll;
 
     ConfigHomeScreen(Screen parent) {
         super(text("home"));
@@ -65,7 +80,7 @@ final class ConfigHomeScreen extends Screen {
         search.setTextColor(0xDCE3F1);
         search.setHint(text("home.search"));
         search.setValue(query);
-        search.setResponder(value -> { query = value; rebuildCards(); });
+        search.setResponder(value -> { query = value; scroll = targetScroll = 0; rebuildCards(); });
         addRenderableWidget(search);
         rebuildCards();
     }
@@ -77,19 +92,22 @@ final class ConfigHomeScreen extends Screen {
         found = 0;
         int gap = 8;
         int cardWidth = (contentWidth - gap * 2) / 3;
+        contentTop = 76;
+        contentBottom = height - 35;
         int available = height - 100;
-        int sectionHeight = Math.min(132, Math.max(52, available / GROUPS.length));
-        int cardHeight = Math.max(20, sectionHeight - 18);
+        rowHeight = Math.min(132, Math.max(65, available / GROUPS.length));
+        cardHeight = Math.max(22, rowHeight - 20);
         int y = 76;
-        String needle = query.trim().toLowerCase(Locale.ROOT);
+        String needle = normalize(query);
         for (int group = 0; group < GROUPS.length; group++) {
             var matches = new ArrayList<Page>();
             for (Page page : GROUPS[group]) {
-                String keywords = page.label().getString() + " " + page.description().getString() + " " + page.name();
-                if (keywords.toLowerCase(Locale.ROOT).contains(needle)) matches.add(page);
+                String keywords = normalize(page.label().getString() + " " + page.description().getString() + " "
+                        + page.name() + " " + page.searchPinyin());
+                if (keywords.contains(needle)) matches.add(page);
             }
             if (matches.isEmpty()) continue;
-            headings.add(new Heading(GROUP_NAMES[group], y, matches.size(), ACCENTS[group]));
+            headings.add(new Heading(GROUP_NAMES[group], GROUP_PINYIN[group], y, matches.size(), ACCENTS[group]));
             for (int col = 0; col < matches.size(); col++) {
                 Page page = matches.get(col);
                 Tile tile = new Tile(page, contentX + col * (cardWidth + gap), y + 13, cardWidth, cardHeight,
@@ -98,11 +116,45 @@ final class ConfigHomeScreen extends Screen {
                 addRenderableWidget(tile);
                 found++;
             }
-            y += sectionHeight;
+            y += rowHeight;
         }
+        contentHeight = y - contentTop;
+        maxScroll = Math.max(0, contentHeight - (contentBottom - contentTop));
+        targetScroll = Math.min(targetScroll, maxScroll);
+        scroll = Math.min(scroll, targetScroll);
         Tile done = new Tile(null, width / 2 - 45, height - 25, 90, 19, 0x78D3F7, button -> onClose());
         tiles.add(done);
         addRenderableWidget(done);
+        layoutTiles();
+    }
+
+    private static String normalize(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
+    }
+
+    private void layoutTiles() {
+        int index = 0;
+        for (Heading heading : headings) {
+            for (int col = 0; col < heading.count(); col++) {
+                tiles.get(index++).setY(Math.round(heading.y() + 13 - scroll));
+            }
+        }
+    }
+
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        return scrollBy(mouseX, mouseY, delta);
+    }
+
+    /** NeoForge 1.21 supplies horizontal and vertical scroll deltas separately. */
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        return scrollBy(mouseX, mouseY, vertical);
+    }
+
+    private boolean scrollBy(double mouseX, double mouseY, double delta) {
+        if (maxScroll <= 0 || mouseX < contentX || mouseX > contentX + contentWidth
+                || mouseY < contentTop || mouseY > contentBottom) return false;
+        targetScroll = Math.max(0, Math.min(maxScroll, targetScroll - (float) delta * 24));
+        return true;
     }
 
     private static int color(Page page) {
@@ -119,19 +171,17 @@ final class ConfigHomeScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        long now = System.nanoTime();
+        double elapsed = lastFrame == 0 ? 0 : Math.min(0.1, (now - lastFrame) / 1_000_000_000.0);
+        lastFrame = now;
+        scroll += (targetScroll - scroll) * (float) (1 - Math.exp(-12 * elapsed));
+        if (Math.abs(targetScroll - scroll) < 0.1F) scroll = targetScroll;
+        layoutTiles();
         // 不调用 Screen 背景，避免新版自动模糊盖住自绘导航。
         g.fill(0, 0, width, height, 0xFF080B11);
-        glow(g, -width / 12, height / 4, width / 2, 0x31416A);
-        glow(g, width, height / 2, width / 2, 0x40234E);
-        glow(g, width / 2, height, width / 3, 0x123A40);
-        for (int x = 0; x < width; x += 24) g.fill(x, 0, x + 1, height, 0x093E5268);
-        for (int y = 0; y < height; y += 24) g.fill(0, y, width, y + 1, 0x093E5268);
-        for (int i = 0; i < 35; i++) {
-            int x = Math.floorMod(i * 193 + 29, Math.max(1, width));
-            int y = Math.floorMod(i * 83 + 17, Math.max(1, height));
-            g.fill(x - 2, y - 2, x + 3, y + 3, 0x0C99BDFF);
-            g.fill(x, y, x + 1, y + 1, 0x9CAACDEF);
-        }
+        g.fillGradient(0, 0, width, height, 0xFF151A24, 0xFF090C12);
+        g.fill(0, 0, width, 1, 0xFF303746);
+        g.fill(contentX - 8, contentTop - 3, contentX + contentWidth + 8, contentBottom, 0x16000000);
         g.pose().pushPose();
         g.pose().translate(width / 2F, 10, 0);
         g.pose().scale(1.5F, 1.5F, 1);
@@ -140,21 +190,36 @@ final class ConfigHomeScreen extends Screen {
         g.drawCenteredString(font, text("home.count", found), width / 2, 30, 0x8792A7);
         rounded(g, search.getX() - 12, 41, search.getWidth() + 24, 25, 6, 0xFF252B38);
         rounded(g, search.getX() - 11, 42, search.getWidth() + 22, 23, 5, 0xFF10141D);
+        g.enableScissor(contentX - 5, contentTop, contentX + contentWidth + 5, contentBottom);
         for (Heading heading : headings) {
-            int y = heading.y();
+            int y = Math.round(heading.y() - scroll);
+            if (y + rowHeight < contentTop || y > contentBottom) continue;
             g.fill(contentX + 1, y + 2, contentX + 4, y + 5, 0xFF000000 | heading.color());
             Component label = text("home.group." + heading.key());
-            g.drawString(font, label, contentX + 10, y, 0xDDE3EF, false);
+            String searchable = normalize(label.getString() + heading.pinyin());
+            boolean match = normalize(query).isEmpty() || searchable.contains(normalize(query));
+            g.drawString(font, label, contentX + 10, y, match ? 0xDDE3EF : 0xAAB4C5, false);
             int badgeX = contentX + 18 + font.width(label);
             g.drawString(font, Integer.toString(heading.count()), badgeX, y, 0x818BA1, false);
             g.fill(badgeX + 14, y + 4, contentX + contentWidth, y + 5, 0x202E3749);
         }
         if (found == 0) g.drawCenteredString(font, text("home.empty"), width / 2, 95, 0xA0AABD);
+        for (Tile tile : tiles) if (tile.page != null) tile.render(g, mouseX, mouseY, delta);
+        g.disableScissor();
         search.render(g, mouseX, mouseY, delta);
-        for (Tile tile : tiles) tile.render(g, mouseX, mouseY, delta);
+        for (Tile tile : tiles) if (tile.page == null) tile.render(g, mouseX, mouseY, delta);
+        if (maxScroll > 0) {
+            int trackX = contentX + contentWidth + 7;
+            int trackH = contentBottom - contentTop;
+            int thumbH = Math.max(18, trackH * trackH / Math.max(trackH, contentHeight));
+            int thumbY = contentTop + (trackH - thumbH) * Math.round(scroll) / maxScroll;
+            rounded(g, trackX, contentTop, 3, trackH, 2, 0x663A4354);
+            rounded(g, trackX, thumbY, 3, thumbH, 2, 0xCC8B9DBA);
+        }
     }
 
-    private record Heading(String key, int y, int count, int color) {}
+    private record Heading(String key, String pinyin, int y, int count, int color) {}
+    private long lastFrame;
 
     private final class Tile extends Button {
         private final Page page;
@@ -164,6 +229,14 @@ final class ConfigHomeScreen extends Screen {
             super(x, y, w, h, page == null ? Component.translatable("gui.done") : page.label(), press, DEFAULT_NARRATION);
             this.page = page;
             this.accent = accent;
+        }
+
+        @Override public boolean mouseClicked(double x, double y, int button) {
+            return (page == null || (y >= contentTop && y < contentBottom)) && super.mouseClicked(x, y, button);
+        }
+
+        @Override public boolean isMouseOver(double x, double y) {
+            return (page == null || (y >= contentTop && y < contentBottom)) && super.isMouseOver(x, y);
         }
 
         @Override public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
@@ -199,10 +272,4 @@ final class ConfigHomeScreen extends Screen {
         }
     }
 
-    private static void glow(GuiGraphics g, int cx, int cy, int radius, int color) {
-        for (int i = 12; i > 0; i--) {
-            int r = Math.max(1, radius * i / 12);
-            rounded(g, cx - r, cy - r, r * 2, r * 2, r, 0x04000000 | color);
-        }
-    }
 }
