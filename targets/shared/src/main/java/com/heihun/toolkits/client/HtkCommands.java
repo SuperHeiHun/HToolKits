@@ -34,6 +34,9 @@ public final class HtkCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("htk");
+        root.then(Commands.literal("where").executes(context -> WhereClient.query()));
+        dispatcher.register(Commands.literal("htkwhere").executes(context -> WhereClient.query()));
+        dispatcher.register(Commands.literal("hw").executes(context -> WhereClient.query()));
         addCategory(root, "gamma", "enabled", "value", "enhanced", "lock");
         addCategory(root, "nightvision", "enabled");
         addCategory(root, "nofog", "enabled");

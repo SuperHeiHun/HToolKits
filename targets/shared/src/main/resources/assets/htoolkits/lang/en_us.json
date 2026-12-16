@@ -1,4 +1,9 @@
 {
+  "message.htoolkits.where.pos": "Coordinates: %s %s %s",
+  "message.htoolkits.where.biome": "Biome: ",
+  "message.htoolkits.where.structure": "Structure: ",
+  "message.htoolkits.where.none": "None",
+  "message.htoolkits.where.unknown": "Structure: Unknown (server does not provide htkwhere)",
   "key.htoolkits.freelook.toggle": "Toggle FreeLook",
   "key.htoolkits.freelook.config": "Open configuration page",
   "message.htoolkits.freelook.on": "FreeLook: ON",

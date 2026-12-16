@@ -80,6 +80,7 @@ public final class ForgeTelemetry {
 
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
+        com.heihun.toolkits.server.WhereCommand.register(event.getDispatcher());
         reload();
         ServerTpsCommands.register(event.getDispatcher(), ForgeTelemetry::metrics, () -> SETTINGS, ForgeTelemetry::reload, player -> player.latency);
     }

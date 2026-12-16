@@ -1,4 +1,7 @@
 message.htoolkits.reconnect=Reconnecting in %ss (attempt %s). Go back to cancel.
+message.htoolkits.where.pos=Coordinates: %s %s %s
+message.htoolkits.where.biome=Biome:
+message.htoolkits.where.legacy=Structure: Unknown (1.12.2 has no unified structure registry)
 hud.htoolkits.kills=Kills: %s
 hud.htoolkits.souls=Proud Souls: %s
 key.categories.gamma=HToolKits - Brightness and Night Vision

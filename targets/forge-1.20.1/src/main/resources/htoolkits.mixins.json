@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "htoolkits.refmap.json",
   "client": [
+    "ContainerCopyMixin",
     "WeatherMixin",
     "HudTextMixin",
     "ChatTextMixin",

@@ -4,6 +4,7 @@
   "package": "com.heihun.toolkits.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ContainerCopyMixin",
     "WeatherMixin",
     "HudTextMixin",
     "ChatTextMixin",

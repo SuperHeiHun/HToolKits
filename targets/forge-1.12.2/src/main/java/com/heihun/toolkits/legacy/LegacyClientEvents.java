@@ -43,6 +43,32 @@ public final class LegacyClientEvents {
 
     private LegacyClientEvents() {}
 
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void copyItem(net.minecraftforge.client.event.GuiScreenEvent.KeyboardInputEvent.Pre event) {
+        if (event.isCanceled() || !(event.getGui() instanceof net.minecraft.client.gui.inventory.GuiContainer)
+                || !Keyboard.getEventKeyState() || Keyboard.getEventKey() != Keyboard.KEY_C
+                || !net.minecraft.client.gui.GuiScreen.isCtrlKeyDown()
+                || net.minecraft.client.gui.GuiScreen.isShiftKeyDown() || net.minecraft.client.gui.GuiScreen.isAltKeyDown()) return;
+        net.minecraft.client.gui.inventory.GuiContainer screen = (net.minecraft.client.gui.inventory.GuiContainer) event.getGui();
+        // 不抢占铁砧、创造物品栏及模组容器中的文本输入复制。
+        for (Class<?> type = screen.getClass(); type != null; type = type.getSuperclass()) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (!net.minecraft.client.gui.GuiTextField.class.isAssignableFrom(field.getType())) continue;
+                try {
+                    field.setAccessible(true);
+                    net.minecraft.client.gui.GuiTextField text = (net.minecraft.client.gui.GuiTextField) field.get(screen);
+                    if (text != null && text.isFocused()) return;
+                } catch (ReflectiveOperationException | RuntimeException ignored) { return; }
+            }
+        }
+        net.minecraft.inventory.Slot slot = screen.getSlotUnderMouse();
+        if (slot == null || !slot.getHasStack()) return;
+        ResourceLocation id = slot.getStack().getItem().getRegistryName();
+        if (id == null) return;
+        net.minecraft.client.gui.GuiScreen.setClipboardString(id.toString());
+        event.setCanceled(true);
+    }
+
     private final ReconnectTimer<ServerData> reconnect = new ReconnectTimer<>();
 
     private void tickReconnect(Minecraft mc) {
@@ -119,6 +145,8 @@ public final class LegacyClientEvents {
         ClientCommandHandler.instance.registerCommand(new LegacyCommand("gamma"));
         ClientCommandHandler.instance.registerCommand(new LegacyCommand("nightvision"));
         ClientCommandHandler.instance.registerCommand(new HtkLegacyCommand());
+        ClientCommandHandler.instance.registerCommand(new LegacyWhereClient.WhereCommand());
+        ClientCommandHandler.instance.registerCommand(new LegacyWhereClient.CopyCommand());
         LegacyTabTpsClient.init();
         ClientCommandHandler.instance.registerCommand(new LegacyTpsClientCommand("tabtps"));
         MinecraftForge.EVENT_BUS.register(new LegacyClientEvents());

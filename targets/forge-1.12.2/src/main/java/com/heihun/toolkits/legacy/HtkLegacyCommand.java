@@ -31,6 +31,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
     @Override public boolean allowUsageWithoutPrefix(ICommandSender sender, String message) { return false; }
 
     @Override public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
+        if (args.length == 1 && "where".equalsIgnoreCase(args[0])) { LegacyWhereClient.query(); return; }
         if (args.length == 2 && "particles".equalsIgnoreCase(args[0]) && "list".equalsIgnoreCase(args[1])) {
             reply(sender, String.join(", ", LegacyEffectParticles.ids()));
             return;
@@ -42,7 +43,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud", "reconnect");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "where", "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud", "reconnect");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");

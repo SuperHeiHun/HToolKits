@@ -1,4 +1,9 @@
 {
+  "message.htoolkits.where.pos": "坐标: %s %s %s",
+  "message.htoolkits.where.biome": "所在群系: ",
+  "message.htoolkits.where.structure": "所在结构: ",
+  "message.htoolkits.where.none": "无",
+  "message.htoolkits.where.unknown": "所在结构: 未知（服务端未提供 htkwhere 查询）",
   "key.htoolkits.freelook.toggle": "切换自由视角",
   "key.htoolkits.freelook.config": "打开配置页",
   "message.htoolkits.freelook.on": "自由视角：已开启",

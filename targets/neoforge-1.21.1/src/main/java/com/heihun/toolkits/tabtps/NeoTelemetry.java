@@ -60,6 +60,7 @@ public final class NeoTelemetry {
 
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
+        com.heihun.toolkits.server.WhereCommand.register(event.getDispatcher());
         reload();
         ServerTpsCommands.register(event.getDispatcher(), NeoTelemetry::metrics, () -> SETTINGS, NeoTelemetry::reload, player -> player.connection.latency());
     }

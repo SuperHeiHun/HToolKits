@@ -32,6 +32,7 @@ public final class GammaLegacyMod {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new LegacyWhereCommand());
         LegacyTelemetry.reload();
         event.registerServerCommand(new com.heihun.toolkits.legacy.antiboom.AntiBoomCommand(
                 com.heihun.toolkits.legacy.antiboom.AntiBoomHook.directory()));
