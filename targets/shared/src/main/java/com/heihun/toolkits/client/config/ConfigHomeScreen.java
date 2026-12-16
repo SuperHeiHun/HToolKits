@@ -2,10 +2,15 @@ package com.heihun.toolkits.client.config;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** YACL 分类入口。每次进入子页都读取新的配置草稿。 */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** 星空导航首页；具体设置仍由 YACL 管理，打开分类时读取新的草稿。 */
 final class ConfigHomeScreen extends Screen {
     enum Page {
         VISUALS("visuals"), TPS(null), CAMERA(null), PROTECTION(null), STATUS("home.status"),
@@ -21,111 +26,183 @@ final class ConfigHomeScreen extends Screen {
                 default -> Component.translatable("config.htoolkits." + key);
             };
         }
+        Component description() { return text("home.card." + name().toLowerCase(Locale.ROOT)); }
     }
 
+    private static final Page[][] GROUPS = {
+            {Page.VISUALS, Page.TPS},
+            {Page.CAMERA, Page.PROTECTION},
+            {Page.PARTICLES, Page.MAP},
+            {Page.STATUS, Page.MISC}
+    };
+    private static final String[] GROUP_NAMES = {"display", "features", "tools", "system"};
+    private static final int[] ACCENTS = {0xAC79FF, 0x4ED5F4, 0xF8799C, 0x78D6A1};
     private final Screen parent;
+    private final List<Tile> tiles = new ArrayList<>();
+    private final List<Heading> headings = new ArrayList<>();
+    private EditBox search;
+    private String query = "";
+    private int contentX, contentWidth, found;
 
     ConfigHomeScreen(Screen parent) {
-        super(Component.translatable("config.htoolkits.home"));
+        super(text("home"));
         this.parent = parent;
+    }
+
+    private static Component text(String key, Object... args) {
+        return Component.translatable("config.htoolkits." + key, args);
     }
 
     @Override public void onClose() { minecraft.setScreen(parent); }
 
     @Override protected void init() {
-        int margin = Math.min(10, width / 32), gap = Math.min(6, width / 64);
-        int top = Math.min(29, height / 8), bottom = height - margin - 20;
-        int w = width - margin * 2, h = bottom - gap - top;
-        int half = (w - gap) / 2, right = margin + half + gap;
-        int quarter = (w - half - gap * 2) / 2, last = right + quarter + gap;
-        int row = (h - gap * 2) / 3, middle = top + row + gap, low = middle + row + gap;
-        tile(Page.VISUALS, margin, top, half, row * 2 + gap);
-        tile(Page.TPS, right, top, width - margin - right, row);
-        tile(Page.CAMERA, right, middle, quarter, row);
-        tile(Page.STATUS, last, middle, width - margin - last, bottom - gap - middle);
-        tile(Page.PROTECTION, margin, low, last - gap - margin, bottom - gap - low);
-        int small = Math.max(57, w / 8);
-        tile(Page.MAP, margin, bottom, small, 20);
-        tile(Page.PARTICLES, margin + small + gap, bottom, small, 20);
-        tile(Page.MISC, margin + 2 * (small + gap), bottom, small, 20);
-        tile(null, margin + 3 * (small + gap), bottom, w - 3 * (small + gap), 20);
+        contentWidth = Math.min(650, width - 24);
+        contentX = (width - contentWidth) / 2;
+        int searchWidth = Math.min(280, contentWidth);
+        search = new EditBox(font, (width - searchWidth) / 2 + 12, 48, searchWidth - 24, 16, text("home.search"));
+        search.setBordered(false);
+        search.setMaxLength(80);
+        search.setTextColor(0xDCE3F1);
+        search.setHint(text("home.search"));
+        search.setValue(query);
+        search.setResponder(value -> { query = value; rebuildCards(); });
+        addRenderableWidget(search);
+        rebuildCards();
     }
 
-    private void tile(Page page, int x, int y, int w, int h) {
-        addRenderableWidget(new Tile(page, x, y, w, h, button -> {
-            if (page == null) onClose();
-            else minecraft.setScreen(OptionalConfigScreens.editor(this, page));
-        }));
+    private void rebuildCards() {
+        for (Tile tile : tiles) removeWidget(tile);
+        tiles.clear();
+        headings.clear();
+        found = 0;
+        int gap = 8;
+        int cardWidth = (contentWidth - gap * 2) / 3;
+        int available = height - 100;
+        int sectionHeight = Math.min(132, Math.max(52, available / GROUPS.length));
+        int cardHeight = Math.max(20, sectionHeight - 18);
+        int y = 76;
+        String needle = query.trim().toLowerCase(Locale.ROOT);
+        for (int group = 0; group < GROUPS.length; group++) {
+            var matches = new ArrayList<Page>();
+            for (Page page : GROUPS[group]) {
+                String keywords = page.label().getString() + " " + page.description().getString() + " " + page.name();
+                if (keywords.toLowerCase(Locale.ROOT).contains(needle)) matches.add(page);
+            }
+            if (matches.isEmpty()) continue;
+            headings.add(new Heading(GROUP_NAMES[group], y, matches.size(), ACCENTS[group]));
+            for (int col = 0; col < matches.size(); col++) {
+                Page page = matches.get(col);
+                Tile tile = new Tile(page, contentX + col * (cardWidth + gap), y + 13, cardWidth, cardHeight,
+                        color(page), button -> minecraft.setScreen(OptionalConfigScreens.editor(this, page)));
+                tiles.add(tile);
+                addRenderableWidget(tile);
+                found++;
+            }
+            y += sectionHeight;
+        }
+        Tile done = new Tile(null, width / 2 - 45, height - 25, 90, 19, 0x78D3F7, button -> onClose());
+        tiles.add(done);
+        addRenderableWidget(done);
+    }
+
+    private static int color(Page page) {
+        return switch (page) {
+            case VISUALS -> 0xB080FF;
+            case TPS -> 0xF5C76F;
+            case CAMERA -> 0x55DEB0;
+            case PROTECTION -> 0xFA7D9C;
+            case PARTICLES -> 0x56D6F2;
+            case MAP -> 0xA4DD70;
+            case STATUS -> 0x779BFF;
+            case MISC -> 0xC28EFF;
+        };
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        // 手动绘制按钮，避免新版 Screen 默认背景模糊遮住游戏画面。
-        if (minecraft.level == null) g.fillGradient(0, 0, width, height, 0xFF293B47, 0xFF10171D);
-        else g.fill(0, 0, width, height, 0x35000000);
-        g.drawCenteredString(font, title, width / 2, (Math.min(29, height / 8) - font.lineHeight) / 2, 0xFFFFFF);
-        for (var child : children()) if (child instanceof Tile tile) tile.render(g, mouseX, mouseY, delta);
+        // 不调用 Screen 背景，避免新版自动模糊盖住自绘导航。
+        g.fill(0, 0, width, height, 0xFF080B11);
+        glow(g, -width / 12, height / 4, width / 2, 0x31416A);
+        glow(g, width, height / 2, width / 2, 0x40234E);
+        glow(g, width / 2, height, width / 3, 0x123A40);
+        for (int x = 0; x < width; x += 24) g.fill(x, 0, x + 1, height, 0x093E5268);
+        for (int y = 0; y < height; y += 24) g.fill(0, y, width, y + 1, 0x093E5268);
+        for (int i = 0; i < 35; i++) {
+            int x = Math.floorMod(i * 193 + 29, Math.max(1, width));
+            int y = Math.floorMod(i * 83 + 17, Math.max(1, height));
+            g.fill(x - 2, y - 2, x + 3, y + 3, 0x0C99BDFF);
+            g.fill(x, y, x + 1, y + 1, 0x9CAACDEF);
+        }
+        g.pose().pushPose();
+        g.pose().translate(width / 2F, 10, 0);
+        g.pose().scale(1.5F, 1.5F, 1);
+        g.drawCenteredString(font, title, 0, 0, 0x82D8FA);
+        g.pose().popPose();
+        g.drawCenteredString(font, text("home.count", found), width / 2, 30, 0x8792A7);
+        rounded(g, search.getX() - 12, 41, search.getWidth() + 24, 25, 6, 0xFF252B38);
+        rounded(g, search.getX() - 11, 42, search.getWidth() + 22, 23, 5, 0xFF10141D);
+        for (Heading heading : headings) {
+            int y = heading.y();
+            g.fill(contentX + 1, y + 2, contentX + 4, y + 5, 0xFF000000 | heading.color());
+            Component label = text("home.group." + heading.key());
+            g.drawString(font, label, contentX + 10, y, 0xDDE3EF, false);
+            int badgeX = contentX + 18 + font.width(label);
+            g.drawString(font, Integer.toString(heading.count()), badgeX, y, 0x818BA1, false);
+            g.fill(badgeX + 14, y + 4, contentX + contentWidth, y + 5, 0x202E3749);
+        }
+        if (found == 0) g.drawCenteredString(font, text("home.empty"), width / 2, 95, 0xA0AABD);
+        search.render(g, mouseX, mouseY, delta);
+        for (Tile tile : tiles) tile.render(g, mouseX, mouseY, delta);
     }
+
+    private record Heading(String key, int y, int count, int color) {}
 
     private final class Tile extends Button {
         private final Page page;
+        private final int accent;
 
-        Tile(Page page, int x, int y, int w, int h, OnPress press) {
+        Tile(Page page, int x, int y, int w, int h, int accent, OnPress press) {
             super(x, y, w, h, page == null ? Component.translatable("gui.done") : page.label(), press, DEFAULT_NARRATION);
             this.page = page;
+            this.accent = accent;
         }
 
         @Override public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             boolean hot = isHoveredOrFocused();
-            g.fill(x, y, x + w, y + h, hot ? 0xCE000000 : 0x77000000);
-            g.renderOutline(x, y, w, h, isFocused() ? 0xCCFFFFFF : 0x44BBBBBB);
-            int tint = page == Page.MAP ? 0xFFB323 : page == Page.PARTICLES ? 0x34EEFF : page == Page.MISC ? 0xCFACFF : 0xFFFFFF;
-            int cx = x + w / 2, cy = y + h / 2;
-            int labelWidth = font.width(getMessage());
-            if (page != null && page != Page.MAP && page != Page.PARTICLES && page != Page.MISC) {
-                boolean horizontal = w > h * 2 && w >= labelWidth + 44;
-                int size = Math.min(30, horizontal ? h - 8 : h - 21);
-                if (size >= 12) {
-                    int ix = horizontal ? cx - (size + 7 + labelWidth) / 2 : cx - size / 2;
-                    int iy = horizontal ? cy - size / 2 : cy - (size + 15) / 2;
-                    icon(g, page, ix, iy, size);
-                    if (horizontal) cx = ix + size + 7 + labelWidth / 2;
-                    else cy = iy + size + 6 + font.lineHeight / 2;
-                }
+            rounded(g, x, y, w, h, 6, hot ? 0xFF000000 | accent : 0xFF252B35);
+            rounded(g, x + 1, y + 1, w - 2, h - 2, 5, hot ? 0xFF1C2635 : 0xFF11151D);
+            if (page == null) {
+                g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - font.lineHeight) / 2, 0xDDE5F4);
+                return;
             }
-            float scale = Math.min(1F, (w - 6F) / Math.max(1, labelWidth));
-            g.pose().pushPose();
-            g.pose().translate(cx, cy, 0);
-            g.pose().scale(scale, scale, 1);
-            g.drawCenteredString(font, getMessage(), 0, -font.lineHeight / 2, tint);
-            g.pose().popPose();
+            int inset = Math.min(12, w / 10);
+            g.fillGradient(x + inset, y + h / 2 - 8, x + inset + 2, y + h / 2 + 8,
+                    0xFF000000 | accent, 0xFF000000 | ((accent & 0xFEFEFE) >> 1));
+            int tx = x + inset + 9;
+            int room = w - inset - 23;
+            boolean subtitle = h >= 36;
+            int ty = y + (h - (subtitle ? 23 : font.lineHeight)) / 2;
+            g.drawString(font, font.plainSubstrByWidth(getMessage().getString(), room), tx, ty, 0xE6EAF3, false);
+            if (subtitle) g.drawString(font, font.plainSubstrByWidth(page.description().getString(), room), tx, ty + 14, 0x8A95AC, false);
+            if (hot) g.drawString(font, ">", x + w - 11, y + (h - font.lineHeight) / 2, accent, false);
         }
     }
 
-    // 使用 15×15 单色像素图标，按界面比例缩放，无额外纹理依赖。
-    private static final int[] EYE = {0,0,0x07C0,0x1FF0,0x381C,0x6336,0x4771,0x4771,0x6336,0x381C,0x1FF0,0x07C0,0,0,0};
-    private static final int[] PULSE = {0,0x3FFE,0x6003,0x6003,0x6203,0x6303,0x6583,0x6CDF,0x7843,0x6003,0x6003,0x3FFE,0,0x07C0,0x1FF0};
-    private static final int[] CAMERA = {0,0x03E0,0x0630,0x3E3E,0x6003,0x63E3,0x6633,0x6413,0x6413,0x6633,0x63E3,0x6003,0x3FFE,0,0};
-    private static final int[] SHIELD = {0x0080,0x03E0,0x0E38,0x380E,0x3006,0x3006,0x3026,0x3246,0x3186,0x180C,0x180C,0x0C18,0x0630,0x03E0,0x0080};
-    private static final int[] SLIDERS = {0,0x0E00,0x1100,0x71FF,0x0E00,0,0x0070,0x0088,0x7F8F,0x0070,0,0x0700,0x0880,0x78FF,0x0700};
+    private static void rounded(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+        radius = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
+        g.fill(x, y + radius, x + w, y + h - radius, color);
+        for (int row = 0; row < radius; row++) {
+            int dy = radius - row - 1;
+            int inset = radius - (int) Math.sqrt(radius * radius - dy * dy);
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+            g.fill(x + inset, y + h - row - 1, x + w - inset, y + h - row, color);
+        }
+    }
 
-    private static void icon(GuiGraphics g, Page page, int x, int y, int size) {
-        int[] rows = switch (page) {
-            case VISUALS -> EYE;
-            case TPS -> PULSE;
-            case CAMERA -> CAMERA;
-            case PROTECTION -> SHIELD;
-            case STATUS -> SLIDERS;
-            default -> throw new IllegalArgumentException(page.name());
-        };
-        for (int r = 0; r < rows.length; r++) {
-            for (int col = 0; col < 15; col++) {
-                if ((rows[r] & (0x4000 >> col)) == 0) continue;
-                int start = col;
-                while (col < 14 && (rows[r] & (0x2000 >> col)) != 0) col++;
-                g.fill(x + start * size / 15, y + r * size / 15,
-                        x + (col + 1) * size / 15, y + (r + 1) * size / 15, 0xFFFFFFFF);
-            }
+    private static void glow(GuiGraphics g, int cx, int cy, int radius, int color) {
+        for (int i = 12; i > 0; i--) {
+            int r = Math.max(1, radius * i / 12);
+            rounded(g, cx - r, cy - r, r * 2, r * 2, r, 0x04000000 | color);
         }
     }
 }

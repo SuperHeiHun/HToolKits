@@ -21,7 +21,7 @@ HToolKits 是面向 Minecraft 客户端的 Gamma、夜视、FreeLook、TabTPS、
 | 杂项：FPS 和坐标 HUD | ✅ | ✅ | ✅ | 例如 `/htk hud fps top_left`、`/htk hud coords bottom_right`。两项独立选择 `top_left`（左上）、`top_right`（右上）、`bottom_left`（左下）、`bottom_right`（右下）或 `off`（默认）。同角自动分行，F1 同步隐藏，精简调试模式下隐藏方块坐标。现代版安装 YACL 后可在 F8 → 杂项设置 HUD 和雨雪。 |
 | 杂项：指定文本屏蔽 | ✅ | ✅ | ✅ | 现代版安装 YACL 后可在 F8 → 杂项分别设置 ActionBar、主标题、副标题和聊天框。三版本均可用 `/htk filter <actionbar/title/subtitle/chat> <关键词>`。例如 `/htk filter chat 广告\|抽奖` 将替换聊天框规则，包含任一关键词就隐藏整条新消息，忽略大小写和颜色代码。留空或 `/htk filter chat clear` 清空该项。 |
 | F8 配置入口 | 原生界面 | YACL / 原生界面 | YACL / 原生界面 | 现代版本安装 YACL 后使用图形配置，未安装时保留原生 FreeLook 配置页。 |
-| YACL 图形配置 | ➖ | 可选 YACL v3 | 可选 YACL v3 | F8 卡片首页提供视觉设置、TabTPS、FreeLook、AntiBoom 和模块与集成入口，底部可进入地图、粒子和杂项设置。视觉页的“亮度与夜视”和“方块轮廓”可独立折叠。在“方块轮廓”中同时开启自定义轮廓和动态 RGB 后保存。 |
+| YACL 图形配置 | ➖ | 可选 YACL v3 | 可选 YACL v3 | F8 首页采用深色星空背景、搜索筛选和分组卡片；点击分类进入原有 YACL 设置页。入口涵盖视觉、TabTPS、FreeLook、AntiBoom、模块、地图、粒子和杂项。 |
 | `/htk` 配置命令 | ✅ | ✅ | ✅ | 修改常用客户端设置、TabTPS、Gamma、夜视、地图和 FreeLook 参数；不要求 OP。 |
 | TabTPS 客户端估算 | ✅ | ✅ | ✅ | 仅客户端安装即可估算 TPS；无法取得服务端数据时显示相应的 `N/A`。 |
 | TabTPS 服务端实测 | ✅ | ✅ | ✅ | 双端安装后提供 TPS、MSPT、堆内存和 CPU 等实测数据。 |
