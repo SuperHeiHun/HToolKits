@@ -83,7 +83,7 @@ public final class ServerTpsCommands {
     }
 
     private static int reply(CommandSourceStack source, String line) {
-        source.sendSuccess(() -> MinecraftText.colored(line), false);
+        source.sendSuccess(() -> com.heihun.toolkits.text.ChatPrefix.decorate(MinecraftText.colored(line), true), false);
         return 1;
     }
 }

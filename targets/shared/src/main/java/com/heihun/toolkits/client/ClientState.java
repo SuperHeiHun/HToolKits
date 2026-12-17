@@ -28,9 +28,27 @@ public final class ClientState {
     public static HudPosition getKillsPosition() { return kills; }
     public static HudPosition getSoulsPosition() { return souls; }
     private static volatile boolean hideWeather;
+    private static volatile boolean chatPrefixEnabled;
+    private static volatile boolean portalInventoryEnabled;
     public static HudPosition getFpsPosition() { return fps; }
     public static HudPosition getCoordsPosition() { return coords; }
     public static boolean isWeatherHidden() { return hideWeather; }
+    public static boolean isChatPrefixEnabled() { return chatPrefixEnabled; }
+    public static boolean isPortalInventoryEnabled() { return portalInventoryEnabled; }
+
+    public static void setChatPrefixEnabled(boolean enabled) {
+        ClientConfig.CHAT_PREFIX_ENABLED.set(enabled);
+        ClientConfig.SPEC.save();
+        chatPrefixEnabled = enabled;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.gui != null) mc.gui.getChat().rescaleChat();
+    }
+
+    public static void setPortalInventoryEnabled(boolean enabled) {
+        ClientConfig.PORTAL_INVENTORY_ENABLED.set(enabled);
+        ClientConfig.SPEC.save();
+        portalInventoryEnabled = enabled;
+    }
 
     public static void setHud(String key, HudPosition position) {
         switch (key) {
@@ -111,6 +129,8 @@ public final class ClientState {
         kills = ClientConfig.KILLS.get();
         souls = ClientConfig.SOULS.get();
         hideWeather = ClientConfig.HIDE_WEATHER.get();
+        chatPrefixEnabled = ClientConfig.CHAT_PREFIX_ENABLED.get();
+        portalInventoryEnabled = ClientConfig.PORTAL_INVENTORY_ENABLED.get();
         var rules = new java.util.EnumMap<TextFilters.Channel, String>(TextFilters.Channel.class);
         ClientConfig.FILTERS.forEach((channel, config) -> rules.put(channel, config.get()));
         filters = new TextFilters(rules);

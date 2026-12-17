@@ -54,6 +54,8 @@ public final class YaclConfigScreen {
                 ClientState.getGammaValue(), ClientState.isEnhancedGammaEnabled(), ClientState.isGammaLockEnabled(),
                 ClientState.isNightVisionEnabled(), ClientState.isMapSafeMode(), ClientState.isOutlineEnabled(),
                 ClientState.getOutlineColor(), ClientState.isOutlineRgb(), ClientState.isNoFogEnabled()), settings);
+        boolean[] chatPrefix = {ClientState.isChatPrefixEnabled()};
+        boolean[] portalInventory = {ClientState.isPortalInventoryEnabled()};
         OptionGroup lighting = OptionGroup.createBuilder().name(text("lighting"))
                 .option(toggle("gamma.enabled", false, () -> draft.gammaEnabled, value -> draft.gammaEnabled = value))
                 .option(Option.<Double>createBuilder().name(text("gamma.value")).description(description("gamma.value"))
@@ -148,6 +150,8 @@ public final class YaclConfigScreen {
         ConfigCategory.Builder particleCategory = ConfigCategory.createBuilder().name(text("particles"))
                 .tooltip(text("particles.desc")).option(master);
         if (page == ConfigHomeScreen.Page.PARTICLES) {
+            draft.hideWeather = ClientState.isWeatherHidden();
+            particleCategory.option(toggle("weather.hide", false, () -> draft.hideWeather, value -> draft.hideWeather = value));
             var allEffects = new java.util.ArrayList<Option<Boolean>>();
             particleCategory.option(particleButton("particles.all.on", master, allEffects, true))
                     .option(particleButton("particles.all.off", master, allEffects, false));
@@ -189,7 +193,7 @@ public final class YaclConfigScreen {
         var editor = YetAnotherConfigLib.createBuilder().title(page.label());
         var filters = ClientState.getFilters().draft();
         switch (page) {
-            case MISC -> {
+            case UTILITY -> {
                 var settingsDraft = ClientState.getReconnect();
                 draft.reconnectEnabled = settingsDraft.enabled;
                 draft.reconnectAttempts = settingsDraft.attempts;
@@ -203,12 +207,9 @@ public final class YaclConfigScreen {
                         .option(Option.<Integer>createBuilder().name(text("reconnect.delay"))
                                 .description(description("reconnect.delay"))
                                 .binding(ReconnectSettings.DEFAULT.delay, () -> draft.reconnectDelay, value -> draft.reconnectDelay = value)
-                                .controller(option -> IntegerFieldControllerBuilder.create(option).range(1, ReconnectSettings.MAX_DELAY)).build()).build();
-                draft.fps = ClientState.getFpsPosition();
-                draft.coords = ClientState.getCoordsPosition();
-                draft.kills = ClientState.getKillsPosition();
-                draft.souls = ClientState.getSoulsPosition();
-                draft.hideWeather = ClientState.isWeatherHidden();
+                                 .controller(option -> IntegerFieldControllerBuilder.create(option).range(1, ReconnectSettings.MAX_DELAY)).build()).build();
+                var gui = OptionGroup.createBuilder().name(text("gui"))
+                        .option(toggle("gui.portal", false, () -> portalInventory[0], value -> portalInventory[0] = value)).build();
                 var group = OptionGroup.createBuilder().name(text("filters"));
                 for (Channel channel : Channel.values()) {
                     group.option(Option.<String>createBuilder().name(text("filters." + channel.key()))
@@ -217,13 +218,22 @@ public final class YaclConfigScreen {
                             .controller(StringControllerBuilder::create).build());
                 }
                 editor.category(ConfigCategory.createBuilder().name(page.label())
-                        .option(toggle("weather.hide", false, () -> draft.hideWeather, value -> draft.hideWeather = value))
+                        .group(reconnect).group(group.build()).group(gui).build());
+            }
+            case HUD -> {
+                draft.fps = ClientState.getFpsPosition();
+                draft.coords = ClientState.getCoordsPosition();
+                draft.kills = ClientState.getKillsPosition();
+                draft.souls = ClientState.getSoulsPosition();
+                editor.category(ConfigCategory.createBuilder().name(page.label())
                         .option(position("hud.fps", () -> draft.fps, value -> draft.fps = value))
                         .option(position("hud.coords", () -> draft.coords, value -> draft.coords = value))
                         .option(position("hud.kills", () -> draft.kills, value -> draft.kills = value))
-                        .option(position("hud.souls", () -> draft.souls, value -> draft.souls = value))
-                        .group(reconnect).group(group.build()).build());
+                        .option(position("hud.souls", () -> draft.souls, value -> draft.souls = value)).build());
             }
+            case CHAT -> editor.category(ConfigCategory.createBuilder().name(page.label())
+                    .group(OptionGroup.createBuilder().name(text("chat.bar"))
+                            .option(toggle("chat.prefix", true, () -> chatPrefix[0], value -> chatPrefix[0] = value)).build()).build());
             case VISUALS -> editor.category(visuals);
             case TPS -> editor.category(tabTps.build());
             case MAP -> editor.category(map.build());
@@ -234,8 +244,15 @@ public final class YaclConfigScreen {
         }
         return editor.save(() -> {
             switch (page) {
-                case MISC -> ClientState.saveMisc(filters, draft.fps, draft.coords, draft.kills, draft.souls, draft.hideWeather,
-                        new ReconnectSettings(draft.reconnectEnabled, draft.reconnectAttempts, draft.reconnectDelay));
+                case UTILITY -> {
+                    ClientState.saveMisc(filters, ClientState.getFpsPosition(), ClientState.getCoordsPosition(),
+                            ClientState.getKillsPosition(), ClientState.getSoulsPosition(), ClientState.isWeatherHidden(),
+                            new ReconnectSettings(draft.reconnectEnabled, draft.reconnectAttempts, draft.reconnectDelay));
+                    ClientState.setPortalInventoryEnabled(portalInventory[0]);
+                }
+                case HUD -> ClientState.saveMisc(ClientState.getFilters().draft(), draft.fps, draft.coords, draft.kills,
+                        draft.souls, ClientState.isWeatherHidden(), ClientState.getReconnect());
+                case CHAT -> ClientState.setChatPrefixEnabled(chatPrefix[0]);
                 case MAP -> ClientState.applyMapSettings(draft.mapSafeMode, draft.mapSound);
                 case VISUALS, TPS -> {
                     draft.apply(values -> ClientState.applySettings(values.gammaEnabled(), values.gammaValue(), values.enhancedGamma(),
@@ -245,7 +262,10 @@ public final class YaclConfigScreen {
                 }
                 case CAMERA -> FreeLookClient.configure(freeLook.validated());
                 case PROTECTION -> antiBoom.apply();
-                case PARTICLES -> EffectParticlesClient.configure(particles.validated());
+                case PARTICLES -> {
+                    EffectParticlesClient.configure(particles.validated());
+                    ClientState.setHideWeather(draft.hideWeather);
+                }
                 case STATUS -> { }
             }
         }).build().generateScreen(parent);

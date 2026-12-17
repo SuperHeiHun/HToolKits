@@ -58,6 +58,7 @@ dependencies {
 }
 
 processResources {
+    from('../shared/src/main/resources') { include 'assets/htoolkits/search/**' }
     inputs.property 'version', project.version
     filesMatching('mcmod.info') {
         expand version: project.version

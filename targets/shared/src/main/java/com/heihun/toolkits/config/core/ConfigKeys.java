@@ -4,7 +4,7 @@ package com.heihun.toolkits.config.core;
 public final class ConfigKeys {
     public static final double MIN_GAMMA = -500.0D;
     public static final double MAX_GAMMA = 500.0D;
-    public static final double DEFAULT_GAMMA = 10.0D;
+    public static final double DEFAULT_GAMMA = 16.0D;
     public static final double MIN_FREELOOK_DISTANCE = 0.5D;
     public static final double MAX_FREELOOK_DISTANCE = 16.0D;
     public static final double DEFAULT_FREELOOK_DISTANCE = 4.0D;

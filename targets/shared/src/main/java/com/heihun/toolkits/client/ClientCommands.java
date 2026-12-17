@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import com.heihun.toolkits.text.ChatPrefix;
 
 public final class ClientCommands {
     private static final SimpleCommandExceptionType INVALID_GAMMA = new SimpleCommandExceptionType(
@@ -98,7 +99,7 @@ public final class ClientCommands {
     }
 
     private static int reply(CommandContext<CommandSourceStack> context, Component message) {
-        context.getSource().sendSuccess(() -> message, false);
+        context.getSource().sendSuccess(() -> ChatPrefix.decorate(message, ClientState.isChatPrefixEnabled()), false);
         return 1;
     }
 }

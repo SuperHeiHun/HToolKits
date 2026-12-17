@@ -25,10 +25,12 @@ public final class LegacyState {
     private static final String CATEGORY = "visuals";
     private static Configuration config;
     private static boolean gammaEnabled;
-    private static double gammaValue = 10.0D;
+    private static double gammaValue = 16.0D;
     private static boolean nightVisionEnabled;
     private static boolean noFogEnabled;
     private static boolean hideWeather;
+    private static boolean chatPrefixEnabled;
+    private static boolean portalInventoryEnabled;
     private static ReconnectSettings reconnect = ReconnectSettings.DEFAULT;
     private static HudPosition fps = HudPosition.OFF, coords = HudPosition.OFF;
     private static HudPosition kills = HudPosition.OFF, souls = HudPosition.OFF;
@@ -49,6 +51,8 @@ public final class LegacyState {
                 config.getInt("attempts", "reconnect", 3, -1, ReconnectSettings.MAX_ATTEMPTS, "重连次数，-1 无限"),
                 config.getInt("delay", "reconnect", 5, 1, ReconnectSettings.MAX_DELAY, "重连等待秒数"));
         hideWeather = config.getBoolean("hideWeather", CATEGORY, false, "隐藏雨雪和落雨粒子");
+        chatPrefixEnabled = config.getBoolean("prefixEnabled", "chat", true, "在聊天消息前添加 HToolKits 前缀");
+        portalInventoryEnabled = config.getBoolean("allowInventoryInPortal", "gui", false, "允许地狱门加载期间打开物品栏");
         fps = HudPosition.load(config.getString("fps", "hud", "OFF", "FPS 显示位置"));
         coords = HudPosition.load(config.getString("coords", "hud", "OFF", "坐标显示位置"));
         kills = HudPosition.load(config.getString("kills", "hud", "OFF", "拔刀剑杀敌数位置"));
@@ -68,14 +72,14 @@ public final class LegacyState {
                 && OutlineColor.valid(color);
         gammaEnabled = config.getBoolean("gammaEnabled", CATEGORY, false,
                 "Whether to override gamma in the client lightmap.");
-        gammaValue = config.get(CATEGORY, "gammaValue", 10.0D,
+        gammaValue = config.get(CATEGORY, "gammaValue", 16.0D,
                 "Custom gamma. A finite value from -500 to 500 is accepted.", MIN_GAMMA, MAX_GAMMA).getDouble();
         nightVisionEnabled = config.getBoolean("nightVisionEnabled", CATEGORY, false,
                 "Render permanent night vision without adding a potion effect.");
         mapSafeMode = config.getBoolean("safemode", "map", true,
                 "Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.");
         if (!Double.isFinite(gammaValue) || gammaValue < MIN_GAMMA || gammaValue > MAX_GAMMA) {
-            gammaValue = 10.0D;
+            gammaValue = 16.0D;
         }
         config.save();
     }
@@ -108,6 +112,50 @@ public final class LegacyState {
     public static HudPosition getKillsPosition() { return kills; }
     public static HudPosition getSoulsPosition() { return souls; }
     public static boolean isWeatherHidden() { return hideWeather; }
+    public static boolean isChatPrefixEnabled() { return chatPrefixEnabled; }
+    public static boolean isPortalInventoryEnabled() { return portalInventoryEnabled; }
+
+    public static void setChatPrefixEnabled(boolean enabled) {
+        config.get("chat", "prefixEnabled", false).set(enabled);
+        config.save();
+        chatPrefixEnabled = enabled;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.ingameGUI != null) mc.ingameGUI.getChatGUI().refreshChat();
+    }
+
+    public static void setPortalInventoryEnabled(boolean enabled) {
+        config.get("gui", "allowInventoryInPortal", false).set(enabled);
+        config.save();
+        portalInventoryEnabled = enabled;
+    }
+
+    /** 1.12.2 only supports the named chat palette; AQUA is its closest built-in color to #00BFFF. */
+    public static net.minecraft.util.text.ITextComponent prefixChat(net.minecraft.util.text.ITextComponent message) {
+        if (!chatPrefixEnabled || message == null) return message;
+        if (message.getUnformattedText().startsWith("[HToolKits]")) return message;
+        boolean ownLine = message.getUnformattedText().indexOf('\n') >= 0 || message.getUnformattedText().indexOf('\r') >= 0;
+        net.minecraft.util.text.TextComponentString prefix = new net.minecraft.util.text.TextComponentString("[HToolKits]");
+        prefix.setStyle(new net.minecraft.util.text.Style().setColor(net.minecraft.util.text.TextFormatting.AQUA));
+        return new net.minecraft.util.text.TextComponentString("").appendSibling(prefix)
+                .appendText(ownLine ? "\n" : " ").appendSibling(message);
+    }
+
+    /** Called from the 1.12.2 portal transition bytecode before vanilla closes the screen. */
+    public static void closePortalScreen(Object player) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!(player instanceof net.minecraft.client.entity.EntityPlayerSP)
+                || !isPortalInventoryEnabled() || !(mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainer)) {
+            ((net.minecraft.client.entity.EntityPlayerSP) player).closeScreen();
+        }
+    }
+
+    /** Called from the 1.12.2 portal transition bytecode before vanilla clears the screen. */
+    public static void displayPortalScreen(Object minecraft, Object screen) {
+        Minecraft mc = (Minecraft) minecraft;
+        if (isPortalInventoryEnabled() && screen == null
+                && mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainer) return;
+        mc.displayGuiScreen((net.minecraft.client.gui.GuiScreen) screen);
+    }
 
     public static void setHideWeather(boolean hide) {
         config.get(CATEGORY, "hideWeather", false).set(hide);
@@ -232,7 +280,7 @@ public final class LegacyState {
         if (isGammaRuntimeEnabled()) {
             result = gammaValue;
         }
-        return Double.isFinite(result) ? (float) Math.min(result, Float.MAX_VALUE) : 10.0F;
+            return Double.isFinite(result) ? (float) Math.min(result, Float.MAX_VALUE) : 16.0F;
     }
 
     /** Receives the GameSettings object left on the stack when the field read is replaced. */

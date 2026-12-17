@@ -100,7 +100,7 @@ public final class LegacyCommand extends CommandBase implements IClientCommand {
     }
 
     private static void send(ICommandSender sender, String key, Object... args) {
-        sender.sendMessage(new TextComponentTranslation(key, args));
+        sender.sendMessage(LegacyState.prefixChat(new TextComponentTranslation(key, args)));
     }
 
     @Override

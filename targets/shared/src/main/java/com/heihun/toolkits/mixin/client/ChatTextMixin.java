@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
 public abstract class ChatTextMixin {
+    /* Filtering stays on the original message, before display decoration. */
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
             at = @At("HEAD"), cancellable = true)
     private void htk$chat(Component text, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {

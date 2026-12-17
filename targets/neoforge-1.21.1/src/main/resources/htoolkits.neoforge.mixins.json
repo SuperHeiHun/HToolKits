@@ -4,10 +4,13 @@
   "package": "com.heihun.toolkits.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "StatsSearchMixin",
+    "StatsItemSortAccessor",
     "ContainerCopyMixin",
     "WeatherMixin",
     "HudTextMixin",
     "ChatTextMixin",
+    "PortalInventoryMixin",
     "BlockOutlineMixin",
     "EffectParticlesMixin",
     "IrisNightVisionMixin",

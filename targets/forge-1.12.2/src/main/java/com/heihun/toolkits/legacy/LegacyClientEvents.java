@@ -69,6 +69,16 @@ public final class LegacyClientEvents {
         event.setCanceled(true);
     }
 
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public void keepInventoryDuringPortal(net.minecraftforge.client.event.GuiOpenEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.getGui() == null && LegacyState.isPortalInventoryEnabled() && mc.player != null
+                && mc.player.isInsideOfMaterial(net.minecraft.block.material.Material.PORTAL)
+                && mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainer) {
+            event.setCanceled(true);
+        }
+    }
+
     private final ReconnectTimer<ServerData> reconnect = new ReconnectTimer<>();
 
     private void tickReconnect(Minecraft mc) {
@@ -150,6 +160,7 @@ public final class LegacyClientEvents {
         LegacyTabTpsClient.init();
         ClientCommandHandler.instance.registerCommand(new LegacyTpsClientCommand("tabtps"));
         MinecraftForge.EVENT_BUS.register(new LegacyClientEvents());
+        MinecraftForge.EVENT_BUS.register(new LegacyStatsSearch());
     }
 
     private static void teleportUnavailable() {

@@ -81,7 +81,7 @@ Forge 1.12.2 的共享源码采用显式 `include` 白名单，避免误编译�
 
 | 配置 | 现有路径 | 现有实现/默认关键字段 |
 | --- | --- | --- |
-| Gamma / 夜视 / 地图 | 现代 `config/gamma-client.toml`；旧版 `config/gamma.cfg` | Forge `ForgeConfigSpec` / NeoForge `ModConfigSpec` 对应 modern；旧版 Forge `Configuration`。Gamma enabled 默认 false、value 10；夜视默认 false；地图 safemode 默认 true。旧版不包含 enhanced/lock。 |
+| Gamma / 夜视 / 地图 | 现代 `config/gamma-client.toml`；旧版 `config/gamma.cfg` | Forge `ForgeConfigSpec` / NeoForge `ModConfigSpec` 对应 modern；旧版 Forge `Configuration`。Gamma enabled 默认 false、value 16；夜视默认 false；地图 safemode 默认 true。旧版不包含 enhanced/lock。 |
 | TabTPS client | `config/htoolkits-tabtps-client.properties` | 三种显示默认关闭；默认模块/分隔符/颜色由 `TpsSettings` 补齐；`source.enabled` 默认 true；未知属性通过快照/应用保留。 |
 | TabTPS server | `config/htoolkits-tabtps-server.properties` | `enabled=true`、`operatorOnly=false`、`shareMemory=true`、`shareCpu=true`；损坏文件的 runtime fallback 会关闭推送、限 OP 并隐藏私有指标。 |
 | FreeLook | `config/htoolkits-freelook.properties` | `enabled=true`、`cameraDistance=4`、`sensitivity=1`；范围 0.5–16 / 0.05–5；存储由共享 `FreeLookSettings` 管理。 |

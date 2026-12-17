@@ -7,6 +7,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** 静态接线检查，不初始化游戏或注册表。 */
 class WhereWiringTest {
+    @Test void statisticsSearchDoesNotWriteStatisticsOrSendPackets() throws Exception {
+        var node = read("mixin/client/StatsSearchMixin");
+        assertTrue(node.methods.stream().anyMatch(method -> method.name.equals("htk$filter")));
+        for (var method : node.methods) for (var insn : method.instructions) {
+            if (insn instanceof MethodInsnNode call) {
+                assertFalse(call.owner.startsWith("net/minecraft/stats/"));
+                assertFalse(call.owner.startsWith("net/minecraft/client/multiplayer/"));
+            }
+        }
+    }
     private ClassNode read(String name) throws Exception {
         try (var input = getClass().getClassLoader().getResourceAsStream("com/heihun/toolkits/" + name + ".class")) {
             assertNotNull(input);
@@ -52,5 +62,22 @@ class WhereWiringTest {
             }
         }
         assertTrue(clipboard);
+    }
+
+    @Test void chatPrefixUsesExplicitSendSitesAndPortalInventoryHooksAreRegistered() throws Exception {
+        var chatPrefix = read("text/ChatPrefix");
+        assertTrue(chatPrefix.methods.stream().anyMatch(method -> method.name.equals("decorate")));
+        try (var input = getClass().getClassLoader().getResourceAsStream("htoolkits.mixins.json")) {
+            assertNotNull(input);
+            String json = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertFalse(json.contains("ChatPrefixDisplayMixin"));
+        }
+        var portal = read("mixin/client/PortalInventoryMixin");
+        assertTrue(portal.methods.stream().anyMatch(method -> method.name.equals("htk$keepInventoryDuringPortal")));
+        try (var input = getClass().getClassLoader().getResourceAsStream("htoolkits.mixins.json")) {
+            assertNotNull(input);
+            String json = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(json.contains("PortalInventoryMixin"));
+        }
     }
 }

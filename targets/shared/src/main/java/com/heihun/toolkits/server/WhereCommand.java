@@ -46,9 +46,11 @@ public final class WhereCommand {
         var player = source.getPlayerOrException();
         var level = source.getLevel();
         BlockPos pos = BlockPos.containing(player.getX(), player.getY() - 0.01, player.getZ());
-        source.sendSuccess(() -> Component.translatable("message.htoolkits.where.pos", pos.getX(), pos.getY(), pos.getZ()), false);
+        source.sendSuccess(() -> com.heihun.toolkits.text.ChatPrefix.decorate(
+                Component.translatable("message.htoolkits.where.pos", pos.getX(), pos.getY(), pos.getZ()), true), false);
         var biome = level.getBiome(pos).unwrapKey().orElseThrow().location();
-        source.sendSuccess(() -> Component.translatable("message.htoolkits.where.biome").append(entry("biome", biome)), false);
+        source.sendSuccess(() -> com.heihun.toolkits.text.ChatPrefix.decorate(
+                Component.translatable("message.htoolkits.where.biome").append(entry("biome", biome)), true), false);
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var manager = level.structureManager();
         var structures = new java.util.TreeSet<ResourceLocation>();
@@ -62,7 +64,7 @@ public final class WhereCommand {
             if (result.getSiblings().size() > 0) result.append(", ");
             result.append(entry("structure", structure));
         }
-        source.sendSuccess(() -> result, false);
+        source.sendSuccess(() -> com.heihun.toolkits.text.ChatPrefix.decorate(result, true), false);
         return 1;
     }
 }

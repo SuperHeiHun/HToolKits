@@ -21,10 +21,10 @@ public final class LegacyTpsClientCommand extends CommandBase implements IClient
     @Override public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
         if (args.length != 2 || !("tab".equalsIgnoreCase(args[0]) || "bossbar".equalsIgnoreCase(args[0]) || "actionbar".equalsIgnoreCase(args[0]))
                 || !("on".equalsIgnoreCase(args[1]) || "off".equalsIgnoreCase(args[1]))) {
-            sender.sendMessage(new TextComponentString("/tabtps <tab|bossbar|actionbar> <on|off>"));
+            sender.sendMessage(com.heihun.toolkits.legacy.LegacyState.prefixChat(new TextComponentString("/tabtps <tab|bossbar|actionbar> <on|off>")));
             return;
         }
-        LegacyTabTpsClient.command(name, args, line -> sender.sendMessage(new TextComponentString(line)));
+        LegacyTabTpsClient.command(name, args, line -> sender.sendMessage(com.heihun.toolkits.legacy.LegacyState.prefixChat(new TextComponentString(line))));
     }
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, @Nullable BlockPos target) {
         if (!"tabtps".equals(name)) return Collections.emptyList();

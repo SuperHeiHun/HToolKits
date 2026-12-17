@@ -30,10 +30,10 @@ public final class AntiBoomCommand extends CommandBase {
     @Override public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
         if (args.length == 1 && "reload".equalsIgnoreCase(args[0])) {
             long milliseconds = AntiBoomHook.reload(configDirectory);
-            sender.sendMessage(new TextComponentString("AntiBoom 配置已重新加载 (" + milliseconds + "ms)。"));
+            sender.sendMessage(com.heihun.toolkits.legacy.LegacyState.prefixChat(new TextComponentString("AntiBoom 配置已重新加载 (" + milliseconds + "ms)。")));
             return;
         }
-        sender.sendMessage(new TextComponentString("用法: /antiboom reload"));
+        sender.sendMessage(com.heihun.toolkits.legacy.LegacyState.prefixChat(new TextComponentString("用法: /antiboom reload")));
     }
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,

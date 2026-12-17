@@ -31,6 +31,8 @@
 
 ### 构建依赖
 
+- 离线拼音表 `assets/htoolkits/search/pinyin.tsv.gz` 由 ICU4J 73.2 的 `Han-Latin; Latin-ASCII` 逐字转写生成，仅保留可转为拉丁字母的汉字读音；不内嵌 ICU 实现。原始许可随包保留于 `licenses/ICU-73.2.txt`，来源 https://github.com/unicode-org/icu/releases/tag/release-73-2 。逐字表不提供词语级多音字消歧，未收录字符仍可按原文搜索。
+
 - Minecraft、Forge/NeoForge、Sponge Mixin 和普通 Mod 使用的 ASM 由对应运行环境提供；JUnit、测试用 ASM、Gradle 及其插件用于构建/测试。三个普通 Mod 未 shade 或 Jar-in-Jar 打包这些依赖；本清单不是它们各自分发包的完整依赖许可证清单。
 
 ## 详细来源记录 / Detailed provenance

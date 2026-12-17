@@ -144,13 +144,13 @@ class ClientStateTest {
     }
 
     @Test
-    void newInstallStartsDisabledWithGammaTen() {
+    void newInstallStartsDisabledWithGammaSixteen() {
         assertFalse(ClientState.isGammaEnabled());
         assertFalse(ClientState.isEnhancedGammaEnabled());
         assertFalse(ClientState.isGammaLockEnabled());
         assertFalse(ClientState.isNightVisionEnabled());
         assertTrue(ClientState.isMapSafeMode());
-        assertEquals(10.0D, ClientState.getGammaValue());
+        assertEquals(16.0D, ClientState.getGammaValue());
         assertFalse(ClientState.hasOriginalGammaCaptured());
     }
 
@@ -218,12 +218,28 @@ class ClientStateTest {
     }
 
     @Test
+    void chatPrefixAndPortalInventorySettingsPersistIndependently() {
+        assertTrue(ClientState.isChatPrefixEnabled());
+        assertFalse(ClientState.isPortalInventoryEnabled());
+        ClientState.setChatPrefixEnabled(false);
+        ClientState.setPortalInventoryEnabled(true);
+        ClientState.loadConfig();
+        assertFalse(ClientState.isChatPrefixEnabled());
+        assertTrue(ClientState.isPortalInventoryEnabled());
+        try (CommentedFileConfig reloaded = CommentedFileConfig.of(directory.resolve("gamma-client.toml"))) {
+            reloaded.load();
+            assertEquals(false, reloaded.get("chat.prefixEnabled"));
+            assertEquals(true, reloaded.get("gui.allowInventoryInPortal"));
+        }
+    }
+
+    @Test
     void invalidGammaDoesNotChangeState() {
         for (double value : new double[] {-500.01D, 500.01D, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
             assertThrows(IllegalArgumentException.class, () -> ClientState.setGamma(value));
         }
         assertFalse(ClientState.isGammaEnabled());
-        assertEquals(10.0D, ClientState.getGammaValue());
+        assertEquals(16.0D, ClientState.getGammaValue());
     }
 
     @Test

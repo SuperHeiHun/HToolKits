@@ -1,7 +1,7 @@
 package com.heihun.toolkits.client;
 
 public final class GammaValues {
-    public static final double DEFAULT_GAMMA = 10.0D;
+    public static final double DEFAULT_GAMMA = 16.0D;
     public static final double MIN_GAMMA = -500.0D;
     public static final double MAX_GAMMA = 500.0D;
 

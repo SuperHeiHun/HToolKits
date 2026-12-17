@@ -1,4 +1,5 @@
 message.htoolkits.reconnect=%s 秒后自动重连（第 %s 次），返回服务器列表可取消
+gui.htoolkits.stats.search=搜索统计…
 message.htoolkits.where.pos=坐标: %s %s %s
 message.htoolkits.where.biome=所在群系:
 message.htoolkits.where.legacy=所在结构: 未知（1.12.2 无统一结构注册表，不能提供现代结构注册名）

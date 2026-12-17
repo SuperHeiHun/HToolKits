@@ -49,6 +49,8 @@ public final class HtkSettingsCommand {
                 || ("nofog".equals(normalizedCategory) && "enabled".equals(normalizedKey))
                 || ("outline".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "rgb".equals(normalizedKey)))
                 || ("map".equals(normalizedCategory) && "safemode".equals(normalizedKey))
+                || ("chat".equals(normalizedCategory) && "prefix".equals(normalizedKey))
+                || ("gui".equals(normalizedCategory) && "portal".equals(normalizedKey))
                 || ("freelook".equals(normalizedCategory) && ("enabled".equals(normalizedKey) || "collision".equals(normalizedKey)));
     }
 
@@ -133,7 +135,7 @@ public final class HtkSettingsCommand {
     }
 
     public static String usage() {
-        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords|kills|souls> <位置|off>; /htk reconnect <enabled|attempts|delay> <on/off|次数|秒>";
+        return "/htk <gamma|nightvision|nofog|map|freelook|tabtps|particles|outline|chat|gui> <配置项|效果ID> <数值|on/off>; /htk particles list; /htk outline color <RRGGBB|RRGGBBAA>; /htk outline rgb <on|off>; /htk filter <actionbar|title|subtitle|chat> <关键词|clear>; /htk weather hide <on|off>; /htk hud <fps|coords|kills|souls> <位置|off>; /htk reconnect <enabled|attempts|delay> <on/off|次数|秒>";
     }
 
     private static boolean isNumber(String category, String key) {

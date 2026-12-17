@@ -11,7 +11,7 @@
 - `/nightvision`、`/nightvision on|off|toggle|status`。
 - 默认 **G** 切换伽马，**N** 切换夜视，可在按键设置中改绑。
 - 纯客户端视觉夜视，无粒子、效果图标或背包效果条目，不影响真实药水效果。
-- 首次安装默认关闭，伽马值默认 **10.0**，设置自动保存至 `config/gamma-client.toml`。
+- 首次安装默认关闭，伽马值默认 **16.0**，设置自动保存至 `config/gamma-client.toml`。
 - 服务端无需安装。不保证与重写光照贴图的渲染 Mod 或光影兼容。
 
 在项目根目录用 PowerShell 构建：

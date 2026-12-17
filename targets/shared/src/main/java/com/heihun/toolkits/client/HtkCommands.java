@@ -8,6 +8,7 @@ import com.heihun.toolkits.particles.EffectParticleSettings;
 import com.heihun.toolkits.config.HtkSettingsCommand;
 import com.heihun.toolkits.freelook.FreeLookSettings;
 import com.heihun.toolkits.tabtps.TpsSettings;
+import com.heihun.toolkits.text.ChatPrefix;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -47,10 +48,13 @@ public final class HtkCommands {
         addCategory(root, "map", "safemode", "sound");
         addCategory(root, "freelook", "enabled", "distance", "sensitivity", "collision");
         addCategory(root, "filter", "actionbar", "title", "subtitle", "chat");
+        addCategory(root, "chat", "prefix");
+        addCategory(root, "gui", "portal");
         addCategory(root, "tabtps", "tab", "bossbar", "actionbar", "source");
         root.then(Commands.literal("particles")
                 .then(Commands.literal("list").executes(context -> {
-                    context.getSource().sendSuccess(() -> Component.literal(String.join(", ", EffectRegistry.ids())), false);
+                    context.getSource().sendSuccess(() -> ChatPrefix.decorate(
+                            Component.literal(String.join(", ", EffectRegistry.ids())), ClientState.isChatPrefixEnabled()), false);
                     return 1;
                 }))
                 .then(Commands.literal("all").then(Commands.argument("value", StringArgumentType.word())
@@ -82,7 +86,7 @@ public final class HtkCommands {
     private static int execute(CommandContext<CommandSourceStack> context, String category, String key) {
         String value = StringArgumentType.getString(context, "value");
         HtkSettingsCommand.Result result = HtkSettingsCommand.apply(category, key, value, new Backend());
-        context.getSource().sendSuccess(() -> Component.literal(result.message), false);
+        context.getSource().sendSuccess(() -> ChatPrefix.decorate(Component.literal(result.message), ClientState.isChatPrefixEnabled()), false);
         return result.success ? 1 : 0;
     }
 
@@ -124,6 +128,10 @@ public final class HtkCommands {
                 ClientState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {
                 ClientState.setMapSafeMode(value);
+            } else if ("chat".equals(category) && "prefix".equals(key)) {
+                ClientState.setChatPrefixEnabled(value);
+            } else if ("gui".equals(category) && "portal".equals(key)) {
+                ClientState.setPortalInventoryEnabled(value);
             } else if ("freelook".equals(category)) {
                 FreeLookSettings.Draft draft = new FreeLookSettings.Draft(FreeLookClient.settings().values());
                 if ("collision".equals(key)) draft.collision = value;

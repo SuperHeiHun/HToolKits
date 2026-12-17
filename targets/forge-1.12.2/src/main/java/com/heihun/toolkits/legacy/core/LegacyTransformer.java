@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRema
  */
 public final class LegacyTransformer implements net.minecraft.launchwrapper.IClassTransformer {
     private static final String ENTITY_RENDERER = "net.minecraft.client.renderer.EntityRenderer";
+    private static final String ENTITY_PLAYER_SP = "net.minecraft.client.entity.EntityPlayerSP";
     private static final String STATE = "com/heihun/toolkits/legacy/LegacyState";
     private static final String POTION_ACTIVE_DESCRIPTOR = "(Lnet/minecraft/potion/Potion;)Z";
     private static final String NIGHT_VISION_DESCRIPTOR = "(Lnet/minecraft/entity/EntityLivingBase;F)F";
@@ -22,6 +23,11 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (basicClass != null && ("net.minecraft.client.gui.achievement.GuiStats$StatsGeneral".equals(transformedName)
+                || "net.minecraft.client.gui.achievement.GuiStats$Stats".equals(transformedName)
+                || "net.minecraft.client.gui.achievement.GuiStats$StatsMobsList".equals(transformedName))) {
+            return transformStatsSearch(basicClass);
+        }
         if (basicClass != null && ("net.minecraft.client.gui.GuiIngame".equals(transformedName)
                 || "net.minecraft.client.gui.GuiNewChat".equals(transformedName))) return transformText(basicClass);
         if (basicClass != null && "net.minecraft.client.renderer.RenderGlobal".equals(transformedName)) {
@@ -34,6 +40,7 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
                 || "net.minecraft.client.gui.GuiPlayerTabOverlay".equals(transformedName))) {
             return transformTabTps(transformedName, basicClass);
         }
+        if (basicClass != null && ENTITY_PLAYER_SP.equals(transformedName)) return transformPortalInventory(basicClass);
         if (basicClass == null || (!ENTITY_RENDERER.equals(name) && !ENTITY_RENDERER.equals(transformedName))) {
             return basicClass;
         }
@@ -125,6 +132,29 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
         return writer.toByteArray();
     }
 
+    private static byte[] transformStatsSearch(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        reader.accept(new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                MethodVisitor out = super.visitMethod(access, name, desc, signature, exceptions);
+                if ("<init>".equals(name) || isAnyName(name, mapMethodName(reader.getClassName(), name, desc),
+                        "sortByColumn", "func_148212_h")) return out;
+                return new MethodVisitor(Opcodes.ASM5, out) {
+                    @Override public void visitFieldInsn(int opcode, String owner, String field, String descriptor) {
+                        super.visitFieldInsn(opcode, owner, field, descriptor);
+                        if ((opcode == Opcodes.GETFIELD || opcode == Opcodes.GETSTATIC)
+                                && "Ljava/util/List;".equals(descriptor)) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "com/heihun/toolkits/legacy/LegacyStatsSearch",
+                                    "filter", "(Ljava/util/List;)Ljava/util/List;", false);
+                        }
+                    }
+                };
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
     private static byte[] transformText(byte[] bytes) {
         ClassReader reader = new ClassReader(bytes);
         ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
@@ -158,6 +188,38 @@ public final class LegacyTransformer implements net.minecraft.launchwrapper.ICla
                             visitInsn(Opcodes.RETURN);
                             visitLabel(show);
                             visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                        }
+                    }
+
+                };
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
+    private static byte[] transformPortalInventory(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        String owner = reader.getClassName();
+        reader.accept(new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                MethodVisitor delegate = super.visitMethod(access, name, descriptor, signature, exceptions);
+                if (!"()V".equals(descriptor) || !isAnyName(name, mapMethodName(owner, name, descriptor), "onLivingUpdate", "func_70636_d")) return delegate;
+                return new MethodVisitor(Opcodes.ASM5, delegate) {
+                    @Override public void visitMethodInsn(int opcode, String calledOwner, String calledName,
+                                                           String calledDescriptor, boolean isInterface) {
+                        String mapped = mapMethodName(calledOwner, calledName, calledDescriptor);
+                        if (opcode != Opcodes.INVOKESTATIC && calledOwner.endsWith("EntityPlayerSP")
+                                && isAnyName(calledName, mapped, "closeScreen", "func_71053_j")
+                                && "()V".equals(calledDescriptor)) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, STATE, "closePortalScreen", "(Ljava/lang/Object;)V", false);
+                        } else if (opcode != Opcodes.INVOKESTATIC && calledOwner.endsWith("Minecraft")
+                                && isAnyName(calledName, mapped, "displayGuiScreen", "func_147108_a")
+                                && "(Lnet/minecraft/client/gui/GuiScreen;)V".equals(calledDescriptor)) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, STATE, "displayPortalScreen",
+                                    "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
+                        } else {
+                            super.visitMethodInsn(opcode, calledOwner, calledName, calledDescriptor, isInterface);
                         }
                     }
                 };

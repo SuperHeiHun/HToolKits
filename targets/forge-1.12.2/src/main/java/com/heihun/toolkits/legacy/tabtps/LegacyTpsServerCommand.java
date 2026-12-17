@@ -45,5 +45,5 @@ public final class LegacyTpsServerCommand extends CommandBase {
             for (String line : TpsFormatter.tickInfo(new ClientMetrics.View(sample, ClientMetrics.Source.SERVER), false)) reply(sender, line);
         }
     }
-    private static void reply(ICommandSender sender, String line) { sender.sendMessage(new TextComponentString(line)); }
+    private static void reply(ICommandSender sender, String line) { sender.sendMessage(com.heihun.toolkits.legacy.LegacyState.prefixChat(new TextComponentString(line))); }
 }

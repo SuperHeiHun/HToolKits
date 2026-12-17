@@ -14,7 +14,7 @@ import java.util.Locale;
 final class ConfigHomeScreen extends Screen {
     enum Page {
         VISUALS("visuals"), TPS(null), CAMERA(null), PROTECTION(null), STATUS("home.status"),
-        MAP("home.map"), PARTICLES("home.particles"), MISC("home.misc");
+        MAP("home.map"), PARTICLES("home.particles"), UTILITY("home.utility"), HUD("home.hud"), CHAT("home.chat");
 
         private final String key;
         Page(String key) { this.key = key; }
@@ -36,26 +36,32 @@ final class ConfigHomeScreen extends Screen {
                 case STATUS -> "mokuai mk jicheng jc kuozhan kz zhuangtai zt";
                 case MAP -> "ditu dt chuansong cs tishiyin tsy";
                 case PARTICLES -> "lizi lz yaoshui ys zhuangtai zt xiaoguo xg pingbi pb piliang pl";
-                case MISC -> "zaxiang zx yuxue yx zuobiao zb hud chonglian cl zidongchonglian zdcl wenbenpingbi wbpb badaojian bdj shadishu sds yaohunshu yhs";
+                case UTILITY -> "shiyong sy chonglian cl zidongchonglian zdcl wenbenpingbi wbpb gui wupinlan wpl diliyumen portal";
+                case HUD -> "hud fps zuobiao zb zuobiao bdj badaojian shadishu sds yaohunshu yhs";
+                case CHAT -> "liaotian lt qianzhui qz chat lanliaotian";
             };
         }
     }
 
     private static final Page[][] GROUPS = {
-            {Page.VISUALS, Page.TPS},
-            {Page.CAMERA, Page.PROTECTION},
-            {Page.PARTICLES, Page.MAP},
-            {Page.STATUS, Page.MISC}
+            {Page.VISUALS, Page.CAMERA, Page.PARTICLES},
+            {Page.UTILITY, Page.MAP},
+            {Page.HUD},
+            {Page.CHAT},
+            {Page.TPS},
+            {Page.PROTECTION},
+            {Page.STATUS}
     };
-    private static final String[] GROUP_NAMES = {"display", "features", "tools", "system"};
-    private static final String[] GROUP_PINYIN = {"shijue hud", "shijiao baohu", "lizi ditu gongju", "xitong zaxiang"};
-    private static final int[] ACCENTS = {0xAC79FF, 0x4ED5F4, 0xF8799C, 0x78D6A1};
+    private static final String[] GROUP_NAMES = {"client_visual", "client_utility", "client_hud", "client_chat", "client_server", "server", "misc"};
+    private static final String[] GROUP_PINYIN = {"kehuduan shijue", "kehuduan shiyong", "kehuduan hud", "kehuduan liaotian",
+            "fuwuqiduan kehuduan", "fuwuqiduan", "zaxiang mokuai jicheng"};
+    private static final int[] ACCENTS = {0xAC79FF, 0x4ED5F4, 0xF8799C, 0x78D6A1, 0xF5C76F, 0xFA7D9C, 0x779BFF};
     private final Screen parent;
     private final List<Tile> tiles = new ArrayList<>();
     private final List<Heading> headings = new ArrayList<>();
     private EditBox search;
     private String query = "";
-    private int contentX, contentWidth, found;
+    private int contentX, contentWidth, found, features;
     private int contentTop, contentBottom, contentHeight, cardHeight, rowHeight, maxScroll;
     private float scroll, targetScroll;
 
@@ -90,6 +96,7 @@ final class ConfigHomeScreen extends Screen {
         tiles.clear();
         headings.clear();
         found = 0;
+        features = 0;
         int gap = 8;
         int cardWidth = (contentWidth - gap * 2) / 3;
         contentTop = 76;
@@ -104,7 +111,7 @@ final class ConfigHomeScreen extends Screen {
             for (Page page : GROUPS[group]) {
                 String keywords = normalize(page.label().getString() + " " + page.description().getString() + " "
                         + page.name() + " " + page.searchPinyin());
-                if (keywords.contains(needle)) matches.add(page);
+                if (com.heihun.toolkits.config.core.PinyinSearch.matches(keywords, needle)) matches.add(page);
             }
             if (matches.isEmpty()) continue;
             headings.add(new Heading(GROUP_NAMES[group], GROUP_PINYIN[group], y, matches.size(), ACCENTS[group]));
@@ -115,6 +122,7 @@ final class ConfigHomeScreen extends Screen {
                 tiles.add(tile);
                 addRenderableWidget(tile);
                 found++;
+                features += pageFeatureCount(page);
             }
             y += rowHeight;
         }
@@ -126,6 +134,26 @@ final class ConfigHomeScreen extends Screen {
         tiles.add(done);
         addRenderableWidget(done);
         layoutTiles();
+    }
+
+    /** Number of public features represented by one configuration entry. */
+    private int featureCount() {
+        return features;
+    }
+
+    private static int pageFeatureCount(Page page) {
+        return switch (page) {
+                case VISUALS -> 4;   // brightness/night vision, fog, outline, shader compatibility
+                case CAMERA -> 1;    // FreeLook
+                case PARTICLES -> 2; // effect particles and rain/snow
+                case UTILITY -> 6;   // reconnect, filters, location query, item copy, portal GUI, statistics search
+                case MAP -> 1;
+                case HUD -> 2;       // FPS/coordinates and SlashBlade HUD
+                case CHAT -> 1;
+                case TPS -> 3;       // Tab, BossBar and ActionBar
+                case PROTECTION -> 2;
+                case STATUS -> 4;    // modules/integrations, F8 entry, commands and legacy font fix
+        };
     }
 
     private static String normalize(String value) {
@@ -166,7 +194,9 @@ final class ConfigHomeScreen extends Screen {
             case PARTICLES -> 0x56D6F2;
             case MAP -> 0xA4DD70;
             case STATUS -> 0x779BFF;
-            case MISC -> 0xC28EFF;
+            case UTILITY -> 0x4ED5F4;
+            case HUD -> 0xF8799C;
+            case CHAT -> 0x78D6A1;
         };
     }
 
@@ -187,7 +217,7 @@ final class ConfigHomeScreen extends Screen {
         g.pose().scale(1.5F, 1.5F, 1);
         g.drawCenteredString(font, title, 0, 0, 0x82D8FA);
         g.pose().popPose();
-        g.drawCenteredString(font, text("home.count", found), width / 2, 30, 0x8792A7);
+        g.drawCenteredString(font, text("home.count", found, featureCount()), width / 2, 30, 0x8792A7);
         rounded(g, search.getX() - 12, 41, search.getWidth() + 24, 25, 6, 0xFF252B38);
         rounded(g, search.getX() - 11, 42, search.getWidth() + 22, 23, 5, 0xFF10141D);
         g.enableScissor(contentX - 5, contentTop, contentX + contentWidth + 5, contentBottom);

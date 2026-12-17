@@ -1,4 +1,5 @@
 message.htoolkits.reconnect=Reconnecting in %ss (attempt %s). Go back to cancel.
+gui.htoolkits.stats.search=Search statistics…
 message.htoolkits.where.pos=Coordinates: %s %s %s
 message.htoolkits.where.biome=Biome:
 message.htoolkits.where.legacy=Structure: Unknown (1.12.2 has no unified structure registry)

@@ -72,6 +72,15 @@ class HtkSettingsCommandTest {
         assertEquals("true", backend.values.get("freelook.collision"));
     }
 
+    @Test void chatPrefixAndPortalInventoryHaveBooleanCommandSwitches() {
+        FakeBackend backend = new FakeBackend();
+        assertTrue(HtkSettingsCommand.apply("chat", "prefix", "on", backend).success);
+        assertEquals("true", backend.values.get("chat.prefix"));
+        assertTrue(HtkSettingsCommand.apply("gui", "portal", "off", backend).success);
+        assertEquals("false", backend.values.get("gui.portal"));
+        assertFalse(HtkSettingsCommand.apply("chat", "prefix", "yes", backend).success);
+    }
+
     @Test void noFogRejectsInvalidValuesWithoutChangingState() {
         FakeBackend backend = new FakeBackend();
         assertTrue(HtkSettingsCommand.apply("nofog", "enabled", "on", backend).success);

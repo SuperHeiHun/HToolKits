@@ -9,6 +9,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue HIDE_WEATHER;
+    public static final ModConfigSpec.BooleanValue CHAT_PREFIX_ENABLED;
+    public static final ModConfigSpec.BooleanValue PORTAL_INVENTORY_ENABLED;
     public static final ModConfigSpec.BooleanValue RECONNECT;
     public static final ModConfigSpec.IntValue ATTEMPTS, DELAY;
     public static final ModConfigSpec.EnumValue<HudPosition> FPS, COORDS, KILLS, SOULS;
@@ -35,7 +37,7 @@ public final class ClientConfig {
         GAMMA_ENABLED = builder.comment("Whether to override gamma in the lightmap.")
                 .define("gammaEnabled", false);
         GAMMA_VALUE = builder.comment("Custom gamma: a finite value from -500 to 500. Vanilla slider range is 0 to 1.")
-                .defineInRange("gammaValue", 10.0D, GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA);
+                .defineInRange("gammaValue", GammaValues.DEFAULT_GAMMA, GammaValues.MIN_GAMMA, GammaValues.MAX_GAMMA);
         ENHANCED_GAMMA_ENABLED = builder.comment("Configuration modification mode: write gamma directly to the game's option at runtime instead of only changing the lightmap. Does not actively save options.txt.")
                 .define("enhancedGammaEnabled", false);
         GAMMA_LOCK_ENABLED = builder.comment("When configuration modification mode is active, reapply gamma once per second if another mod changes it.")
@@ -52,6 +54,12 @@ public final class ClientConfig {
         OUTLINE_RGB = builder.define("blockOutlineRgb", false);
         OUTLINE_COLOR = builder.comment("方块选中轮廓：RRGGBB 或 RRGGBBAA")
                 .define("blockOutlineColor", OutlineColor.format(OutlineColor.DEFAULT), OutlineColor::valid);
+        builder.pop();
+        builder.comment("Whether to add a colored HToolKits prefix to chat messages.").push("chat");
+        CHAT_PREFIX_ENABLED = builder.define("prefixEnabled", true);
+        builder.pop();
+        builder.comment("Client-only GUI behavior.").push("gui");
+        PORTAL_INVENTORY_ENABLED = builder.define("allowInventoryInPortal", false);
         builder.pop();
         builder.comment("Optional Xaero World Map double-click teleport settings.").push("map");
         MAP_SAFE_MODE = builder.comment("Apply Xaero's known-height and map-world connection safeguards even in creative mode. Does not scan blocks or bypass native permissions.")

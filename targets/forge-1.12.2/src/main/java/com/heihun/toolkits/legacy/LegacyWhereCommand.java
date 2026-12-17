@@ -21,7 +21,7 @@ public class LegacyWhereCommand extends CommandBase {
         net.minecraft.entity.Entity entity = sender.getCommandSenderEntity();
         if (entity == null) return;
         BlockPos pos = new BlockPos(entity.posX, entity.posY - 0.01, entity.posZ);
-        sender.sendMessage(new TextComponentTranslation("message.htoolkits.where.pos", pos.getX(), pos.getY(), pos.getZ()));
+        sender.sendMessage(LegacyState.prefixChat(new TextComponentTranslation("message.htoolkits.where.pos", pos.getX(), pos.getY(), pos.getZ())));
         showBiome(sender, pos);
     }
 
@@ -32,9 +32,9 @@ public class LegacyWhereCommand extends CommandBase {
             ITextComponent registry = new TextComponentString(id.toString());
             registry.setStyle(new Style().setColor(TextFormatting.GREEN).setClickEvent(
                     new net.minecraft.util.text.event.ClickEvent(net.minecraft.util.text.event.ClickEvent.Action.RUN_COMMAND, "/htkcopy " + id)));
-            sender.sendMessage(new TextComponentTranslation("message.htoolkits.where.biome").appendText(" ").appendSibling(registry)
-                    .appendText(" [" + biome.getBiomeName() + "]"));
+            sender.sendMessage(LegacyState.prefixChat(new TextComponentTranslation("message.htoolkits.where.biome").appendText(" ").appendSibling(registry)
+                    .appendText(" [" + biome.getBiomeName() + "]")));
         }
-        sender.sendMessage(new TextComponentTranslation("message.htoolkits.where.legacy"));
+        sender.sendMessage(LegacyState.prefixChat(new TextComponentTranslation("message.htoolkits.where.legacy")));
     }
 }

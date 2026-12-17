@@ -43,7 +43,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                                      @Nullable BlockPos target) {
-        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "where", "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud", "reconnect");
+        if (args.length == 1) return getListOfStringsMatchingLastWord(args, "where", "gamma", "nightvision", "nofog", "map", "freelook", "tabtps", "particles", "outline", "filter", "weather", "hud", "reconnect", "chat", "gui");
         if (args.length == 2) {
             String category = args[0].toLowerCase(Locale.ROOT);
             if ("gamma".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "value");
@@ -55,6 +55,8 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
             if ("map".equals(category)) return getListOfStringsMatchingLastWord(args, "safemode", "sound");
             if ("freelook".equals(category)) return getListOfStringsMatchingLastWord(args, "enabled", "distance", "sensitivity", "collision");
             if ("filter".equals(category)) return getListOfStringsMatchingLastWord(args, "actionbar", "title", "subtitle", "chat");
+            if ("chat".equals(category)) return getListOfStringsMatchingLastWord(args, "prefix");
+            if ("gui".equals(category)) return getListOfStringsMatchingLastWord(args, "portal");
             if ("tabtps".equals(category)) return getListOfStringsMatchingLastWord(args, "tab", "bossbar", "actionbar", "source");
             if ("particles".equals(category)) {
                 List<String> entries = new java.util.ArrayList<>(LegacyEffectParticles.ids());
@@ -78,7 +80,7 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
 
     @Override public int compareTo(ICommand command) { return getName().compareTo(command.getName()); }
 
-    private static void reply(ICommandSender sender, String message) { sender.sendMessage(new TextComponentString(message)); }
+    private static void reply(ICommandSender sender, String message) { sender.sendMessage(LegacyState.prefixChat(new TextComponentString(message))); }
 
     private static final class Backend implements HtkSettingsCommand.Backend {
         @Override public void setHud(String key, com.heihun.toolkits.config.core.HudPosition position) {
@@ -113,6 +115,10 @@ public final class HtkLegacyCommand extends CommandBase implements IClientComman
                 LegacyState.setNightVisionEnabled(value);
             } else if ("map".equals(category) && "safemode".equals(key)) {
                 LegacyState.setMapSafeMode(value);
+            } else if ("chat".equals(category) && "prefix".equals(key)) {
+                LegacyState.setChatPrefixEnabled(value);
+            } else if ("gui".equals(category) && "portal".equals(key)) {
+                LegacyState.setPortalInventoryEnabled(value);
             } else if ("freelook".equals(category)) {
                 FreeLookSettings.Draft draft = new FreeLookSettings.Draft(LegacyFreeLook.settings().values());
                 if ("collision".equals(key)) draft.collision = value;
